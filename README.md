@@ -27,7 +27,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 .\scripts\setup.ps1
 ```
 
-El script verifica `python`/`node`, crea `backend\.venv` si falta, instala `backend\requirements-dev.txt`, ejecuta `npm install` en `frontend\` y copia `.env.example` → `.env` en backend y frontend (solo si `.env` no existe).
+El script verifica `python`/`node`, crea `backend\.venv` si falta, instala `backend\requirements-dev.txt` (que incluye las dependencias de Machine Learning de `machine_learning\requirements.txt`), ejecuta `npm install` en `frontend\` y copia `.env.example` → `.env` en backend y frontend (solo si `.env` no existe).
 
 ### Comandos manuales para inicio de app por terminal
 
@@ -68,6 +68,13 @@ Los archivos `.env` no se versionan; solo las plantillas `.env.example`.
 .\scripts\start-frontend.ps1   # solo frontend
 ```
 
+Con ambos en marcha, abre **http://localhost:5173**. La página de Inicio debe mostrar "En línea". Para detener los servidores, pulsa `Ctrl + C` en cada ventana.
+
+| Servicio | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API / Swagger | http://localhost:8000 · http://localhost:8000/docs |
+| Health check | http://localhost:8000/api/v1/health |
 
 ## Pruebas
 
@@ -150,8 +157,9 @@ Los resultados se escriben en `machine_learning/*/data/processed/` y los reporte
 
 | Verificación | Resultado |
 |---|---|
-| Machine Learning `pytest` | 63/63 pasan (8 comunes, 29 educativos, 26 adaptativos) |
-| Regeneración de datasets | Determinista: los 6 CSV son idénticos byte a byte al regenerarlos |
+| Machine Learning `pytest` | 72/72 pasan (incluye la preparación de `StratifiedGroupKFold`/`GroupKFold` con 5 particiones) |
+| Regeneración de datasets | Determinista: CSV y reportes idénticos byte a byte al regenerarlos |
+| Revisión final | Variantes ortográficas corregidas en el dataset educativo, 0 frases casi idénticas entre train y test, selección TF-IDF solo con train; `pip check` sin conflictos |
 | Fase 1 (`scripts\test.ps1`) | Backend 5/5, frontend 28/28, typecheck y build OK |
 
 Pendiente para fases posteriores: todo lo descrito en [docs/roadmap.md](docs/roadmap.md). El entrenamiento de los modelos corresponde a la Fase 3. Las páginas distintas de Inicio son provisionales.

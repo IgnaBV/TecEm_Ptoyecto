@@ -1,12 +1,12 @@
 # Motor adaptativo (adaptive_model)
 
-> **Estado: Fase 2. Los datos están listos; el entrenamiento llega en la Fase 3.** Ya existen el generador de datos, el preprocesamiento, el split y los reportes. Todavía no hay ningún modelo entrenado ni métricas de modelo.
+> **Estado: Fase 3. Modelo entrenado, evaluado y guardado** (`../trained_models/adaptive_model.joblib` + `adaptive_metadata.json`). Todas las métricas son sobre DATOS SINTÉTICOS. Ver la sección «Fase 3: entrenamiento y evaluación».
 
 > **DATOS SINTÉTICOS.** El dataset `data/raw/student_performance.csv` se genera por simulación. No procede de estudiantes reales. Todas las filas llevan `is_synthetic = True`.
 
 ## Propósito
 
-Estimar la **dificultad de aprendizaje** de la siguiente misión para cada estudiante, medida como el número de intentos que necesitará para completarla (`next_mission_attempts`). El modelo previsto para la Fase 3 es un `GradientBoostingRegressor`.
+Estimar la **dificultad de aprendizaje** de la siguiente misión para cada estudiante, medida como el número de intentos que necesitará para completarla (`next_mission_attempts`). El modelo entrenado en la Fase 3 es un `GradientBoostingRegressor` (loss huber) sin `ranking_percentile`.
 
 El modelo **no** predice puntaje ni recompensas. La política de recompensas será un servicio independiente del backend en fases futuras y podrá usar esta predicción como entrada.
 
@@ -67,6 +67,26 @@ ranking_percentile = (puesto − 1) / (n_cohorte − 1)    # puesto 1 = mejor sc
 - `ranking_percentile` se calcula con el historial previo de la cohorte, nunca con el objetivo.
 - La habilidad y el perfil latentes no forman parte de X.
 
+## Distribución del objetivo (revisión final de la Fase 2)
+
+Datos medidos con la semilla 42:
+
+| Indicador | Valor |
+|---|---|
+| Registros con 1 intento | 54,1 % |
+| Registros con 1–2 intentos | 75,6 % |
+| Registros con ≥ 3 intentos | 24,4 % |
+| Registros con ≥ 4 intentos ("con dificultades") | 126 (16,4 %): 69 principiante, 43 intermedio, 14 avanzado |
+| Registros con 10 (= 10 o más) | 15 (2,0 %) |
+| Media / mediana / asimetría | 2,15 / 1 / 2,31 |
+| Estudiantes con media ≥ 3 intentos | 10 de 80 |
+| Estudiantes con ≥ 2 sesiones de ≥ 4 intentos | 32 de 80 |
+
+- **Concentración en 1–2 intentos:** es la forma esperada en una plataforma con dificultad adaptativa. La mayoría de las misiones se resuelven pronto y existe una cola larga de casos difíciles, que es la que el modelo debe aprender a detectar.
+- **Sin rebalanceo:** el dataset **no se rebalancea**. Para un regresor, sobremuestrear los casos difíciles desplazaría la media condicional que se quiere estimar y sesgaría las predicciones al alza. Si en la Fase 3 los errores en la cola resultan altos, se evaluará con métricas por tramos (MAE en `y ≥ 4`) o con `sample_weight` documentado, nunca duplicando filas.
+- **Censura en 10:** el objetivo está limitado a 10. Un valor de **10 significa "10 o más intentos"**, así que las métricas de la Fase 3 deben interpretarse sabiendo que ese tramo está censurado.
+- **Validación cruzada:** el conjunto train (64 estudiantes) admite `GroupKFold(n_splits=5)` por `student_id`. Cada partición de validación tiene entre 12 y 13 estudiantes, 0 estudiantes compartidos y entre 15 y 24 casos con ≥ 4 intentos. Lo verifica `tests/test_adaptive_cv_readiness.py`.
+
 ## Split por estudiante
 
 `split_dataset` usa `machine_learning.common.splitting.group_split` por `student_id` (≈ 80/20 de estudiantes, semilla 42) y después `assert_no_group_leakage`. Todas las sesiones de un estudiante quedan en el mismo conjunto. `train.csv` y `test.csv` conservan todas las columnas por trazabilidad; `split_features_target` elimina las excluidas.
@@ -91,6 +111,97 @@ Salidas:
 - `data/processed/train.csv` y `data/processed/test.csv`.
 - `../reports/adaptive_dataset_report.json` y `../reports/adaptive_dataset_report.md`.
 
-## Estado
 
-**Fase 2: los datos están listos; el entrenamiento llega en la Fase 3.** En la Fase 3 se entrenará el `GradientBoostingRegressor` sobre `train.csv`, se evaluará en `test.csv` (MAE, RMSE y R²) y se guardará en `../trained_models/`.
+## Fase 3: entrenamiento y evaluación
+
+> **Resultados sobre DATOS SINTÉTICOS.** No hay validación con estudiantes reales. La predicción de intentos **no** implica ninguna recompensa: la política de recompensas es un servicio posterior e independiente.
+
+### Módulos
+
+| Archivo | Contenido |
+|---|---|
+| `models.py` | Catálogo de algoritmos, variantes de features (A/B), grid, métricas y recorte a [1, 10]. |
+| `train.py` | CV, comparación A/B, selección, refit, artefacto y reporte. `run_training(...)` acepta un grid reducido (`QUICK_GBR_GRID`) para los tests. |
+| `evaluate.py` | Evaluación única sobre test: crudo frente a recortado, comparación de modelos, real frente a predicho, residuos, segmentos, subestimación e importancias. Ejecutable por separado. |
+| `inference.py` | `AdaptivePredictor` según `docs/CONTRACT_PHASE3.md`. |
+| `report.py` | Renderizado de `reports/adaptive_training_report.{json,md}`. |
+
+### Comandos (desde la raíz del repo)
+
+```powershell
+# Entrenar (CV + selección + refit + artefacto + reporte). Unos 200 s en esta máquina.
+backend\.venv\Scripts\python.exe -m machine_learning.adaptive_model.train
+#   --quick usa el grid mínimo (solo para pruebas)
+
+# Reevaluar el artefacto guardado sobre test (verifica el hash y los datasets)
+backend\.venv\Scripts\python.exe -m machine_learning.adaptive_model.evaluate
+
+# Tests
+backend\.venv\Scripts\python.exe -m pytest machine_learning\tests -q -k adaptive
+```
+
+### Decisiones
+
+- **Validación:** `GroupKFold(n_splits=5)` por `student_id` sobre train. Las particiones se calculan **una sola vez** y se reutilizan para todos los modelos, configuraciones y variantes. 0 estudiantes compartidos en cada fold. Test solo se usa al final.
+- **Modelos:** `DummyRegressor(median)`, `LinearRegression` y `GradientBoostingRegressor(random_state=42)` con un grid de 48 combinaciones: `n_estimators` {100, 300}, `learning_rate` {0.03, 0.1}, `max_depth` {2, 3}, `min_samples_leaf` {5, 20}, `loss` {squared_error, absolute_error, huber}.
+- **Métrica de selección:** MAE medio en CV. También se registran RMSE, R², MedAE, sesgo y MAE recortado por fold (desviación con ddof=1).
+- **Configuraciones degeneradas:** con `loss="absolute_error"` el GBR estima la **mediana condicional**. Como el 54 % de las filas valen 1, la mediana es 1 en casi todo el espacio y **las 16 configuraciones con `absolute_error` (en ambas variantes) predicen la constante 1**: son idénticas al Dummy (MAE 1,1091, MedAE 0, R² −0,39) y subestiman toda la cola alta (sesgo fuera de fold −6,77 en 6–10). Se marcan como degeneradas (predicción constante en todos los folds) y no pueden ser «el mejor GBR» ni la base de la comparación A/B, porque no usan las features.
+- **Recorte:** la predicción se recorta a [1, 10]; el reporte da siempre las métricas cruda y recortada.
+
+### Resultados de CV (MAE media ± desv., 5 folds)
+
+| Variante | Dummy (mediana) | LinearRegression | Mejor GBR no degenerado |
+|---|---|---|---|
+| A (8 features) | 1,1091 ± 0,1063 | 1,1829 ± 0,1176 | 1,1152 ± 0,0805 (huber, lr 0,03, depth 2, leaf 20, 300 árboles) |
+| B (7 features, sin `ranking_percentile`) | 1,1091 ± 0,1063 | 1,1804 ± 0,1244 | **1,1087 ± 0,0780** (huber, lr 0,1, depth 2, leaf 20, 100 árboles) |
+
+GBR supera a LinearRegression en MAE (1,1087 frente a 1,1804). Frente al Dummy, la ventaja en MAE es **prácticamente nula** (−0,0003 ± 0,0621 por fold; gana 2 de 5 folds), aunque el RMSE baja de 2,09 a 1,66 y el R² pasa de −0,39 a 0,12. Con MAE como métrica, una constante de 1 es un baseline muy difícil de batir en este objetivo tan asimétrico; el Dummy, sin embargo, no sirve para adaptar nada (predice 1 para todos).
+
+### Análisis A/B de `ranking_percentile`
+
+**Regla:** se usa A solo si la mejora media de MAE de A sobre B (mejor modelo que usa features en cada variante, mismas particiones) es ≥ 1 desviación estándar de las diferencias por fold **y** ≥ 2 %. Si no, B. Así se evita el ciclo ranking → recompensas → ranking → predicción.
+
+| Fold | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| MAE A − B | 0,0031 | 0,0005 | 0,0029 | 0,0222 | 0,0036 |
+
+Diferencia media +0,0064 (desv. 0,0089): **A es peor en los 5 folds** (−0,58 % relativo). Con los mismos hiperparámetros en A y B el resultado es similar (+0,0047 y +0,0065). Con LinearRegression, +0,0026 (A gana 3 de 5). **Decisión: variante B**, sin `ranking_percentile`.
+
+### Modelo elegido y test (147 filas, 16 estudiantes; evaluación única)
+
+`GradientBoostingRegressor(loss="huber", learning_rate=0.1, max_depth=2, min_samples_leaf=20, n_estimators=100, random_state=42)` con 7 features.
+
+| Test | MAE | RMSE | R² | MedAE | Sesgo |
+|---|---|---|---|---|---|
+| Crudo | 1,2044 | 1,9202 | 0,2616 | 0,7124 | −0,2856 |
+| Recortado [1, 10] | 1,2025 | 1,9201 | 0,2616 | 0,7124 | −0,2837 |
+| Dummy (mediana) | 1,3197 | 2,5951 | −0,3488 | 0 | −1,3197 |
+| LinearRegression (B, recortado) | 1,2494 | 1,9182 | 0,2631 | 0,8145 | −0,0826 |
+
+Solo se recortan 2 de 147 predicciones (rango crudo [0,75, 4,21]).
+
+### Errores por segmento en test (predicción recortada; sesgo = predicho − real)
+
+| Segmento | n | MAE | Sesgo |
+|---|---|---|---|
+| principiante / intermedio / avanzado | 42 / 61 / 44 | 1,778 / 1,125 / 0,760 | −0,764 / −0,204 / +0,064 |
+| difficulty 1 / 2 / 3 / 4 / 5 | 8 / 39 / 60 / 36 / 4 | 0,618 / 0,676 / 1,088 / 1,894 / 2,996 | +0,465 / +0,215 / −0,300 / −0,717 / −2,496 |
+| objetivo 1–2 / 3–5 / 6–10 | 113 / 20 / 14 | 0,654 / 1,449 / 5,276 | +0,531 / −1,392 / −5,276 |
+
+**Subestimación confirmada en la cola alta:** en 6–10 (n = 14) la media real es 8,36 y la predicha 3,08 (sesgo −5,28; el 100 % de las filas se subestiman; la predicción máxima en test es 4,21). En los 10 censurados (n = 6) el sesgo es −6,60. A la vez, el modelo **sobreestima** el tramo 1–2 (+0,53). Es decir, comprime las predicciones hacia la media: distingue bien el orden relativo por dificultad y perfil, pero no anticipa los casos extremos. Huber atenúa la influencia de la cola; `squared_error` la reduce algo (sesgo fuera de fold −4,71 frente a −5,16) a costa de más MAE.
+
+### Importancias
+
+- Permutación fuera de muestra en CV (variante B, aumento de MAE): `difficulty` 0,129, `average_time_seconds` 0,079, `accuracy` 0,064, `average_attempts` 0,018, `missions_completed` 0,006, `progress_rate` 0,004, `current_streak` −0,005. En A, `ranking_percentile` aporta 0,020 ± 0,015, pero no mejora el MAE.
+- Permutación sobre test (solo descriptiva): mismo orden en las cuatro primeras (`difficulty` 0,158, `accuracy` 0,086, `average_time_seconds` 0,064).
+- Impureza del GBR (sesgada hacia features continuas, calculada sobre train): `difficulty` 0,318, `average_time_seconds` 0,265, `accuracy` 0,200.
+
+### Limitaciones
+
+- Datos **sintéticos**; sin validación con estudiantes reales.
+- El objetivo está **censurado en 10** («10 o más»).
+- La **cola alta tiene pocos ejemplos** (34 filas en train y 14 en test con 6–10) y el modelo la subestima sistemáticamente.
+- El rendimiento es **modesto**: R² de CV 0,12 y una ventaja en MAE sobre el Dummy dentro del ruido entre folds. Sirve para ordenar la dificultad relativa, no para predecir con precisión el número de intentos.
+- La predicción **no implica ninguna recompensa**: la política de recompensas es posterior.
+
+Detalle completo (grid entero, métricas por fold, residuos, real frente a predicho y muestra de filas): `../reports/adaptive_training_report.{json,md}`.

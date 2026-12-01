@@ -103,14 +103,14 @@
   },
   "text_length_after_dedup": {
     "chars": {
-      "mean": 41.65,
-      "min": 11,
+      "mean": 41.81,
+      "min": 12,
       "max": 71
     },
     "words": {
       "mean": 7.02,
       "min": 2,
-      "max": 12
+      "max": 13
     }
   },
   "groups": {
@@ -204,49 +204,74 @@
     "kept_in_tokens": ". / ~ - _"
   },
   "tfidf_candidates": {
-    "note": "Estadísticas del vectorizador ajustado solo sobre train (no se guarda). Sin clasificador ni métricas de clasificación.",
+    "note": "Comparación de candidatos calculada SOLO con train: vocabulario y sparsity sobre todo train; OOV por validación cruzada por grupos dentro de train (StratifiedGroupKFold, 5 pliegues, shuffle=True, semilla 42). El vectorizador no se guarda. Sin clasificador ni métricas de clasificación.",
+    "selection_data": "train (CV por grupos)",
     "results": [
       {
         "config": "word_1_2",
-        "vocabulary_size": 927,
+        "vocabulary_size": 951,
         "train_docs": 192,
-        "mean_nonzero_per_doc": 12.84,
-        "density_pct": 1.3855,
-        "sparsity_pct": 98.6145,
-        "test_terms_total": 646,
-        "test_terms_oov": 272,
-        "oov_token_pct": 42.11,
-        "oov_type_pct": 54.19,
+        "mean_nonzero_per_doc": 12.93,
+        "density_pct": 1.3599,
+        "sparsity_pct": 98.6401,
+        "cv_n_splits": 5,
+        "cv_oov_token_pct": 47.24,
+        "cv_oov_type_pct_mean": 61.95,
+        "cv_docs_fully_oov": 0,
+        "cv_docs_total": 192
+      },
+      {
+        "config": "char_wb_2_5",
+        "vocabulary_size": 3264,
+        "train_docs": 192,
+        "mean_nonzero_per_doc": 119.63,
+        "density_pct": 3.6651,
+        "sparsity_pct": 96.3349,
+        "cv_n_splits": 5,
+        "cv_oov_token_pct": 13.94,
+        "cv_oov_type_pct_mean": 26.48,
+        "cv_docs_fully_oov": 0,
+        "cv_docs_total": 192
+      },
+      {
+        "config": "word_char_union",
+        "vocabulary_size": 4215,
+        "train_docs": 192,
+        "mean_nonzero_per_doc": 132.56,
+        "density_pct": 3.145,
+        "sparsity_pct": 96.855,
+        "cv_n_splits": 5,
+        "cv_oov_token_pct": 17.02,
+        "cv_oov_type_pct_mean": 32.14,
+        "cv_docs_fully_oov": 0,
+        "cv_docs_total": 192
+      }
+    ]
+  },
+  "test_oov_descriptive": {
+    "note": "DESCRIPTIVO: % de términos de test fuera del vocabulario de un vectorizador ajustado en todo train. No se usa para elegir configuración; test solo se usa en la evaluación final de la Fase 3.",
+    "used_for_selection": false,
+    "results": [
+      {
+        "config": "word_1_2",
+        "test_oov_token_pct": 41.4,
+        "test_oov_type_pct": 53.82,
         "test_docs_fully_oov": 0
       },
       {
         "config": "char_wb_2_5",
-        "vocabulary_size": 3196,
-        "train_docs": 192,
-        "mean_nonzero_per_doc": 118.4,
-        "density_pct": 3.7047,
-        "sparsity_pct": 96.2953,
-        "test_terms_total": 6073,
-        "test_terms_oov": 703,
-        "oov_token_pct": 11.58,
-        "oov_type_pct": 22.16,
+        "test_oov_token_pct": 11.26,
+        "test_oov_type_pct": 21.46,
         "test_docs_fully_oov": 0
       },
       {
         "config": "word_char_union",
-        "vocabulary_size": 4123,
-        "train_docs": 192,
-        "mean_nonzero_per_doc": 131.24,
-        "density_pct": 3.1832,
-        "sparsity_pct": 96.8168,
-        "test_terms_total": 6719,
-        "test_terms_oov": 975,
-        "oov_token_pct": 14.51,
-        "oov_type_pct": 27.4,
+        "test_oov_token_pct": 14.12,
+        "test_oov_type_pct": 26.78,
         "test_docs_fully_oov": 0
       }
     ]
   },
-  "provenance": "Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de usuarios reales. Las filas con source='manual' son frases base escritas a mano en build_dataset.py. Las filas con source='synthetic_variation' son variantes generadas artificialmente (semilla 42) a partir de una frase base: sin tildes ni signos de apertura, errores ortográficos moderados y, a veces, cambio de registro (\"porfa\", \"oye\"). Cada variante comparte group_id con su frase base.",
+  "provenance": "Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de usuarios reales. Las filas con source='manual' son frases base escritas a mano en build_dataset.py. Las filas con source='synthetic_variation' son variantes generadas artificialmente (semilla 42) a partir de una frase base: sin tildes ni signos de apertura, uno o dos errores ortográficos realistas de estudiante (b/v, ll/y, c/s/z, h omitida, letra omitida o vecina del teclado) y, a veces, abreviaturas (\"q\", \"pa\") o cambio de registro (\"porfa\", \"oye\"). Cada variante comparte group_id con su frase base.",
   "phase": "Fase 2: datos listos; entrenamiento en Fase 3"
 }

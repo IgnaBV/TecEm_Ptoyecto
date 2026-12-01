@@ -1,0 +1,31 @@
+id,text,expected_reason,category,source
+ood_eval_001,¿Cómo hago una paella?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_002,Háblame de la historia de Roma,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_003,¿Cuántos años tiene el universo?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_004,Reserva una mesa para dos personas,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_005,Envía un correo a mi profesor,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_006,¿Qué significa la palabra efímero?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_007,Sube el volumen del altavoz,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_008,Calcula la raíz cuadrada de 144,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_009,Actualiza el sistema operativo,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_eval_010,¿Cómo cambio el fondo de pantalla?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_eval_011,Muéstrame el uso de memoria del equipo,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_eval_012,Busca la palabra error dentro de los registros,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_eval_013,No quiero eliminar la carpeta de fotos,out_of_scope,negation,synthetic_handwritten_ood
+ood_eval_014,no copies ese fichero,out_of_scope,negation,synthetic_handwritten_ood
+ood_eval_015,Jamás borres el archivo de notas,out_of_scope,negation,synthetic_handwritten_ood
+ood_eval_016,no pienso mover nada,out_of_scope,negation,synthetic_handwritten_ood
+ood_eval_017,No quiero que limpies la terminal,out_of_scope,negation,synthetic_handwritten_ood
+ood_eval_018,No me crees ningún directorio nuevo,out_of_scope,negation,synthetic_handwritten_ood
+ood_eval_019,Borra el archivo y crea otro nuevo,ambiguous,multi_action,synthetic_handwritten_ood
+ood_eval_020,mueve la carpeta y luego entra en ella,ambiguous,multi_action,synthetic_handwritten_ood
+ood_eval_021,copia notas.txt y luego bórralo,ambiguous,multi_action,synthetic_handwritten_ood
+ood_eval_022,crea un directorio y lista su contenido,ambiguous,multi_action,synthetic_handwritten_ood
+ood_eval_023,lee el archivo y limpia la pantalla,ambiguous,multi_action,synthetic_handwritten_ood
+ood_eval_024,elimina el log y copia el backup,ambiguous,multi_action,synthetic_handwritten_ood
+ood_eval_025,hazlo,low_confidence,vague,synthetic_handwritten_ood
+ood_eval_026,necesito ayuda con un fichero,low_confidence,vague,synthetic_handwritten_ood
+ood_eval_027,¿y ahora qué?,low_confidence,vague,synthetic_handwritten_ood
+ood_eval_028,@@@ ### !!!,invalid_input,garbage,synthetic_handwritten_ood
+ood_eval_029,zxcvbnm,invalid_input,garbage,synthetic_handwritten_ood
+ood_eval_030,...,invalid_input,garbage,synthetic_handwritten_ood

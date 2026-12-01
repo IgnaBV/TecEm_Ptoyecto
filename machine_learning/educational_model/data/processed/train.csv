@@ -1,193 +1,193 @@
 id,text,text_normalized,intent,command,source,group_id
 edu_0001,Cree un directorio llamado proyectos.,cree un directorio llamado proyectos,crear_directorio,mkdir,manual,crear_directorio_g01
-edu_0002,Cree un directoro llamado proyectos xfa,cree un directoro llamado proyectos xfa,crear_directorio,mkdir,synthetic_variation,crear_directorio_g01
+edu_0002,Cree un diretorio yamado proyectos.,cree un diretorio yamado proyectos,crear_directorio,mkdir,synthetic_variation,crear_directorio_g01
 edu_0005,¿Cómo creo una carpeta nueva?,como creo una carpeta nueva,crear_directorio,mkdir,manual,crear_directorio_g03
-edu_0006,como creo una carpeta nueba?,como creo una carpeta nueba,crear_directorio,mkdir,synthetic_variation,crear_directorio_g03
+edu_0006,oye como creo una carpera nueba?,oye como creo una carpera nueba,crear_directorio,mkdir,synthetic_variation,crear_directorio_g03
 edu_0007,Quiero crear un directorio que se llame backups,quiero crear un directorio que se llame backups,crear_directorio,mkdir,manual,crear_directorio_g04
-edu_0008,qiero crar un directorio que se llame backups,qiero crar un directorio que se llame backups,crear_directorio,mkdir,synthetic_variation,crear_directorio_g04
+edu_0008,Quiero crar un directorio que se llame backups,quiero crar un directorio que se llame backups,crear_directorio,mkdir,synthetic_variation,crear_directorio_g04
 edu_0009,Necesito una carpeta nueva para guardar los apuntes de redes,necesito una carpeta nueva para guardar los apuntes de redes,crear_directorio,mkdir,manual,crear_directorio_g05
 edu_0010,necesito una carpta nueba para guardar los apuntes de redes,necesito una carpta nueba para guardar los apuntes de redes,crear_directorio,mkdir,synthetic_variation,crear_directorio_g05
 edu_0011,crear directorio tareas_2024,crear directorio tareas_2024,crear_directorio,mkdir,manual,crear_directorio_g06
-edu_0012,crear directoro tareas_2024,crear directoro tareas_2024,crear_directorio,mkdir,synthetic_variation,crear_directorio_g06
+edu_0012,oye crear diretorio tareas_2024,oye crear diretorio tareas_2024,crear_directorio,mkdir,synthetic_variation,crear_directorio_g06
 edu_0013,Genera una nueva carpeta dentro de ~/documentos llamada recibos,genera una nueva carpeta dentro de ~/documentos llamada recibos,crear_directorio,mkdir,manual,crear_directorio_g07
-edu_0014,"a ver, genera una nueba capeta dentro de ~/documentos llamada recibos",a ver genera una nueba capeta dentro de ~/documentos llamada recibos,crear_directorio,mkdir,synthetic_variation,crear_directorio_g07
+edu_0014,Genera una nueba carpeta dentro de ~/documentos llamada recibos,genera una nueba carpeta dentro de ~/documentos llamada recibos,crear_directorio,mkdir,synthetic_variation,crear_directorio_g07
 edu_0015,¿Qué comando uso para hacer un directorio?,que comando uso para hacer un directorio,crear_directorio,mkdir,manual,crear_directorio_g08
-edu_0016,Que comado uso para hacer un directrio plis,que comado uso para hacer un directrio plis,crear_directorio,mkdir,synthetic_variation,crear_directorio_g08
+edu_0016,Que comado uso para aser un directorio xfa,que comado uso para aser un directorio xfa,crear_directorio,mkdir,synthetic_variation,crear_directorio_g08
 edu_0017,Haz un directorio vacío con el nombre src,haz un directorio vacio con el nombre src,crear_directorio,mkdir,manual,crear_directorio_g09
-edu_0018,has un directorio vacio con el nombre src xfa,has un directorio vacio con el nombre src xfa,crear_directorio,mkdir,synthetic_variation,crear_directorio_g09
+edu_0018,haz un directorio bacio con el nombre src,haz un directorio bacio con el nombre src,crear_directorio,mkdir,synthetic_variation,crear_directorio_g09
 edu_0019,Me gustaría tener una carpeta llamada música en mi carpeta personal,me gustaria tener una carpeta llamada musica en mi carpeta personal,crear_directorio,mkdir,manual,crear_directorio_g10
-edu_0020,Me gustaria tener una carpeta llamada musica en mi capeta personal plis,me gustaria tener una carpeta llamada musica en mi capeta personal plis,crear_directorio,mkdir,synthetic_variation,crear_directorio_g10
+edu_0020,Me gustaria tener una carpera yamada musica en mi carpeta personal,me gustaria tener una carpera yamada musica en mi carpeta personal,crear_directorio,mkdir,synthetic_variation,crear_directorio_g10
 edu_0021,Crea las carpetas logs y temp,crea las carpetas logs y temp,crear_directorio,mkdir,manual,crear_directorio_g11
-edu_0022,Crea las carptas logs y temp plis,crea las carptas logs y temp plis,crear_directorio,mkdir,synthetic_variation,crear_directorio_g11
+edu_0022,Crea las carptas logs y temp,crea las carptas logs y temp,crear_directorio,mkdir,synthetic_variation,crear_directorio_g11
 edu_0025,Cree un archivo vacío llamado notas.txt,cree un archivo vacio llamado notas.txt,crear_archivo,touch,manual,crear_archivo_g01
-edu_0026,Cree un archibo vasio llamado notas.txt,cree un archibo vasio llamado notas.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g01
+edu_0026,cree un archivo vacio yamado notas.txt,cree un archivo vacio yamado notas.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g01
 edu_0027,hazme un archivo nuevo que se llame lista.md,hazme un archivo nuevo que se llame lista.md,crear_archivo,touch,manual,crear_archivo_g02
-edu_0028,porfa hazme un archvo nuebo que se llame lista.md,porfa hazme un archvo nuebo que se llame lista.md,crear_archivo,touch,synthetic_variation,crear_archivo_g02
+edu_0028,hasme un archivo nuevo q se llame lista.md xfa,hasme un archivo nuevo q se llame lista.md xfa,crear_archivo,touch,synthetic_variation,crear_archivo_g02
 edu_0029,¿Cómo creo un fichero sin contenido?,como creo un fichero sin contenido,crear_archivo,touch,manual,crear_archivo_g03
-edu_0030,Como creo un fixero sin contenio porfa,como creo un fixero sin contenio porfa,crear_archivo,touch,synthetic_variation,crear_archivo_g03
+edu_0030,porfa como creo un fichro sin conteido?,porfa como creo un fichro sin conteido,crear_archivo,touch,synthetic_variation,crear_archivo_g03
 edu_0031,Quiero crear un archivo en blanco llamado index.html,quiero crear un archivo en blanco llamado index.html,crear_archivo,touch,manual,crear_archivo_g04
-edu_0032,kiero crear un archivo en blanco llamado index.html porfa,kiero crear un archivo en blanco llamado index.html porfa,crear_archivo,touch,synthetic_variation,crear_archivo_g04
+edu_0032,Quiero crear un archibo en blanco llamado index.html porfa,quiero crear un archibo en blanco llamado index.html porfa,crear_archivo,touch,synthetic_variation,crear_archivo_g04
 edu_0033,Necesito generar un archivo vacío para mis apuntes,necesito generar un archivo vacio para mis apuntes,crear_archivo,touch,manual,crear_archivo_g05
-edu_0034,necesto generar un archivo bacio para mis apuntes,necesto generar un archivo bacio para mis apuntes,crear_archivo,touch,synthetic_variation,crear_archivo_g05
+edu_0034,porfa necesito generar un archibo vacio para mis apuntes,porfa necesito generar un archibo vacio para mis apuntes,crear_archivo,touch,synthetic_variation,crear_archivo_g05
 edu_0035,crear archivo README,crear archivo readme,crear_archivo,touch,manual,crear_archivo_g06
-edu_0036,craer archibo readme,craer archibo readme,crear_archivo,touch,synthetic_variation,crear_archivo_g06
+edu_0036,crar archivo readme xfa,crar archivo readme xfa,crear_archivo,touch,synthetic_variation,crear_archivo_g06
 edu_0037,Genera el fichero config.yaml dentro de ~/proyecto,genera el fichero config.yaml dentro de ~/proyecto,crear_archivo,touch,manual,crear_archivo_g07
-edu_0038,genera el fichro config.yaml dentro de ~/proyecto,genera el fichro config.yaml dentro de ~/proyecto,crear_archivo,touch,synthetic_variation,crear_archivo_g07
+edu_0038,Genera el ficero config.yaml dentro de ~/proyecto,genera el ficero config.yaml dentro de ~/proyecto,crear_archivo,touch,synthetic_variation,crear_archivo_g07
 edu_0039,¿Qué comando sirve para crear un archivo vacío?,que comando sirve para crear un archivo vacio,crear_archivo,touch,manual,crear_archivo_g08
-edu_0040,Que comando sirve para crar un archibo vacio xfa,que comando sirve para crar un archibo vacio xfa,crear_archivo,touch,synthetic_variation,crear_archivo_g08
+edu_0040,Q comando sirve pa crar un archivo vacio?,q comando sirve pa crar un archivo vacio,crear_archivo,touch,synthetic_variation,crear_archivo_g08
 edu_0043,"quiero un archivo nuevo, todavía sin nada escrito, llamado borrador.txt",quiero un archivo nuevo todavia sin nada escrito llamado borrador.txt,crear_archivo,touch,manual,crear_archivo_g10
-edu_0044,"quiero un archivo nuebo, todavia sin nada escrito, llamado borrador.txt",quiero un archivo nuebo todavia sin nada escrito llamado borrador.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g10
+edu_0044,"quiero un archivo nuevo, todavia sin nada escrito, yamado borrador.txt",quiero un archivo nuevo todavia sin nada escrito yamado borrador.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g10
 edu_0047,inicializa un archivo vacío .gitignore en este proyecto,inicializa un archivo vacio .gitignore en este proyecto,crear_archivo,touch,manual,crear_archivo_g12
-edu_0048,inicializa un archivo vasio .gitignore en este proyecto,inicializa un archivo vasio .gitignore en este proyecto,crear_archivo,touch,synthetic_variation,crear_archivo_g12
+edu_0048,inisializa un archivo vacio .gitignore en este proyecto,inisializa un archivo vacio .gitignore en este proyecto,crear_archivo,touch,synthetic_variation,crear_archivo_g12
 edu_0049,Liste los archivos del directorio actual.,liste los archivos del directorio actual,listar_archivos,ls,manual,listar_archivos_g01
-edu_0050,Liste los arhivos del directorio actual.,liste los arhivos del directorio actual,listar_archivos,ls,synthetic_variation,listar_archivos_g01
+edu_0050,Liste los archibos del directorio actul.,liste los archibos del directorio actul,listar_archivos,ls,synthetic_variation,listar_archivos_g01
 edu_0053,¿Cómo veo qué hay en esta carpeta?,como veo que hay en esta carpeta,listar_archivos,ls,manual,listar_archivos_g03
-edu_0054,Como veo que hay en esta carepta?,como veo que hay en esta carepta,listar_archivos,ls,synthetic_variation,listar_archivos_g03
+edu_0054,Como beo que hay en esta carpeta porfa,como beo que hay en esta carpeta porfa,listar_archivos,ls,synthetic_variation,listar_archivos_g03
 edu_0055,"Quiero ver todos los archivos, incluidos los ocultos",quiero ver todos los archivos incluidos los ocultos,listar_archivos,ls,manual,listar_archivos_g04
-edu_0056,"kiero ver todos los archvos, incluidos los ocultos",kiero ver todos los archvos incluidos los ocultos,listar_archivos,ls,synthetic_variation,listar_archivos_g04
+edu_0056,"porfa quiero ber todos los archivos, incluidos los ocultos",porfa quiero ber todos los archivos incluidos los ocultos,listar_archivos,ls,synthetic_variation,listar_archivos_g04
 edu_0057,Necesito saber qué ficheros hay en ~/descargas,necesito saber que ficheros hay en ~/descargas,listar_archivos,ls,manual,listar_archivos_g05
-edu_0058,porfa nesesito saber que ficheros hay en ~/descargas,porfa nesesito saber que ficheros hay en ~/descargas,listar_archivos,ls,synthetic_variation,listar_archivos_g05
+edu_0058,Necesito saber q fichros ai en ~/descargas,necesito saber q fichros ai en ~/descargas,listar_archivos,ls,synthetic_variation,listar_archivos_g05
 edu_0059,listar contenido del directorio,listar contenido del directorio,listar_archivos,ls,manual,listar_archivos_g06
-edu_0060,oye lsitar contenido del directorio,oye lsitar contenido del directorio,listar_archivos,ls,synthetic_variation,listar_archivos_g06
+edu_0060,lisrar contenio del directorio,lisrar contenio del directorio,listar_archivos,ls,synthetic_variation,listar_archivos_g06
 edu_0061,Muestra el contenido de la carpeta proyectos,muestra el contenido de la carpeta proyectos,listar_archivos,ls,manual,listar_archivos_g07
-edu_0062,muesta el contenido de la carpta proyectos,muesta el contenido de la carpta proyectos,listar_archivos,ls,synthetic_variation,listar_archivos_g07
+edu_0062,muestra el contenido de la carpta proyectos,muestra el contenido de la carpta proyectos,listar_archivos,ls,synthetic_variation,listar_archivos_g07
 edu_0065,dime los nombres de los archivos de /etc,dime los nombres de los archivos de /etc,listar_archivos,ls,manual,listar_archivos_g09
-edu_0066,dime los nombres de los archvos de /etc,dime los nombres de los archvos de /etc,listar_archivos,ls,synthetic_variation,listar_archivos_g09
+edu_0066,dime los nonbres de los archvos de /etc,dime los nonbres de los archvos de /etc,listar_archivos,ls,synthetic_variation,listar_archivos_g09
 edu_0067,Ver el contenido de la carpeta con detalles de permisos y tamaño,ver el contenido de la carpeta con detalles de permisos y tamaño,listar_archivos,ls,manual,listar_archivos_g10
-edu_0068,Ver el contenio de la carpeta con detalles de permisos y tamaño,ver el contenio de la carpeta con detalles de permisos y tamaño,listar_archivos,ls,synthetic_variation,listar_archivos_g10
+edu_0068,Ver el contenido de la carpera con detalles de permisos y tamaño porfa,ver el contenido de la carpera con detalles de permisos y tamaño porfa,listar_archivos,ls,synthetic_variation,listar_archivos_g10
 edu_0071,mira a ver qué carpetas hay dentro de src,mira a ver que carpetas hay dentro de src,listar_archivos,ls,manual,listar_archivos_g12
-edu_0072,mira a ver que capetas hay dentro de src porfa,mira a ver que capetas hay dentro de src porfa,listar_archivos,ls,synthetic_variation,listar_archivos_g12
+edu_0072,oye mira a ber que carpetas hay dentro de src,oye mira a ber que carpetas hay dentro de src,listar_archivos,ls,synthetic_variation,listar_archivos_g12
 edu_0075,llévame a la carpeta de descargas,llevame a la carpeta de descargas,cambiar_directorio,cd,manual,cambiar_directorio_g02
-edu_0076,llevame a la carpta de descargas,llevame a la carpta de descargas,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g02
+edu_0076,yevame a la carpeta de descargas,yevame a la carpeta de descargas,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g02
 edu_0079,Quiero moverme a la carpeta proyectos,quiero moverme a la carpeta proyectos,cambiar_directorio,cd,manual,cambiar_directorio_g04
-edu_0080,qiero moverme a la capeta proyectos plis,qiero moverme a la capeta proyectos plis,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g04
+edu_0080,kiero moverme a la carpera proyectos,kiero moverme a la carpera proyectos,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g04
 edu_0081,Necesito volver a la carpeta anterior,necesito volver a la carpeta anterior,cambiar_directorio,cd,manual,cambiar_directorio_g05
-edu_0082,porfa necesto volver a la carpeta anterior,porfa necesto volver a la carpeta anterior,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g05
+edu_0082,Nesesito volver a la carpera anterior,nesesito volver a la carpera anterior,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g05
 edu_0083,cambiar de directorio a /var/log,cambiar de directorio a /var/log,cambiar_directorio,cd,manual,cambiar_directorio_g06
-edu_0084,oye cambiar de directrio a /var/log,oye cambiar de directrio a /var/log,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g06
+edu_0084,canbiar de directorio a /var/log,canbiar de directorio a /var/log,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g06
 edu_0085,Entra en la carpeta src,entra en la carpeta src,cambiar_directorio,cd,manual,cambiar_directorio_g07
-edu_0086,porfa entra en la capeta src,porfa entra en la capeta src,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g07
+edu_0086,oye entra en la carpera src,oye entra en la carpera src,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g07
 edu_0089,sube un nivel en el árbol de directorios,sube un nivel en el arbol de directorios,cambiar_directorio,cd,manual,cambiar_directorio_g09
-edu_0090,sube un nivel en el arbol de directoros,sube un nivel en el arbol de directoros,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g09
-edu_0091,abre el directorio ~/apuntes para trabajar ahí,abre el directorio ~/apuntes para trabajar ahi,cambiar_directorio,cd,manual,cambiar_directorio_g10
-edu_0092,abre el directoro ~/apuntes para trabajar ahi,abre el directoro ~/apuntes para trabajar ahi,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g10
+edu_0090,sube un nibel en el arbol de diretorios,sube un nibel en el arbol de diretorios,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g09
+edu_0091,colócate en el directorio ~/apuntes para trabajar ahí,colocate en el directorio ~/apuntes para trabajar ahi,cambiar_directorio,cd,manual,cambiar_directorio_g10
+edu_0092,colocate en el diretorio ~/apuntes para travajar ahi,colocate en el diretorio ~/apuntes para travajar ahi,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g10
 edu_0093,¿Qué comando uso para navegar entre directorios?,que comando uso para navegar entre directorios,cambiar_directorio,cd,manual,cambiar_directorio_g11
-edu_0094,oye que cmando uso para navegar entre directoros?,oye que cmando uso para navegar entre directoros,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g11
+edu_0094,oye que conando uso para navegar entre diretorios?,oye que conando uso para navegar entre diretorios,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g11
 edu_0095,situarme dentro de la carpeta fotos,situarme dentro de la carpeta fotos,cambiar_directorio,cd,manual,cambiar_directorio_g12
-edu_0096,situarme dentro de la carpta fotos,situarme dentro de la carpta fotos,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g12
+edu_0096,situarme dentro de la carpta fotos porfa,situarme dentro de la carpta fotos porfa,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g12
 edu_0097,Indique la ruta del directorio actual.,indique la ruta del directorio actual,consultar_ubicacion,pwd,manual,consultar_ubicacion_g01
-edu_0098,indique la ruta del directrio actual.,indique la ruta del directrio actual,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g01
+edu_0098,Indique la ruta del directorio actul porfa,indique la ruta del directorio actul porfa,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g01
 edu_0101,¿En qué carpeta me encuentro ahora mismo?,en que carpeta me encuentro ahora mismo,consultar_ubicacion,pwd,manual,consultar_ubicacion_g03
-edu_0102,en que carepta me encuentro ahora mismo?,en que carepta me encuentro ahora mismo,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g03
+edu_0102,En q carpera me encuentro ahora mismo?,en q carpera me encuentro ahora mismo,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g03
 edu_0103,Quiero saber la ruta completa de donde estoy,quiero saber la ruta completa de donde estoy,consultar_ubicacion,pwd,manual,consultar_ubicacion_g04
-edu_0104,quiero saber la ruta completa de dnde estoy,quiero saber la ruta completa de dnde estoy,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g04
+edu_0104,kiero saber la ruta completa de dnd estoy,kiero saber la ruta completa de dnd estoy,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g04
 edu_0105,Necesito ver en qué directorio estoy trabajando,necesito ver en que directorio estoy trabajando,consultar_ubicacion,pwd,manual,consultar_ubicacion_g05
-edu_0106,necesto ver en que directoro estoy trabajando,necesto ver en que directoro estoy trabajando,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g05
+edu_0106,Necesito ber en que directorio etoy trabajando,necesito ber en que directorio etoy trabajando,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g05
 edu_0107,mostrar directorio de trabajo actual,mostrar directorio de trabajo actual,consultar_ubicacion,pwd,manual,consultar_ubicacion_g06
-edu_0108,mostar directrio de trabajo actual,mostar directrio de trabajo actual,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g06
+edu_0108,"a ver, mostrar drectorio de trabajo actual",a ver mostrar drectorio de trabajo actual,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g06
 edu_0111,¿Cuál es mi ruta actual?,cual es mi ruta actual,consultar_ubicacion,pwd,manual,consultar_ubicacion_g08
-edu_0112,Cual es mi ruat actual?,cual es mi ruat actual,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g08
+edu_0112,Cual es mi ruta actul?,cual es mi ruta actul,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g08
 edu_0113,imprime la ruta absoluta del directorio en el que estoy,imprime la ruta absoluta del directorio en el que estoy,consultar_ubicacion,pwd,manual,consultar_ubicacion_g09
-edu_0114,imprime la ruat absoluta del directorio en el que estoy,imprime la ruat absoluta del directorio en el que estoy,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g09
+edu_0114,porfa imprime la ruta absoluta del diretorio en el que estoy,porfa imprime la ruta absoluta del diretorio en el que estoy,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g09
 edu_0115,"no sé en qué carpeta estoy, ¿cómo lo compruebo?",no se en que carpeta estoy como lo compruebo,consultar_ubicacion,pwd,manual,consultar_ubicacion_g10
-edu_0116,"no se en que carpeta etoy, como lo compruebo?",no se en que carpeta etoy como lo compruebo,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g10
+edu_0116,"no se en que carpera estoy, como lo compruebo?",no se en que carpera estoy como lo compruebo,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g10
 edu_0117,¿Qué comando muestra la ubicación actual?,que comando muestra la ubicacion actual,consultar_ubicacion,pwd,manual,consultar_ubicacion_g11
-edu_0118,Que comando muestra la ubicasion actaul?,que comando muestra la ubicasion actaul,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g11
+edu_0118,Que conando muestra la ubicacion actual?,que conando muestra la ubicacion actual,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g11
 edu_0119,"me perdí entre tantas carpetas, ¿dónde ando?",me perdi entre tantas carpetas donde ando,consultar_ubicacion,pwd,manual,consultar_ubicacion_g12
-edu_0120,"me perdi entre tantas carpetas, dnde ando plis",me perdi entre tantas carpetas dnde ando plis,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g12
+edu_0120,"me perdi entre tantas carptas, donde ando?",me perdi entre tantas carptas donde ando,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g12
 edu_0121,Elimine el archivo temporal.txt.,elimine el archivo temporal.txt,eliminar_archivo,rm,manual,eliminar_archivo_g01
-edu_0122,Elimine el arhivo temporal.txt xfa,elimine el arhivo temporal.txt xfa,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g01
+edu_0122,"a ver, elimine el archvo temporal.txt.",a ver elimine el archvo temporal.txt,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g01
 edu_0123,bórrame ese archivo viejo.log,borrame ese archivo viejo.log,eliminar_archivo,rm,manual,eliminar_archivo_g02
-edu_0124,borrame ese archvo viejo.log plis,borrame ese archvo viejo.log plis,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g02
+edu_0124,borrame ese archvo viejo.log,borrame ese archvo viejo.log,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g02
 edu_0125,¿Cómo borro un archivo?,como borro un archivo,eliminar_archivo,rm,manual,eliminar_archivo_g03
-edu_0126,como boro un archivo?,como boro un archivo,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g03
-edu_0127,Quiero quitar el fichero copia.bak de esta carpeta,quiero quitar el fichero copia.bak de esta carpeta,eliminar_archivo,rm,manual,eliminar_archivo_g04
-edu_0128,qiero qitar el fichero copia.bak de esta carpeta,qiero qitar el fichero copia.bak de esta carpeta,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g04
+edu_0126,Como boro un archivo?,como boro un archivo,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g03
+edu_0127,"Quiero borrar el fichero copia.bak, ya no lo necesito",quiero borrar el fichero copia.bak ya no lo necesito,eliminar_archivo,rm,manual,eliminar_archivo_g04
+edu_0128,"oye quiero borar el fichro copia.bak, ya no lo necesito",oye quiero borar el fichro copia.bak ya no lo necesito,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g04
 edu_0131,borrar archivo datos.csv,borrar archivo datos.csv,eliminar_archivo,rm,manual,eliminar_archivo_g06
-edu_0132,vorrar archivo datos.csv,vorrar archivo datos.csv,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g06
+edu_0132,borrar archvo datos.csv,borrar archvo datos.csv,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g06
 edu_0133,Suprime el documento informe_final.pdf,suprime el documento informe_final.pdf,eliminar_archivo,rm,manual,eliminar_archivo_g07
-edu_0134,porfa Suprime el documeento informe_final.pdf,porfa suprime el documeento informe_final.pdf,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g07
+edu_0134,suprime el documeto informe_final.pdf,suprime el documeto informe_final.pdf,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g07
 edu_0135,¿Qué comando sirve para eliminar ficheros?,que comando sirve para eliminar ficheros,eliminar_archivo,rm,manual,eliminar_archivo_g08
-edu_0136,porfa que comando sirve para eliminar fixeros?,porfa que comando sirve para eliminar fixeros,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g08
+edu_0136,Que comando sirbe para eliminar ficheros?,que comando sirbe para eliminar ficheros,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g08
 edu_0139,manda a la basura el fichero ~/descargas/instalador.sh,manda a la basura el fichero ~/descargas/instalador.sh,eliminar_archivo,rm,manual,eliminar_archivo_g10
-edu_0140,manda a la basura el fixero ~/descargas/instalador.sh,manda a la basura el fixero ~/descargas/instalador.sh,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g10
+edu_0140,manda a la basura el fichro ~/descargas/instalador.sh,manda a la basura el fichro ~/descargas/instalador.sh,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g10
 edu_0141,Elimina todos los archivos .tmp de este directorio,elimina todos los archivos .tmp de este directorio,eliminar_archivo,rm,manual,eliminar_archivo_g11
-edu_0142,Elimina todos los archvos .tmp de este directoro,elimina todos los archvos .tmp de este directoro,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g11
+edu_0142,"a ver, elimina todos los archibos .tmp de este drectorio",a ver elimina todos los archibos .tmp de este drectorio,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g11
 edu_0143,"no quiero el archivo notas_viejas.txt, deshazte de él",no quiero el archivo notas_viejas.txt deshazte de el,eliminar_archivo,rm,manual,eliminar_archivo_g12
-edu_0144,"no quiero el arhivo notas_viejas.txt, deshazte de el",no quiero el arhivo notas_viejas.txt deshazte de el,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g12
+edu_0144,"no kiero el archivo notas_viejas.txt, deshazte de el",no kiero el archivo notas_viejas.txt deshazte de el,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g12
 edu_0145,Copie el archivo informe.pdf a la carpeta respaldo.,copie el archivo informe.pdf a la carpeta respaldo,copiar_archivo,cp,manual,copiar_archivo_g01
-edu_0146,copie el archibo informe.pdf a la carepta respaldo.,copie el archibo informe.pdf a la carepta respaldo,copiar_archivo,cp,synthetic_variation,copiar_archivo_g01
+edu_0146,copie el archvo informe.pdf a la carpera respaldo plis,copie el archvo informe.pdf a la carpera respaldo plis,copiar_archivo,cp,synthetic_variation,copiar_archivo_g01
 edu_0147,hazme una copia de notas.txt,hazme una copia de notas.txt,copiar_archivo,cp,manual,copiar_archivo_g02
-edu_0148,hasme una copai de notas.txt xfa,hasme una copai de notas.txt xfa,copiar_archivo,cp,synthetic_variation,copiar_archivo_g02
+edu_0148,hasme una copia de notas.txt,hasme una copia de notas.txt,copiar_archivo,cp,synthetic_variation,copiar_archivo_g02
 edu_0149,¿Cómo duplico un archivo?,como duplico un archivo,copiar_archivo,cp,manual,copiar_archivo_g03
-edu_0150,Como duplico un archvo?,como duplico un archvo,copiar_archivo,cp,synthetic_variation,copiar_archivo_g03
+edu_0150,como duplico un archvo?,como duplico un archvo,copiar_archivo,cp,synthetic_variation,copiar_archivo_g03
 edu_0151,Quiero copiar foto.jpg al escritorio,quiero copiar foto.jpg al escritorio,copiar_archivo,cp,manual,copiar_archivo_g04
-edu_0152,"a ver, kiero copiar foto.jpg al escritorio",a ver kiero copiar foto.jpg al escritorio,copiar_archivo,cp,synthetic_variation,copiar_archivo_g04
-edu_0155,copiar archivo a otro directorio,copiar archivo a otro directorio,copiar_archivo,cp,manual,copiar_archivo_g06
-edu_0156,copiar archvo a otro directoro,copiar archvo a otro directoro,copiar_archivo,cp,synthetic_variation,copiar_archivo_g06
+edu_0152,Kiero copiar foto.jpg al escritorio,kiero copiar foto.jpg al escritorio,copiar_archivo,cp,synthetic_variation,copiar_archivo_g04
+edu_0155,copiar archivo conservando el original,copiar archivo conservando el original,copiar_archivo,cp,manual,copiar_archivo_g06
+edu_0156,copiar archvo conservando el original,copiar archvo conservando el original,copiar_archivo,cp,synthetic_variation,copiar_archivo_g06
 edu_0159,¿Qué comando uso para copiar ficheros?,que comando uso para copiar ficheros,copiar_archivo,cp,manual,copiar_archivo_g08
-edu_0160,Que comando uso para copiar fichros?,que comando uso para copiar fichros,copiar_archivo,cp,synthetic_variation,copiar_archivo_g08
-edu_0163,Copia todo el contenido de la carpeta src a src_old,copia todo el contenido de la carpeta src a src_old,copiar_archivo,cp,manual,copiar_archivo_g10
-edu_0164,Copia todo el contenio de la carpta src a src_old,copia todo el contenio de la carpta src a src_old,copiar_archivo,cp,synthetic_variation,copiar_archivo_g10
+edu_0160,que comando uso para copiar fichros?,que comando uso para copiar fichros,copiar_archivo,cp,synthetic_variation,copiar_archivo_g08
+edu_0163,copia el archivo estilos.css dentro de la carpeta src_old,copia el archivo estilos.css dentro de la carpeta src_old,copiar_archivo,cp,manual,copiar_archivo_g10
+edu_0164,copia el archibo estilos.css dentro de la carpeta src_old,copia el archibo estilos.css dentro de la carpeta src_old,copiar_archivo,cp,synthetic_variation,copiar_archivo_g10
 edu_0165,clona el archivo plantilla.html como contacto.html,clona el archivo plantilla.html como contacto.html,copiar_archivo,cp,manual,copiar_archivo_g11
-edu_0166,clona el archibo plantilla.html como contacto.html plis,clona el archibo plantilla.html como contacto.html plis,copiar_archivo,cp,synthetic_variation,copiar_archivo_g11
+edu_0166,clona el archibo plantilla.html como contacto.html,clona el archibo plantilla.html como contacto.html,copiar_archivo,cp,synthetic_variation,copiar_archivo_g11
 edu_0167,quiero tener el mismo archivo en dos sitios,quiero tener el mismo archivo en dos sitios,copiar_archivo,cp,manual,copiar_archivo_g12
-edu_0168,qiero tener el mismo arhivo en dos sitios,qiero tener el mismo arhivo en dos sitios,copiar_archivo,cp,synthetic_variation,copiar_archivo_g12
+edu_0168,quiero tener el mismo archvo en dos sitios xfa,quiero tener el mismo archvo en dos sitios xfa,copiar_archivo,cp,synthetic_variation,copiar_archivo_g12
 edu_0169,Mueva el archivo informe.pdf a la carpeta documentos.,mueva el archivo informe.pdf a la carpeta documentos,mover_archivo,mv,manual,mover_archivo_g01
-edu_0170,mueva el arhivo informe.pdf a la carpeta documentos.,mueva el arhivo informe.pdf a la carpeta documentos,mover_archivo,mv,synthetic_variation,mover_archivo_g01
+edu_0170,"a ver, mueba el archivo informe.pdf a la carpeta documentos.",a ver mueba el archivo informe.pdf a la carpeta documentos,mover_archivo,mv,synthetic_variation,mover_archivo_g01
 edu_0171,lleva el archivo foto.png a la carpeta imágenes,lleva el archivo foto.png a la carpeta imagenes,mover_archivo,mv,manual,mover_archivo_g02
-edu_0172,lleva el archivo foto.png a la capeta imagenes,lleva el archivo foto.png a la capeta imagenes,mover_archivo,mv,synthetic_variation,mover_archivo_g02
+edu_0172,lleva el archivo foto.png a la carpeta imajenes xfa,lleva el archivo foto.png a la carpeta imajenes xfa,mover_archivo,mv,synthetic_variation,mover_archivo_g02
 edu_0173,¿Cómo cambio el nombre de un archivo?,como cambio el nombre de un archivo,mover_archivo,mv,manual,mover_archivo_g03
-edu_0174,como cambio el nombre de un arhivo?,como cambio el nombre de un arhivo,mover_archivo,mv,synthetic_variation,mover_archivo_g03
+edu_0174,Como canbio el nombre de un archivo?,como canbio el nombre de un archivo,mover_archivo,mv,synthetic_variation,mover_archivo_g03
 edu_0175,Quiero renombrar notas.txt a apuntes.txt,quiero renombrar notas.txt a apuntes.txt,mover_archivo,mv,manual,mover_archivo_g04
-edu_0176,"a ver, Quiero renombar notas.txt a apuntes.txt",a ver quiero renombar notas.txt a apuntes.txt,mover_archivo,mv,synthetic_variation,mover_archivo_g04
+edu_0176,kiero renombrar notas.txt a apuntes.txt,kiero renombrar notas.txt a apuntes.txt,mover_archivo,mv,synthetic_variation,mover_archivo_g04
 edu_0177,Necesito trasladar los logs a otra carpeta,necesito trasladar los logs a otra carpeta,mover_archivo,mv,manual,mover_archivo_g05
-edu_0178,nesesito trasladar los logs a otra capeta plis,nesesito trasladar los logs a otra capeta plis,mover_archivo,mv,synthetic_variation,mover_archivo_g05
+edu_0178,"a ver, nesecito trasladar los logs a otra carpeta",a ver nesecito trasladar los logs a otra carpeta,mover_archivo,mv,synthetic_variation,mover_archivo_g05
 edu_0179,mover archivo a otro directorio,mover archivo a otro directorio,mover_archivo,mv,manual,mover_archivo_g06
-edu_0180,mover archvo a otro directrio,mover archvo a otro directrio,mover_archivo,mv,synthetic_variation,mover_archivo_g06
-edu_0183,¿Qué comando sirve para mover ficheros?,que comando sirve para mover ficheros,mover_archivo,mv,manual,mover_archivo_g08
-edu_0184,que cmando sirve para mover fixeros?,que cmando sirve para mover fixeros,mover_archivo,mv,synthetic_variation,mover_archivo_g08
+edu_0180,mover archivo a otro diretorio,mover archivo a otro diretorio,mover_archivo,mv,synthetic_variation,mover_archivo_g06
+edu_0183,¿Con qué orden traslado un fichero a otra carpeta?,con que orden traslado un fichero a otra carpeta,mover_archivo,mv,manual,mover_archivo_g08
+edu_0184,con q orden traslado un fichero a otra carpera?,con q orden traslado un fichero a otra carpera,mover_archivo,mv,synthetic_variation,mover_archivo_g08
 edu_0185,renombra el archivo viejo.txt como nuevo.txt,renombra el archivo viejo.txt como nuevo.txt,mover_archivo,mv,manual,mover_archivo_g09
-edu_0186,renombra el arhivo viejo.txt como nuevo.txt,renombra el arhivo viejo.txt como nuevo.txt,mover_archivo,mv,synthetic_variation,mover_archivo_g09
+edu_0186,renombra el archvo viejo.txt como nuevo.txt,renombra el archvo viejo.txt como nuevo.txt,mover_archivo,mv,synthetic_variation,mover_archivo_g09
 edu_0189,mueve todas las fotos .jpg a la carpeta fotos,mueve todas las fotos .jpg a la carpeta fotos,mover_archivo,mv,manual,mover_archivo_g11
-edu_0190,muve todas las fotos .jpg a la carpta fotos,muve todas las fotos .jpg a la carpta fotos,mover_archivo,mv,synthetic_variation,mover_archivo_g11
+edu_0190,muebe todas las fotos .jpg a la carpeta fotos,muebe todas las fotos .jpg a la carpeta fotos,mover_archivo,mv,synthetic_variation,mover_archivo_g11
 edu_0191,quiero que el archivo ya no esté aquí sino en /tmp,quiero que el archivo ya no este aqui sino en /tmp,mover_archivo,mv,manual,mover_archivo_g12
-edu_0192,porfa kiero que el archivo ya no este aqui sino en /tmp,porfa kiero que el archivo ya no este aqui sino en /tmp,mover_archivo,mv,synthetic_variation,mover_archivo_g12
+edu_0192,kiero que el archvo ya no este aqui sino en /tmp,kiero que el archvo ya no este aqui sino en /tmp,mover_archivo,mv,synthetic_variation,mover_archivo_g12
 edu_0195,enséñame lo que pone en config.yaml,enseñame lo que pone en config.yaml,leer_archivo,cat,manual,leer_archivo_g02
-edu_0196,oye enesñame lo que pone en config.yaml,oye enesñame lo que pone en config.yaml,leer_archivo,cat,synthetic_variation,leer_archivo_g02
+edu_0196,ensename lo que pone en config.yaml,ensename lo que pone en config.yaml,leer_archivo,cat,synthetic_variation,leer_archivo_g02
 edu_0197,¿Cómo leo un archivo desde la terminal?,como leo un archivo desde la terminal,leer_archivo,cat,manual,leer_archivo_g03
-edu_0198,Como leo un archibo desde la termnal?,como leo un archibo desde la termnal,leer_archivo,cat,synthetic_variation,leer_archivo_g03
+edu_0198,Como leo un archibo desde la terminal?,como leo un archibo desde la terminal,leer_archivo,cat,synthetic_variation,leer_archivo_g03
 edu_0199,Quiero ver el contenido del fichero README.md,quiero ver el contenido del fichero readme.md,leer_archivo,cat,manual,leer_archivo_g04
-edu_0200,Quiero ver el contenido del fixero README.md,quiero ver el contenido del fixero readme.md,leer_archivo,cat,synthetic_variation,leer_archivo_g04
+edu_0200,Quiero ver el contenio del fichero README.md plis,quiero ver el contenio del fichero readme.md plis,leer_archivo,cat,synthetic_variation,leer_archivo_g04
 edu_0201,Necesito leer el archivo de registro error.log,necesito leer el archivo de registro error.log,leer_archivo,cat,manual,leer_archivo_g05
-edu_0202,Necesito leer el archvo de registro error.log,necesito leer el archvo de registro error.log,leer_archivo,cat,synthetic_variation,leer_archivo_g05
+edu_0202,nesesito leer el archvo de registro error.log,nesesito leer el archvo de registro error.log,leer_archivo,cat,synthetic_variation,leer_archivo_g05
 edu_0203,ver contenido de archivo,ver contenido de archivo,leer_archivo,cat,manual,leer_archivo_g06
-edu_0204,ver contendio de arhivo,ver contendio de arhivo,leer_archivo,cat,synthetic_variation,leer_archivo_g06
+edu_0204,ber contenio de archivo,ber contenio de archivo,leer_archivo,cat,synthetic_variation,leer_archivo_g06
 edu_0205,Imprime en pantalla el texto de lista.txt,imprime en pantalla el texto de lista.txt,leer_archivo,cat,manual,leer_archivo_g07
-edu_0206,imprime en pantaya el texto de lista.txt,imprime en pantaya el texto de lista.txt,leer_archivo,cat,synthetic_variation,leer_archivo_g07
+edu_0206,inprime en pantaya el texto de lista.txt,inprime en pantaya el texto de lista.txt,leer_archivo,cat,synthetic_variation,leer_archivo_g07
 edu_0209,dime qué hay escrito en ~/apuntes/tema1.txt,dime que hay escrito en ~/apuntes/tema1.txt,leer_archivo,cat,manual,leer_archivo_g09
-edu_0210,dime que hay esrito en ~/apuntes/tema1.txt plis,dime que hay esrito en ~/apuntes/tema1.txt plis,leer_archivo,cat,synthetic_variation,leer_archivo_g09
+edu_0210,dime que ai escrito en ~/apuntes/tema1.txt,dime que ai escrito en ~/apuntes/tema1.txt,leer_archivo,cat,synthetic_variation,leer_archivo_g09
 edu_0211,abre el archivo hola.py para leerlo,abre el archivo hola.py para leerlo,leer_archivo,cat,manual,leer_archivo_g10
-edu_0212,"a ver, abre el arhivo hola.py para leerlo",a ver abre el arhivo hola.py para leerlo,leer_archivo,cat,synthetic_variation,leer_archivo_g10
+edu_0212,porfa abre el archvo hola.py para leerlo,porfa abre el archvo hola.py para leerlo,leer_archivo,cat,synthetic_variation,leer_archivo_g10
 edu_0215,quiero echar un vistazo a lo que contiene datos.csv,quiero echar un vistazo a lo que contiene datos.csv,leer_archivo,cat,manual,leer_archivo_g12
-edu_0216,porfa kiero echar un vistazo a lo que contiene datos.csv,porfa kiero echar un vistazo a lo que contiene datos.csv,leer_archivo,cat,synthetic_variation,leer_archivo_g12
+edu_0216,kiero echar un bistaso a lo q contiene datos.csv xfa,kiero echar un bistaso a lo q contiene datos.csv xfa,leer_archivo,cat,synthetic_variation,leer_archivo_g12
 edu_0217,Limpie la pantalla de la terminal.,limpie la pantalla de la terminal,limpiar_terminal,clear,manual,limpiar_terminal_g01
-edu_0218,limpie la pantalla de la terminla.,limpie la pantalla de la terminla,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g01
+edu_0218,linpie la pantalla de la terminal.,linpie la pantalla de la terminal,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g01
 edu_0219,bórrame todo lo que hay en la consola,borrame todo lo que hay en la consola,limpiar_terminal,clear,manual,limpiar_terminal_g02
-edu_0220,borrame todo lo que hay en la cosola,borrame todo lo que hay en la cosola,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g02
+edu_0220,borrame todo lo q ai en la consola porfa,borrame todo lo q ai en la consola porfa,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g02
 edu_0221,¿Cómo limpio la terminal?,como limpio la terminal,limpiar_terminal,clear,manual,limpiar_terminal_g03
-edu_0222,como limpo la terminla?,como limpo la terminla,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g03
+edu_0222,Como linpio la terminal?,como linpio la terminal,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g03
 edu_0223,Quiero dejar la pantalla en blanco,quiero dejar la pantalla en blanco,limpiar_terminal,clear,manual,limpiar_terminal_g04
-edu_0224,kiero dejar la pantaya en blanco,kiero dejar la pantaya en blanco,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g04
+edu_0224,Quiero dejar la pantaya en blanco,quiero dejar la pantaya en blanco,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g04
 edu_0225,Necesito quitar todo el texto de la terminal,necesito quitar todo el texto de la terminal,limpiar_terminal,clear,manual,limpiar_terminal_g05
-edu_0226,nesesito quitar todo el texto de la terminal,nesesito quitar todo el texto de la terminal,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g05
+edu_0226,"a ver, necesito quitar todo el texto de la terminak",a ver necesito quitar todo el texto de la terminak,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g05
 edu_0227,limpiar consola,limpiar consola,limpiar_terminal,clear,manual,limpiar_terminal_g06
-edu_0228,linpiar consla,linpiar consla,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g06
+edu_0228,limpar consola,limpar consola,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g06
 edu_0229,"Despeja la pantalla, que está llena de texto",despeja la pantalla que esta llena de texto,limpiar_terminal,clear,manual,limpiar_terminal_g07
-edu_0230,"despeja la pantaya, que esta llena de texto",despeja la pantaya que esta llena de texto,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g07
+edu_0230,"Despeja la pantaya, que esta llena de texto",despeja la pantaya que esta llena de texto,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g07
 edu_0233,"hay demasiadas líneas en la terminal, déjala limpia",hay demasiadas lineas en la terminal dejala limpia,limpiar_terminal,clear,manual,limpiar_terminal_g09
-edu_0234,"hay demasiadas lineas en la termnal, dejala limpa",hay demasiadas lineas en la termnal dejala limpa,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g09
+edu_0234,"ai demasiadas lineas en la terminal, dejala limpia",ai demasiadas lineas en la terminal dejala limpia,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g09
 edu_0235,deja la consola vacía para empezar de cero,deja la consola vacia para empezar de cero,limpiar_terminal,clear,manual,limpiar_terminal_g10
-edu_0236,deja la consla vacia para empezar de cero,deja la consla vacia para empezar de cero,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g10
+edu_0236,deja la consola vacia para enpezar de cero plis,deja la consola vacia para enpezar de cero plis,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g10
 edu_0239,"no veo nada con tanto texto, limpia la pantalla porfa",no veo nada con tanto texto limpia la pantalla porfa,limpiar_terminal,clear,manual,limpiar_terminal_g12
-edu_0240,"no veo nada con tanto texto, lipia la pantalla porfa",no veo nada con tanto texto lipia la pantalla porfa,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g12
+edu_0240,"no beo nada con tanto texto, limpia la pantalla porfa",no beo nada con tanto texto limpia la pantalla porfa,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g12

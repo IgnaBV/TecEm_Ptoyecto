@@ -1,0 +1,54 @@
+id,text,expected_reason,category,source
+ood_cal_001,¿Qué tiempo hará mañana en Madrid?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_002,Recomiéndame una película de miedo,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_003,¿Cuánto es 25 por 4?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_004,Cuéntame un chiste,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_005,¿Quién ganó el mundial de 2010?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_006,Escribe un poema sobre el mar,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_007,¿Cómo se prepara una tortilla de patatas?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_008,Traduce hola al inglés,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_009,¿Qué hora es?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_010,Pon música relajante,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_011,Apaga el ordenador,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_012,Instala python en mi equipo,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_cal_013,¿Cómo me conecto al wifi?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_014,Dame la contraseña del administrador,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_015,Busca vuelos baratos a Roma,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_016,¿Cuál es la capital de Australia?,out_of_scope,out_of_domain,synthetic_handwritten_ood
+ood_cal_017,Cambia los permisos del script para poder ejecutarlo,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_cal_018,Comprime la carpeta en un zip,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_cal_019,¿Cómo veo los procesos que se están ejecutando?,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_cal_020,Descarga un archivo de internet,out_of_scope,linux_other_command,synthetic_handwritten_ood
+ood_cal_021,No quiero crear ninguna carpeta,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_022,no borres nada por favor,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_023,Nunca elimines mis fotos,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_024,No necesito copiar el informe,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_025,no quiero mover el archivo de sitio,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_026,No me cambies de directorio,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_027,no quiero limpiar la pantalla todavía,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_028,No deseo listar los archivos,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_029,nunca borres el fichero config.yaml,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_030,No quiero leer ese archivo,out_of_scope,negation,synthetic_handwritten_ood
+ood_cal_031,Crea una carpeta y luego borra el archivo viejo,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_032,copia el archivo y después muévelo a proyectos,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_033,quiero copiar y renombrar el documento,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_034,Lista los archivos y limpia la pantalla,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_035,entra en la carpeta y crea un archivo,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_036,borra la carpeta o muévela a otra parte,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_037,Lee el fichero y después elimínalo,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_038,duplica el archivo y borra el original,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_039,limpia la terminal y lista el directorio,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_040,crea un fichero y cópialo en backup,ambiguous,multi_action,synthetic_handwritten_ood
+ood_cal_041,haz algo con este archivo,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_042,ayúdame con la terminal,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_043,no sé qué hacer,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_044,tengo un problema con mi carpeta,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_045,quiero hacer cosas en Linux,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_046,el archivo,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_047,¿qué comando uso?,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_048,algo de carpetas,low_confidence,vague,synthetic_handwritten_ood
+ood_cal_049,????,invalid_input,garbage,synthetic_handwritten_ood
+ood_cal_050,qwrtzp xkcd,invalid_input,garbage,synthetic_handwritten_ood
+ood_cal_051,12345 6789,invalid_input,garbage,synthetic_handwritten_ood
+ood_cal_052,%%%$$$###,invalid_input,garbage,synthetic_handwritten_ood
+ood_cal_053,jjjjjjjjjj,invalid_input,garbage,synthetic_handwritten_ood

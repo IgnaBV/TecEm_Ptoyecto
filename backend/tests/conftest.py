@@ -11,6 +11,12 @@ import pytest
 _TMP_DIR = Path(tempfile.mkdtemp(prefix="rootquest-tests-"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP_DIR / 'test.db').as_posix()}"
 os.environ["ENVIRONMENT"] = "test"
+# Aislamiento de IA: por defecto los tests NO cargan los artefactos ni reportes
+# reales (directorios vacios). Los tests de integracion real los apuntan explicitamente.
+(_TMP_DIR / "ml_models").mkdir()
+(_TMP_DIR / "ml_reports").mkdir()
+os.environ["ML_MODELS_DIR"] = str(_TMP_DIR / "ml_models")
+os.environ["ML_REPORTS_DIR"] = str(_TMP_DIR / "ml_reports")
 
 from fastapi.testclient import TestClient  # noqa: E402
 

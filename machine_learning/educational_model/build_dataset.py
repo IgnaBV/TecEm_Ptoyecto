@@ -2,11 +2,17 @@
 
 Procedencia honesta:
 * ``manual``: frases base redactadas a mano por el equipo (lista ``BASE_PHRASES``).
-* ``synthetic_variation``: una variante por frase base, derivada artificialmente:
-  se quitan tildes y signos de apertura (¿ ¡), se introducen errores
-  ortográficos moderados en palabras clave (``TYPO_MAP``) o, si no hay, un error
-  de tecleo (letra omitida, transpuesta o duplicada) en una palabra que no sea
-  un nombre de archivo, y a veces se cambia el registro ("porfa", "oye").
+* ``synthetic_variation``: una variante por frase base, derivada artificialmente
+  imitando cómo escribe de verdad un estudiante con prisa:
+  - siempre se quitan tildes y signos de apertura (¿ ¡);
+  - uno o dos errores ortográficos realistas tomados de ``TYPO_MAP`` (b/v,
+    ll/y, c/s/z, h omitida, letra omitida, n/m antes de p/b, letra cambiada por
+    una vecina del teclado);
+  - si la frase no contiene ninguna palabra de ``TYPO_MAP``, un error de tecleo
+    en una palabra que no sea nombre de archivo (letra omitida o cambiada por
+    una vecina del teclado QWERTY);
+  - a veces abreviaturas de chat ("q", "pa", "xq", "tb") y cambio de registro
+    ("porfa", "oye", "plis").
 
 Ninguna frase procede de usuarios reales. Cada variante comparte ``group_id``
 con su frase base para que el split por grupos no filtre plantillas.
@@ -81,7 +87,7 @@ BASE_PHRASES: dict[str, list[str]] = {
         "Entra en la carpeta src",
         "¿Cómo regreso a mi carpeta personal?",
         "sube un nivel en el árbol de directorios",
-        "abre el directorio ~/apuntes para trabajar ahí",
+        "colócate en el directorio ~/apuntes para trabajar ahí",
         "¿Qué comando uso para navegar entre directorios?",
         "situarme dentro de la carpeta fotos",
     ],
@@ -103,12 +109,12 @@ BASE_PHRASES: dict[str, list[str]] = {
         "Elimine el archivo temporal.txt.",
         "bórrame ese archivo viejo.log",
         "¿Cómo borro un archivo?",
-        "Quiero quitar el fichero copia.bak de esta carpeta",
+        "Quiero borrar el fichero copia.bak, ya no lo necesito",
         "Necesito eliminar los archivos que ya no uso",
         "borrar archivo datos.csv",
         "Suprime el documento informe_final.pdf",
         "¿Qué comando sirve para eliminar ficheros?",
-        "quita de en medio el archivo prueba.py",
+        "borra para siempre el archivo prueba.py",
         "manda a la basura el fichero ~/descargas/instalador.sh",
         "Elimina todos los archivos .tmp de este directorio",
         "no quiero el archivo notas_viejas.txt, deshazte de él",
@@ -119,11 +125,11 @@ BASE_PHRASES: dict[str, list[str]] = {
         "¿Cómo duplico un archivo?",
         "Quiero copiar foto.jpg al escritorio",
         "Necesito una copia de seguridad de config.yaml",
-        "copiar archivo a otro directorio",
+        "copiar archivo conservando el original",
         "Duplica el fichero main.py con el nombre main_backup.py",
         "¿Qué comando uso para copiar ficheros?",
         "pasa una copia de datos.csv a ~/compartido sin borrar el original",
-        "Copia todo el contenido de la carpeta src a src_old",
+        "copia el archivo estilos.css dentro de la carpeta src_old",
         "clona el archivo plantilla.html como contacto.html",
         "quiero tener el mismo archivo en dos sitios",
     ],
@@ -135,7 +141,7 @@ BASE_PHRASES: dict[str, list[str]] = {
         "Necesito trasladar los logs a otra carpeta",
         "mover archivo a otro directorio",
         "Cambia de sitio el fichero script.sh y ponlo en ~/bin",
-        "¿Qué comando sirve para mover ficheros?",
+        "¿Con qué orden traslado un fichero a otra carpeta?",
         "renombra el archivo viejo.txt como nuevo.txt",
         "saca el archivo datos.csv de descargas y déjalo en proyectos",
         "mueve todas las fotos .jpg a la carpeta fotos",
@@ -171,54 +177,115 @@ BASE_PHRASES: dict[str, list[str]] = {
     ],
 }
 
-# Errores ortográficos moderados y realistas (clave sin tildes, en minúsculas).
+# Errores ortográficos realistas de estudiante (clave sin tildes, en minúsculas).
+# Tipos: b/v, ll/y, c/s/z, h omitida, letra omitida, "n" ante p/b, letra cambiada
+# por una vecina del teclado, y abreviaturas de chat muy extendidas.
+# Nunca se aplican a nombres de archivo/ruta (tokens con ., /, ~, _ o dígitos).
 TYPO_MAP: dict[str, list[str]] = {
-    "directorio": ["directoro", "diretorio", "directrio"],
-    "directorios": ["directoros", "diretorios"],
-    "carpeta": ["carpta", "capeta", "carepta"],
-    "carpetas": ["carptas", "capetas"],
-    "archivo": ["archvo", "arhivo", "archibo"],
-    "archivos": ["archvos", "arhivos"],
-    "fichero": ["fichro", "fixero"],
-    "ficheros": ["fichros", "fixeros"],
-    "crear": ["crar", "craer"],
-    "creo": ["kreo"],
-    "eliminar": ["elimnar", "eliminra"],
+    # letra omitida / vecina del teclado
+    "directorio": ["diretorio", "drectorio"],
+    "directorios": ["diretorios"],
+    "carpeta": ["carpta", "carpera"],
+    "carpetas": ["carptas"],
+    "fichero": ["fichro", "ficero"],
+    "ficheros": ["fichros"],
+    "crear": ["crar"],
+    "eliminar": ["elimnar", "eliminat"],
     "elimina": ["elimna"],
-    "borrar": ["borar", "vorrar"],
-    "borro": ["boro"],
-    "borra": ["bora"],
-    "copiar": ["copar", "cpiar"],
-    "copia": ["copai", "kopia"],
-    "mover": ["mvoer", "mober"],
-    "mueve": ["muve", "mueb"],
-    "renombrar": ["renonbrar", "renombar"],
-    "contenido": ["contendio", "contenio"],
-    "pantalla": ["pantaya", "pantala"],
-    "terminal": ["termnal", "terminla"],
-    "consola": ["consla", "cosola"],
-    "limpiar": ["limpar", "linpiar"],
-    "limpia": ["lipia", "limpa"],
-    "limpio": ["limpo"],
-    "ubicacion": ["ubicasion", "ubicacon"],
-    "estoy": ["etoy", "esoy"],
-    "quiero": ["kiero", "qiero"],
-    "necesito": ["nesesito", "necesto"],
+    "elimine": ["elimne"],
+    "contenido": ["contenio", "conteido"],
+    "terminal": ["termnal", "terminak"],
+    "consola": ["consla"],
+    "limpia": ["limpa"],
+    "limpiar": ["limpar"],
+    "actual": ["actul"],
+    "comando": ["comado", "conando"],
+    "leer": ["ler"],
+    "muestra": ["muesta"],
+    "muestre": ["muesre"],
+    "mostrar": ["mostar"],
+    "documento": ["documeto"],
+    "lista": ["lsta"],
+    "listar": ["lisrar"],
+    "estoy": ["estoi", "etoy"],
+    "donde": ["dnd", "dode"],
+    "renombrar": ["renombar"],
+    "enseñame": ["ensename"],
+    # n antes de p/b (muy frecuente)
+    "limpio": ["linpio"],
+    "limpie": ["linpie"],
+    "nombre": ["nonbre"],
+    "nombres": ["nonbres"],
+    "renombra": ["renonbra"],
+    "cambio": ["canbio"],
+    "cambiar": ["canbiar"],
+    "cambia": ["canbia"],
+    "imprime": ["inprime"],
+    "empezar": ["enpezar"],
+    # b/v
+    "archivo": ["archibo", "archvo"],
+    "archivos": ["archibos", "archvos"],
     "nuevo": ["nuebo"],
     "nueva": ["nueba"],
-    "vacio": ["vasio", "bacio"],
-    "muestra": ["muesta"],
-    "mostrar": ["mostar"],
-    "ruta": ["ruat"],
-    "actual": ["actaul", "actul"],
-    "comando": ["comado", "cmando"],
-    "quitar": ["qitar"],
-    "quita": ["kita"],
-    "listar": ["lsitar"],
-    "leer": ["lerr"],
+    "nivel": ["nibel"],
+    "navegar": ["nabegar"],
+    "volver": ["bolver"],
+    "mover": ["mober"],
+    "mueve": ["muebe"],
+    "mueva": ["mueba"],
+    "borrar": ["vorrar", "borar"],
+    "borra": ["vorra"],
+    "borro": ["boro"],
+    "ventana": ["bentana"],
+    "basura": ["vasura"],
+    "vistazo": ["bistaso"],
+    "viaje": ["biaje"],
+    "sirve": ["sirbe"],
+    "veo": ["beo"],
+    "ver": ["ber"],
+    "vacio": ["bacio", "vasio"],
+    "vacia": ["basia"],
+    "trabajar": ["travajar"],
+    "trabajando": ["travajando"],
+    "absoluta": ["avsoluta"],
+    # ll/y
+    "llamado": ["yamado"],
+    "llamada": ["yamada"],
+    "llame": ["yame"],
+    "llevame": ["yevame"],
+    "lleva": ["yeva"],
+    "llena": ["yena"],
+    "pantalla": ["pantaya"],
+    # c/s/z
+    "necesito": ["nesesito", "nesecito"],
+    "ubicacion": ["ubicasion"],
     "hazme": ["hasme"],
     "haz": ["has"],
-    "donde": ["dnde"],
+    "hacer": ["aser"],
+    "dice": ["dise"],
+    "cero": ["sero"],
+    "inicializa": ["inisializa"],
+    "texto": ["testo"],
+    "imagenes": ["imajenes"],
+    # h omitida
+    "hay": ["ai"],
+    "ahora": ["aora"],
+    "ahi": ["ai"],
+    "hola": ["ola"],
+    # q/k
+    "quiero": ["kiero"],
+    "quitar": ["kitar"],
+}
+
+# Abreviaturas de chat (se aplican a TODAS las apariciones, con probabilidad 0.35).
+ABBREVIATIONS: dict[str, str] = {"que": "q", "para": "pa", "porque": "xq", "tambien": "tb"}
+
+# Vecinas en un teclado QWERTY español (solo para el error de tecleo de respaldo).
+KEYBOARD_NEIGHBORS: dict[str, str] = {
+    "a": "sq", "b": "vn", "c": "xv", "d": "sf", "e": "wr", "f": "dg", "g": "fh", "h": "gj",
+    "i": "uo", "j": "hk", "k": "jl", "l": "kñ", "m": "n", "n": "bm", "o": "ip", "p": "o",
+    "q": "w", "r": "et", "s": "ad", "t": "ry", "u": "yi", "v": "cb", "w": "qe", "x": "zc",
+    "y": "tu", "z": "x", "ñ": "l",
 }
 
 REGISTER_PREFIXES = ["oye ", "a ver, ", "porfa "]
@@ -234,14 +301,17 @@ def _split_token(token: str) -> tuple[str, str] | None:
     return (match.group(1), match.group(2)) if match else None
 
 
+def _match_case(original: str, replacement: str) -> str:
+    return replacement[:1].upper() + replacement[1:] if original[:1].isupper() else replacement
+
+
 def _char_typo(word: str, rng: random.Random) -> str:
+    """Letra omitida o cambiada por una vecina del teclado (nunca la primera)."""
     i = rng.randrange(1, len(word) - 1)
-    op = rng.choice(["drop", "swap", "double"])
-    if op == "drop":
+    neighbors = KEYBOARD_NEIGHBORS.get(word[i].lower(), "")
+    if rng.random() < 0.5 or not neighbors:
         return word[:i] + word[i + 1 :]
-    if op == "swap":
-        return word[:i] + word[i + 1] + word[i] + word[i + 2 :]
-    return word[:i] + word[i] + word[i:]
+    return word[:i] + rng.choice(neighbors) + word[i + 1 :]
 
 
 def _typo_on_random_word(tokens: list[str], rng: random.Random) -> bool:
@@ -263,16 +333,22 @@ def make_variant(base: str, rng: random.Random) -> str:
     tokens = text.split(" ")
     candidates = [i for i, tok in enumerate(tokens) if (sp := _split_token(tok)) and sp[0].lower() in TYPO_MAP]
     if candidates:
-        for i in rng.sample(candidates, k=min(len(candidates), rng.choice([1, 2]))):
+        k = 2 if len(candidates) > 1 and rng.random() < 0.3 else 1
+        for i in rng.sample(candidates, k=k):
             word, tail = _split_token(tokens[i])  # type: ignore[misc]
-            tokens[i] = rng.choice(TYPO_MAP[word.lower()]) + tail
+            tokens[i] = _match_case(word, rng.choice(TYPO_MAP[word.lower()])) + tail
     else:
         _typo_on_random_word(tokens, rng)
+    if rng.random() < 0.35:
+        for i, tok in enumerate(tokens):
+            sp = _split_token(tok)
+            if sp and sp[0].lower() in ABBREVIATIONS:
+                tokens[i] = _match_case(sp[0], ABBREVIATIONS[sp[0].lower()]) + sp[1]
     text = " ".join(tokens)
     roll = rng.random()
     if roll < 0.15:
-        text = rng.choice(REGISTER_PREFIXES) + text
-    elif roll < 0.3:
+        text = rng.choice(REGISTER_PREFIXES) + text[:1].lower() + text[1:]
+    elif roll < 0.3 and not text.rstrip(".?!").endswith(("porfa", "plis", "xfa")):
         text = text.rstrip(".?!") + rng.choice(REGISTER_SUFFIXES)
     return text
 

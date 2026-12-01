@@ -14,7 +14,9 @@ raíz del repo):
 Aquí NO se entrena ningún clasificador. ``build_vectorizer`` devuelve
 vectorizadores sin ajustar y ``evaluate_vectorizer_candidates`` solo calcula
 estadísticas del propio vectorizador (vocabulario, sparsity, OOV), nunca
-métricas de clasificación.
+métricas de clasificación. La comparación de candidatos usa SOLO train (OOV por
+validación cruzada por grupos, ``StratifiedGroupKFold`` de 5 pliegues); el OOV
+sobre test que aparece en el reporte es descriptivo y no se usa para elegir.
 
 Decisiones de normalización
 ---------------------------
@@ -47,6 +49,7 @@ from typing import Any, Callable, Iterable
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import FeatureUnion
 
 from machine_learning.common.paths import EDUCATIONAL_PROCESSED_DIR, EDUCATIONAL_RAW, REPORTS_DIR
@@ -347,50 +350,139 @@ def _oov_stats(parts: list[TfidfVectorizer], texts: Iterable[str]) -> dict[str, 
         if doc_total and doc_oov == doc_total:
             docs_fully_oov += 1
     return {
-        "test_terms_total": total,
-        "test_terms_oov": oov,
-        "oov_token_pct": round(100 * oov / total, 2) if total else 0.0,
-        "oov_type_pct": round(100 * len(oov_types) / len(types), 2) if types else 0.0,
-        "test_docs_fully_oov": docs_fully_oov,
+        "terms_total": total,
+        "terms_oov": oov,
+        "types_total": len(types),
+        "types_oov": len(oov_types),
+        "docs_total": len(docs),
+        "docs_fully_oov": docs_fully_oov,
+    }
+
+
+# Validación cruzada por grupos DENTRO de train (selección de configuración).
+CV_N_SPLITS = 5
+
+
+def group_kfold_splits(
+    train_df: pd.DataFrame,
+    n_splits: int = CV_N_SPLITS,
+    seed: int = DEFAULT_SEED,
+    label_col: str = TARGET_COLUMN,
+    group_col: str = GROUP_COLUMN,
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Pliegues ``StratifiedGroupKFold(n_splits, shuffle=True, random_state=seed)``.
+
+    Se aplica SOLO a train. Lanza ``ValueError`` si algún pliegue comparte
+    grupos entre su parte de ajuste y su validación, o si a la validación le
+    falta alguna clase presente en train.
+    """
+    splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    labels = set(train_df[label_col])
+    folds = list(splitter.split(train_df, y=train_df[label_col], groups=train_df[group_col]))
+    for k, (fit_idx, val_idx) in enumerate(folds):
+        fit, val = train_df.iloc[fit_idx], train_df.iloc[val_idx]
+        if set(fit[group_col]) & set(val[group_col]):
+            raise ValueError(f"Pliegue {k}: grupos compartidos entre ajuste y validación")
+        if set(val[label_col]) != labels:
+            raise ValueError(f"Pliegue {k}: faltan clases en validación: {sorted(labels - set(val[label_col]))}")
+    return folds
+
+
+def _matrix_stats(vectorizer: TfidfVectorizer | FeatureUnion, texts: list[str]) -> dict[str, Any]:
+    matrix = vectorizer.fit_transform(texts)
+    parts = _vectorizer_parts(vectorizer)
+    n_docs, n_features = matrix.shape
+    nnz_per_doc = np.diff(matrix.tocsr().indptr)
+    density = matrix.nnz / (n_docs * n_features) if n_docs and n_features else 0.0
+    return {
+        "vocabulary_size": int(sum(len(p.vocabulary_) for p in parts)),
+        "train_docs": int(n_docs),
+        "mean_nonzero_per_doc": round(float(nnz_per_doc.mean()), 2),
+        "density_pct": round(100 * density, 4),
+        "sparsity_pct": round(100 * (1 - density), 4),
     }
 
 
 def evaluate_vectorizer_candidates(
     train_df: pd.DataFrame,
-    test_df: pd.DataFrame | None = None,
+    configs: Iterable[str] | None = None,
+    text_col: str = TEXT_COLUMN,
+    n_splits: int = CV_N_SPLITS,
+    seed: int = DEFAULT_SEED,
+) -> list[dict[str, Any]]:
+    """Compara configuraciones TF-IDF usando SOLO ``train_df``.
+
+    A propósito no acepta el conjunto de test: la selección de configuración no
+    debe ver test. Para cada candidato mide:
+
+    * sobre todo train: tamaño de vocabulario y densidad/sparsity;
+    * por validación cruzada por grupos dentro de train
+      (``group_kfold_splits``: ``StratifiedGroupKFold`` 5 pliegues, semilla 42):
+      se ajusta el vectorizador en la parte de ajuste de cada pliegue y se mide
+      el % de términos de la validación fuera de vocabulario (OOV). Cada fila de
+      train cae en validación exactamente una vez; las cifras se agregan sobre
+      los 5 pliegues.
+
+    No es entrenamiento: no hay clasificador ni métricas de clasificación y no
+    se guarda nada.
+    """
+    names = list(configs) if configs is not None else list(VECTORIZER_CONFIGS)
+    train_df = train_df.reset_index(drop=True)
+    texts = train_df[text_col].astype(str).tolist()
+    folds = group_kfold_splits(train_df, n_splits=n_splits, seed=seed)
+    results: list[dict[str, Any]] = []
+    for name in names:
+        row: dict[str, Any] = {"config": name, **_matrix_stats(build_vectorizer(name), texts)}
+        totals = {"terms_total": 0, "terms_oov": 0, "docs_total": 0, "docs_fully_oov": 0}
+        type_pcts: list[float] = []
+        for fit_idx, val_idx in folds:
+            vectorizer = build_vectorizer(name)
+            vectorizer.fit([texts[i] for i in fit_idx])
+            stats = _oov_stats(_vectorizer_parts(vectorizer), [texts[i] for i in val_idx])
+            for key in totals:
+                totals[key] += stats[key]
+            type_pcts.append(100 * stats["types_oov"] / stats["types_total"] if stats["types_total"] else 0.0)
+        row.update(
+            {
+                "cv_n_splits": len(folds),
+                "cv_oov_token_pct": round(100 * totals["terms_oov"] / totals["terms_total"], 2) if totals["terms_total"] else 0.0,
+                "cv_oov_type_pct_mean": round(float(np.mean(type_pcts)), 2),
+                "cv_docs_fully_oov": totals["docs_fully_oov"],
+                "cv_docs_total": totals["docs_total"],
+            }
+        )
+        results.append(row)
+    return results
+
+
+def describe_test_oov(
+    train_df: pd.DataFrame,
+    test_df: pd.DataFrame,
     configs: Iterable[str] | None = None,
     text_col: str = TEXT_COLUMN,
 ) -> list[dict[str, Any]]:
-    """Compara configuraciones TF-IDF con estadísticas del vectorizador.
+    """Cifra DESCRIPTIVA de OOV de test (vectorizador ajustado en todo train).
 
-    Ajusta cada candidato SOLO sobre ``train_df[text_col]`` dentro de la función
-    (no se guarda nada) y mide: tamaño de vocabulario, densidad/sparsity media
-    de la matriz de train y, si se pasa ``test_df``, % de términos de test fuera
-    de vocabulario. No es entrenamiento: no hay clasificador ni métricas de
-    clasificación.
+    Solo para el reporte; NO se usa para elegir configuración (eso lo hace
+    ``evaluate_vectorizer_candidates`` con CV por grupos dentro de train).
     """
     names = list(configs) if configs is not None else list(VECTORIZER_CONFIGS)
     train_texts = train_df[text_col].astype(str).tolist()
-    results: list[dict[str, Any]] = []
+    test_texts = test_df[text_col].astype(str).tolist()
+    out: list[dict[str, Any]] = []
     for name in names:
         vectorizer = build_vectorizer(name)
-        matrix = vectorizer.fit_transform(train_texts)
-        parts = _vectorizer_parts(vectorizer)
-        n_docs, n_features = matrix.shape
-        nnz_per_doc = np.diff(matrix.tocsr().indptr)
-        density = matrix.nnz / (n_docs * n_features) if n_docs and n_features else 0.0
-        row: dict[str, Any] = {
-            "config": name,
-            "vocabulary_size": int(sum(len(p.vocabulary_) for p in parts)),
-            "train_docs": int(n_docs),
-            "mean_nonzero_per_doc": round(float(nnz_per_doc.mean()), 2),
-            "density_pct": round(100 * density, 4),
-            "sparsity_pct": round(100 * (1 - density), 4),
-        }
-        if test_df is not None:
-            row.update(_oov_stats(parts, test_df[text_col].astype(str).tolist()))
-        results.append(row)
-    return results
+        vectorizer.fit(train_texts)
+        s = _oov_stats(_vectorizer_parts(vectorizer), test_texts)
+        out.append(
+            {
+                "config": name,
+                "test_oov_token_pct": round(100 * s["terms_oov"] / s["terms_total"], 2) if s["terms_total"] else 0.0,
+                "test_oov_type_pct": round(100 * s["types_oov"] / s["types_total"], 2) if s["types_total"] else 0.0,
+                "test_docs_fully_oov": s["docs_fully_oov"],
+            }
+        )
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -420,8 +512,9 @@ PROVENANCE_NOTE = (
     "Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de usuarios reales. "
     "Las filas con source='manual' son frases base escritas a mano en build_dataset.py. "
     "Las filas con source='synthetic_variation' son variantes generadas artificialmente "
-    "(semilla 42) a partir de una frase base: sin tildes ni signos de apertura, errores "
-    "ortográficos moderados y, a veces, cambio de registro (\"porfa\", \"oye\"). "
+    "(semilla 42) a partir de una frase base: sin tildes ni signos de apertura, uno o dos errores "
+    "ortográficos realistas de estudiante (b/v, ll/y, c/s/z, h omitida, letra omitida o vecina del teclado) "
+    "y, a veces, abreviaturas (\"q\", \"pa\") o cambio de registro (\"porfa\", \"oye\"). "
     "Cada variante comparte group_id con su frase base."
 )
 
@@ -444,6 +537,7 @@ def build_report(
     test: pd.DataFrame,
     candidates: list[dict[str, Any]],
     raw_path: Path,
+    test_oov_descriptive: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     leaked = shared_groups(train, test, GROUP_COLUMN)
     intents = sorted(VALID_INTENTS)
@@ -516,8 +610,21 @@ def build_report(
             "kept_in_tokens": ". / ~ - _",
         },
         "tfidf_candidates": {
-            "note": "Estadísticas del vectorizador ajustado solo sobre train (no se guarda). Sin clasificador ni métricas de clasificación.",
+            "note": (
+                "Comparación de candidatos calculada SOLO con train: vocabulario y sparsity sobre todo train; "
+                f"OOV por validación cruzada por grupos dentro de train (StratifiedGroupKFold, {CV_N_SPLITS} pliegues, "
+                f"shuffle=True, semilla {DEFAULT_SEED}). El vectorizador no se guarda. Sin clasificador ni métricas de clasificación."
+            ),
+            "selection_data": "train (CV por grupos)",
             "results": candidates,
+        },
+        "test_oov_descriptive": {
+            "note": (
+                "DESCRIPTIVO: % de términos de test fuera del vocabulario de un vectorizador ajustado en todo train. "
+                "No se usa para elegir configuración; test solo se usa en la evaluación final de la Fase 3."
+            ),
+            "used_for_selection": False,
+            "results": test_oov_descriptive or [],
         },
         "provenance": PROVENANCE_NOTE,
         "phase": "Fase 2: datos listos; entrenamiento en Fase 3",
@@ -607,20 +714,41 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
     ]
     cand = report["tfidf_candidates"]["results"]
-    headers = ["Config", "Vocabulario", "No-ceros/doc", "Sparsity %", "OOV test % (ocurrencias)", "OOV test % (tipos)", "Docs test 100 % OOV"]
+    headers = [
+        "Config",
+        "Vocabulario (train)",
+        "No-ceros/doc",
+        "Sparsity %",
+        "OOV CV % (ocurrencias)",
+        "OOV CV % (tipos, media)",
+        "Docs validación 100 % OOV",
+    ]
     rows = [
         [
             c["config"],
             c["vocabulary_size"],
             c["mean_nonzero_per_doc"],
             c["sparsity_pct"],
-            c.get("oov_token_pct", "-"),
-            c.get("oov_type_pct", "-"),
-            c.get("test_docs_fully_oov", "-"),
+            c["cv_oov_token_pct"],
+            c["cv_oov_type_pct_mean"],
+            f"{c['cv_docs_fully_oov']}/{c['cv_docs_total']}",
         ]
         for c in cand
     ]
     lines.append(markdown_table(headers, rows))
+    desc = report["test_oov_descriptive"]
+    if desc["results"]:
+        lines += [
+            "",
+            "### OOV sobre test (solo descriptivo)",
+            "",
+            desc["note"],
+            "",
+            markdown_table(
+                ["Config", "OOV test % (ocurrencias)", "OOV test % (tipos)", "Docs test 100 % OOV"],
+                [[d["config"], d["test_oov_token_pct"], d["test_oov_type_pct"], d["test_docs_fully_oov"]] for d in desc["results"]],
+            ),
+        ]
     return "\n".join(lines)
 
 
@@ -654,8 +782,10 @@ def run_pipeline(
     train[PROCESSED_COLUMNS].to_csv(processed_dir / "train.csv", index=False, encoding="utf-8")
     test[PROCESSED_COLUMNS].to_csv(processed_dir / "test.csv", index=False, encoding="utf-8")
 
-    candidates = evaluate_vectorizer_candidates(train, test)
-    report = build_report(raw, dedup, removed, validation, train, test, candidates, raw_path)
+    # Selección de configuración: SOLO train. El OOV de test es descriptivo.
+    candidates = evaluate_vectorizer_candidates(train)
+    test_oov = describe_test_oov(train, test)
+    report = build_report(raw, dedup, removed, validation, train, test, candidates, raw_path, test_oov)
     write_json(reports_dir / "educational_dataset_report.json", report)
     write_markdown(reports_dir / "educational_dataset_report.md", render_markdown(report))
     return report
@@ -675,7 +805,7 @@ def main(argv: list[str] | None = None) -> None:
         f"compartidos={report['groups']['shared_train_test']}"
     )
     for c in report["tfidf_candidates"]["results"]:
-        print(f"  {c['config']}: vocab={c['vocabulary_size']} sparsity={c['sparsity_pct']}% oov={c.get('oov_token_pct')}%")
+        print(f"  {c['config']}: vocab={c['vocabulary_size']} sparsity={c['sparsity_pct']}% oov_cv_train={c['cv_oov_token_pct']}%")
     print(f"Reportes en {args.reports_dir}")
 
 

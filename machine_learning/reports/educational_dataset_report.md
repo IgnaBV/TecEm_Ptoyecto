@@ -4,7 +4,7 @@
 
 ## Procedencia
 
-Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de usuarios reales. Las filas con source='manual' son frases base escritas a mano en build_dataset.py. Las filas con source='synthetic_variation' son variantes generadas artificialmente (semilla 42) a partir de una frase base: sin tildes ni signos de apertura, errores ortográficos moderados y, a veces, cambio de registro ("porfa", "oye"). Cada variante comparte group_id con su frase base.
+Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de usuarios reales. Las filas con source='manual' son frases base escritas a mano en build_dataset.py. Las filas con source='synthetic_variation' son variantes generadas artificialmente (semilla 42) a partir de una frase base: sin tildes ni signos de apertura, uno o dos errores ortográficos realistas de estudiante (b/v, ll/y, c/s/z, h omitida, letra omitida o vecina del teclado) y, a veces, abreviaturas ("q", "pa") o cambio de registro ("porfa", "oye"). Cada variante comparte group_id con su frase base.
 
 ## Registros
 
@@ -52,8 +52,8 @@ Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de u
 
 | Medida | Media | Mín | Máx |
 |---|---|---|---|
-| chars | 41.65 | 11 | 71 |
-| words | 7.02 | 2 | 12 |
+| chars | 41.81 | 12 | 71 |
+| words | 7.02 | 2 | 13 |
 
 ## Grupos y contaminación
 
@@ -81,10 +81,20 @@ Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de u
 
 ## Candidatos TF-IDF (preparación Fase 3)
 
-Estadísticas del vectorizador ajustado solo sobre train (no se guarda). Sin clasificador ni métricas de clasificación.
+Comparación de candidatos calculada SOLO con train: vocabulario y sparsity sobre todo train; OOV por validación cruzada por grupos dentro de train (StratifiedGroupKFold, 5 pliegues, shuffle=True, semilla 42). El vectorizador no se guarda. Sin clasificador ni métricas de clasificación.
 
-| Config | Vocabulario | No-ceros/doc | Sparsity % | OOV test % (ocurrencias) | OOV test % (tipos) | Docs test 100 % OOV |
+| Config | Vocabulario (train) | No-ceros/doc | Sparsity % | OOV CV % (ocurrencias) | OOV CV % (tipos, media) | Docs validación 100 % OOV |
 |---|---|---|---|---|---|---|
-| word_1_2 | 927 | 12.84 | 98.6145 | 42.11 | 54.19 | 0 |
-| char_wb_2_5 | 3196 | 118.4 | 96.2953 | 11.58 | 22.16 | 0 |
-| word_char_union | 4123 | 131.24 | 96.8168 | 14.51 | 27.4 | 0 |
+| word_1_2 | 951 | 12.93 | 98.6401 | 47.24 | 61.95 | 0/192 |
+| char_wb_2_5 | 3264 | 119.63 | 96.3349 | 13.94 | 26.48 | 0/192 |
+| word_char_union | 4215 | 132.56 | 96.855 | 17.02 | 32.14 | 0/192 |
+
+### OOV sobre test (solo descriptivo)
+
+DESCRIPTIVO: % de términos de test fuera del vocabulario de un vectorizador ajustado en todo train. No se usa para elegir configuración; test solo se usa en la evaluación final de la Fase 3.
+
+| Config | OOV test % (ocurrencias) | OOV test % (tipos) | Docs test 100 % OOV |
+|---|---|---|---|
+| word_1_2 | 41.4 | 53.82 | 0 |
+| char_wb_2_5 | 11.26 | 21.46 | 0 |
+| word_char_union | 14.12 | 26.78 | 0 |

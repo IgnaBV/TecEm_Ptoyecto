@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+import inspect
 from pathlib import Path
 
 import pandas as pd
 import pytest
 from sklearn.exceptions import NotFittedError
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import FeatureUnion
 from sklearn.utils.validation import check_is_fitted
 
 from machine_learning.common.paths import EDUCATIONAL_RAW
 from machine_learning.common.splitting import shared_groups
+from machine_learning.educational_model import preprocessing as prep
 from machine_learning.educational_model.preprocessing import (
     INTENT_TO_COMMAND,
     VECTORIZER_CONFIGS,
@@ -150,19 +153,88 @@ def test_word_vectorizer_keeps_short_words_and_filenames() -> None:
     assert {"no", "en", "notas.txt", "~/docs", "no borres"} <= set(terms)
 
 
+def _toy_train() -> pd.DataFrame:
+    """10 grupos × 2 clases; cada grupo = frase base + variante con errores."""
+    pairs = {
+        "crear_directorio": [
+            ("crea una carpeta fotos", "crea una carpta fotos"),
+            ("haz un directorio nuevo", "has un diretorio nuebo"),
+            ("quiero una carpeta logs", "kiero una carpeta logs"),
+            ("crear directorio tareas", "crar directorio tareas"),
+            ("genera una carpeta src", "genera una carpera src"),
+        ],
+        "consultar_ubicacion": [
+            ("donde estoy ahora", "dnd estoy ahora"),
+            ("en que carpeta estoy", "en q carpeta estoi"),
+            ("dime la ruta actual", "dime la ruta actul"),
+            ("muestra mi ubicacion", "muesta mi ubicasion"),
+            ("cual es el directorio actual", "cual es el diretorio actual"),
+        ],
+    }
+    rows = []
+    for intent, items in pairs.items():
+        for g, (a, b) in enumerate(items):
+            rows += [{"text": a, "intent": intent, "group_id": f"{intent}_{g}"}, {"text": b, "intent": intent, "group_id": f"{intent}_{g}"}]
+    return pd.DataFrame(rows)
+
+
 def test_evaluate_candidates_reports_stats_only() -> None:
-    train = pd.DataFrame({"text": ["crea una carpeta", "donde estoy", "lista los archivos"]})
-    test = pd.DataFrame({"text": ["crea un directoro"]})
-    results = evaluate_vectorizer_candidates(train, test)
+    results = evaluate_vectorizer_candidates(_toy_train())
     assert [r["config"] for r in results] == list(VECTORIZER_CONFIGS)
     for r in results:
         assert r["vocabulary_size"] > 0
         assert 0 <= r["sparsity_pct"] <= 100
-        assert 0 <= r["oov_token_pct"] <= 100
-        assert not any("accuracy" in k or "f1" in k for k in r)
+        assert 0 <= r["cv_oov_token_pct"] <= 100
+        assert r["cv_n_splits"] == 5 and r["cv_docs_total"] == 20
+        assert not any("accuracy" in k or "f1" in k or k.startswith("test") for k in r)
     by_name = {r["config"]: r for r in results}
     # Los n-gramas de caracteres reducen el OOV ante errores ortográficos.
-    assert by_name["char_wb_2_5"]["oov_token_pct"] < by_name["word_1_2"]["oov_token_pct"]
+    assert by_name["char_wb_2_5"]["cv_oov_token_pct"] < by_name["word_1_2"]["cv_oov_token_pct"]
+
+
+def test_candidate_comparison_does_not_accept_test() -> None:
+    params = inspect.signature(evaluate_vectorizer_candidates).parameters
+    assert not any("test" in name for name in params)
+    with pytest.raises(TypeError):
+        evaluate_vectorizer_candidates(_toy_train(), test_df=_toy_train())  # type: ignore[call-arg]
+
+
+def test_pipeline_selection_only_sees_train(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """run_pipeline pasa a la comparación de candidatos exactamente las filas de train."""
+    seen: list[pd.DataFrame] = []
+    original = prep.evaluate_vectorizer_candidates
+
+    def spy(*args: object, **kwargs: object) -> list[dict[str, object]]:
+        frames = [a for a in (*args, *kwargs.values()) if isinstance(a, pd.DataFrame)]
+        seen.extend(frames)
+        return original(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(prep, "evaluate_vectorizer_candidates", spy)
+    report = prep.run_pipeline(EDUCATIONAL_RAW, tmp_path / "processed", tmp_path / "reports")
+    train = pd.read_csv(tmp_path / "processed" / "train.csv", encoding="utf-8")
+    test = pd.read_csv(tmp_path / "processed" / "test.csv", encoding="utf-8")
+    assert len(seen) == 1
+    assert set(seen[0]["id"]) == set(train["id"])
+    assert not set(seen[0]["id"]) & set(test["id"])
+    assert report["test_oov_descriptive"]["used_for_selection"] is False
+
+
+def test_group_kfold_on_train_has_all_classes_and_no_shared_groups(raw: pd.DataFrame) -> None:
+    train, _ = split_dataset(raw)
+    assert (train.groupby("intent")["group_id"].nunique() >= 5).all()
+    splitter = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    folds = list(splitter.split(train, y=train["intent"], groups=train["group_id"]))
+    assert len(folds) == 5
+    val_seen: list[int] = []
+    for fit_idx, val_idx in folds:
+        fit, val = train.iloc[fit_idx], train.iloc[val_idx]
+        assert set(val["intent"]) == set(INTENT_TO_COMMAND)
+        assert not set(fit["group_id"]) & set(val["group_id"])
+        val_seen += list(val_idx)
+    assert sorted(val_seen) == list(range(len(train)))
+    # La función del módulo usa exactamente la misma partición.
+    ours = prep.group_kfold_splits(train)
+    assert all((a == c).all() and (b == d).all() for (a, b), (c, d) in zip(folds, ours))
 
 
 # --------------------------------------------------------------------------- split y pipeline
