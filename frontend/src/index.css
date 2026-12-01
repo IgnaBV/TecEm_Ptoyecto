@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/*
+ * Tokens de la paleta oficial (docs/design/visual-guide.md, "Paleta oficial").
+ * No añadir colores de marca nuevos: verde/ámbar/rojo solo para estados y el prompt.
+ */
+@theme {
+  --font-sans: 'Space Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+
+  /* Superficies */
+  --color-surface: #181919;
+  --color-surface-raised: #272929;
+  --color-surface-overlay: #3a3c3b;
+  --color-surface-sunken: #121313;
+  --color-line: #3a3c3b;
+
+  /* Texto */
+  --color-fg: #eeeae6;
+  --color-fg-muted: #9a9b98;
+
+  /* Acento (único color de marca) */
+  --color-accent: #cc947b;
+  --color-accent-soft: rgb(204 148 123 / 0.15);
+  --color-on-accent: #181919;
+
+  /* Semánticos auxiliares: solo estados y prompt de terminal */
+  --color-prompt: #8fc46a;
+  --color-success: #8fc46a;
+  --color-warning: #e0b45e;
+  --color-danger: #e07a6e;
+
+  --radius-window: 0.625rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-surface font-sans text-fg antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

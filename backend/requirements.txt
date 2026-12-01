@@ -1,0 +1,9 @@
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+SQLAlchemy==2.1.9
+pydantic==2.14.4
+pydantic-settings==2.16.3
+python-dotenv==1.2.4
+
+# Machine Learning (Fase 2): ver machine_learning/requirements.txt
+-r ../machine_learning/requirements.txt

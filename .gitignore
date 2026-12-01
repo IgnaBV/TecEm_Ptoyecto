@@ -1,0 +1,65 @@
+# =====================================================================
+# RootQuest - .gitignore (raiz del monorepo)
+# =====================================================================
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+build/
+
+# ---------- Node / Frontend ----------
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- Variables de entorno ----------
+.env
+.env.*
+!.env.example
+
+# ---------- SQLite / datos locales ----------
+backend/data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ---------- Artefactos de Machine Learning ----------
+machine_learning/trained_models/*
+!machine_learning/trained_models/.gitkeep
+!machine_learning/trained_models/README.md
+*.joblib
+*.pkl
+
+# ---------- IDE / Sistema operativo ----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---------- Logs ----------
+logs/
+*.log

@@ -1,0 +1,252 @@
+{
+  "dataset": "educational_model/commands",
+  "raw_path": "commands.csv",
+  "target_variable": "intent",
+  "text_column": "text",
+  "intent_to_command": {
+    "crear_directorio": "mkdir",
+    "crear_archivo": "touch",
+    "listar_archivos": "ls",
+    "cambiar_directorio": "cd",
+    "consultar_ubicacion": "pwd",
+    "eliminar_archivo": "rm",
+    "copiar_archivo": "cp",
+    "mover_archivo": "mv",
+    "leer_archivo": "cat",
+    "limpiar_terminal": "clear"
+  },
+  "records": {
+    "raw": 240,
+    "after_dedup": 240,
+    "removed_duplicates": 0,
+    "train": 192,
+    "test": 48,
+    "test_fraction": 0.2
+  },
+  "distribution_by_intent": {
+    "cambiar_directorio": {
+      "total": 24,
+      "train": 18,
+      "test": 6
+    },
+    "consultar_ubicacion": {
+      "total": 24,
+      "train": 20,
+      "test": 4
+    },
+    "copiar_archivo": {
+      "total": 24,
+      "train": 18,
+      "test": 6
+    },
+    "crear_archivo": {
+      "total": 24,
+      "train": 20,
+      "test": 4
+    },
+    "crear_directorio": {
+      "total": 24,
+      "train": 20,
+      "test": 4
+    },
+    "eliminar_archivo": {
+      "total": 24,
+      "train": 20,
+      "test": 4
+    },
+    "leer_archivo": {
+      "total": 24,
+      "train": 18,
+      "test": 6
+    },
+    "limpiar_terminal": {
+      "total": 24,
+      "train": 20,
+      "test": 4
+    },
+    "listar_archivos": {
+      "total": 24,
+      "train": 18,
+      "test": 6
+    },
+    "mover_archivo": {
+      "total": 24,
+      "train": 20,
+      "test": 4
+    }
+  },
+  "distribution_by_source": {
+    "total": {
+      "manual": 120,
+      "synthetic_variation": 120
+    },
+    "train": {
+      "manual": 96,
+      "synthetic_variation": 96
+    },
+    "test": {
+      "manual": 24,
+      "synthetic_variation": 24
+    }
+  },
+  "missing_values": {
+    "id": 0,
+    "text": 0,
+    "intent": 0,
+    "command": 0,
+    "source": 0,
+    "group_id": 0
+  },
+  "duplicates_raw": {
+    "exact": 0,
+    "normalized": 0
+  },
+  "text_length_after_dedup": {
+    "chars": {
+      "mean": 41.65,
+      "min": 11,
+      "max": 71
+    },
+    "words": {
+      "mean": 7.02,
+      "min": 2,
+      "max": 12
+    }
+  },
+  "groups": {
+    "total": 120,
+    "train": 96,
+    "test": 24,
+    "by_intent": {
+      "cambiar_directorio": {
+        "total": 12,
+        "train": 9,
+        "test": 3
+      },
+      "consultar_ubicacion": {
+        "total": 12,
+        "train": 10,
+        "test": 2
+      },
+      "copiar_archivo": {
+        "total": 12,
+        "train": 9,
+        "test": 3
+      },
+      "crear_archivo": {
+        "total": 12,
+        "train": 10,
+        "test": 2
+      },
+      "crear_directorio": {
+        "total": 12,
+        "train": 10,
+        "test": 2
+      },
+      "eliminar_archivo": {
+        "total": 12,
+        "train": 10,
+        "test": 2
+      },
+      "leer_archivo": {
+        "total": 12,
+        "train": 9,
+        "test": 3
+      },
+      "limpiar_terminal": {
+        "total": 12,
+        "train": 10,
+        "test": 2
+      },
+      "listar_archivos": {
+        "total": 12,
+        "train": 9,
+        "test": 3
+      },
+      "mover_archivo": {
+        "total": 12,
+        "train": 10,
+        "test": 2
+      }
+    },
+    "shared_train_test": 0,
+    "leakage_check_passed": true
+  },
+  "split": {
+    "method": "common.splitting.stratified_group_split (StratifiedGroupKFold)",
+    "test_size": 0.2,
+    "seed": 42,
+    "group_column": "group_id",
+    "stratify_column": "intent"
+  },
+  "validation": {
+    "is_valid": true,
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "n_rows": 240,
+      "empty_texts": 0,
+      "exact_duplicates": 0,
+      "normalized_duplicates": 0,
+      "invalid_intents": [],
+      "intent_command_mismatches": 0,
+      "duplicate_ids": 0
+    }
+  },
+  "normalization": {
+    "function": "preprocessing.normalize_text",
+    "unicode": "NFKC",
+    "lowercase": true,
+    "fold_accents": true,
+    "keep_enye": true,
+    "stopwords_removed": false,
+    "decorative_punctuation_removed": "¿?¡!,;: comillas paréntesis corchetes llaves …",
+    "kept_in_tokens": ". / ~ - _"
+  },
+  "tfidf_candidates": {
+    "note": "Estadísticas del vectorizador ajustado solo sobre train (no se guarda). Sin clasificador ni métricas de clasificación.",
+    "results": [
+      {
+        "config": "word_1_2",
+        "vocabulary_size": 927,
+        "train_docs": 192,
+        "mean_nonzero_per_doc": 12.84,
+        "density_pct": 1.3855,
+        "sparsity_pct": 98.6145,
+        "test_terms_total": 646,
+        "test_terms_oov": 272,
+        "oov_token_pct": 42.11,
+        "oov_type_pct": 54.19,
+        "test_docs_fully_oov": 0
+      },
+      {
+        "config": "char_wb_2_5",
+        "vocabulary_size": 3196,
+        "train_docs": 192,
+        "mean_nonzero_per_doc": 118.4,
+        "density_pct": 3.7047,
+        "sparsity_pct": 96.2953,
+        "test_terms_total": 6073,
+        "test_terms_oov": 703,
+        "oov_token_pct": 11.58,
+        "oov_type_pct": 22.16,
+        "test_docs_fully_oov": 0
+      },
+      {
+        "config": "word_char_union",
+        "vocabulary_size": 4123,
+        "train_docs": 192,
+        "mean_nonzero_per_doc": 131.24,
+        "density_pct": 3.1832,
+        "sparsity_pct": 96.8168,
+        "test_terms_total": 6719,
+        "test_terms_oov": 975,
+        "oov_token_pct": 14.51,
+        "oov_type_pct": 27.4,
+        "test_docs_fully_oov": 0
+      }
+    ]
+  },
+  "provenance": "Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de usuarios reales. Las filas con source='manual' son frases base escritas a mano en build_dataset.py. Las filas con source='synthetic_variation' son variantes generadas artificialmente (semilla 42) a partir de una frase base: sin tildes ni signos de apertura, errores ortográficos moderados y, a veces, cambio de registro (\"porfa\", \"oye\"). Cada variante comparte group_id con su frase base.",
+  "phase": "Fase 2: datos listos; entrenamiento en Fase 3"
+}

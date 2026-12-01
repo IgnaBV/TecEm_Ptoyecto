@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "C:\\TecEm_Ptoyecto\\backend\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "C:\\TecEm_Ptoyecto\\backend", "--port", "8000"],
+      "cwd": "C:\\TecEm_Ptoyecto\\backend",
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:\\TecEm_Ptoyecto\\frontend", "run", "dev"],
+      "cwd": "C:\\TecEm_Ptoyecto\\frontend",
+      "port": 5173
+    }
+  ]
+}

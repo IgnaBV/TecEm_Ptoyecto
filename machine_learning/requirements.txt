@@ -1,0 +1,6 @@
+﻿# Dependencias de Machine Learning (Fase 2+). Se instalan en backend/.venv
+# porque el backend cargara los modelos entrenados en fases posteriores.
+scikit-learn==1.9.1
+pandas==3.1.2
+numpy==2.5.5
+joblib==1.6.0

@@ -1,0 +1,42 @@
+{
+  "data_source": "synthetic",
+  "generator": "machine_learning.adaptive_model.generate_dataset",
+  "seed": 42,
+  "students": 80,
+  "sessions_per_student": [
+    6,
+    14
+  ],
+  "warmup_missions": [
+    1,
+    4
+  ],
+  "total_missions": 40,
+  "exercises_per_mission": 5,
+  "profile_proportions": {
+    "principiante": 0.35,
+    "intermedio": 0.4,
+    "avanzado": 0.25
+  },
+  "profile_skill_mean": {
+    "principiante": -1.0,
+    "intermedio": 0.0,
+    "avanzado": 1.0
+  },
+  "skill_sd": 0.35,
+  "success_logit": {
+    "b0": -0.3,
+    "b_skill": 1.2,
+    "b_difficulty": 0.9,
+    "learning_rate": 0.03
+  },
+  "difficulty_assignment": {
+    "base": 2.7,
+    "skill": 0.45,
+    "progress": 0.04,
+    "noise_sd": 0.8
+  },
+  "attempts_distribution": "geometric(p_success) clipped to [1, 10]",
+  "ranking_noise_sd": 0.3,
+  "rows": 781
+}

@@ -1,0 +1,49 @@
+id,text,text_normalized,intent,command,source,group_id
+edu_0003,hazme una carpeta pa las fotos del viaje,hazme una carpeta pa las fotos del viaje,crear_directorio,mkdir,manual,crear_directorio_g02
+edu_0004,oye hazme una carpta pa las fotos del viaje,oye hazme una carpta pa las fotos del viaje,crear_directorio,mkdir,synthetic_variation,crear_directorio_g02
+edu_0023,añade un nuevo directorio llamado config-servidor aquí,añade un nuevo directorio llamado config-servidor aqui,crear_directorio,mkdir,manual,crear_directorio_g12
+edu_0024,añade un nuevo directoro llamado config-servidor aqui porfa,añade un nuevo directoro llamado config-servidor aqui porfa,crear_directorio,mkdir,synthetic_variation,crear_directorio_g12
+edu_0041,Crea un documento de texto nuevo llamado diario.txt,crea un documento de texto nuevo llamado diario.txt,crear_archivo,touch,manual,crear_archivo_g09
+edu_0042,Crea un documento de texto nuebo llamado diario.txt,crea un documento de texto nuebo llamado diario.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g09
+edu_0045,Crea dos archivos: a.txt y b.txt,crea dos archivos a.txt y b.txt,crear_archivo,touch,manual,crear_archivo_g11
+edu_0046,porfa crea dos archvos: a.txt y b.txt,porfa crea dos archvos a.txt y b.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g11
+edu_0051,enséñame qué hay en esta carpeta,enseñame que hay en esta carpeta,listar_archivos,ls,manual,listar_archivos_g02
+edu_0052,enseñame que hay en esta carepta,enseñame que hay en esta carepta,listar_archivos,ls,synthetic_variation,listar_archivos_g02
+edu_0063,¿Qué archivos tengo aquí?,que archivos tengo aqui,listar_archivos,ls,manual,listar_archivos_g08
+edu_0064,Que archvos tengo aqui?,que archvos tengo aqui,listar_archivos,ls,synthetic_variation,listar_archivos_g08
+edu_0069,¿Qué comando lista los ficheros de un directorio?,que comando lista los ficheros de un directorio,listar_archivos,ls,manual,listar_archivos_g11
+edu_0070,Que comado lista los ficheros de un directorio plis,que comado lista los ficheros de un directorio plis,listar_archivos,ls,synthetic_variation,listar_archivos_g11
+edu_0073,Vaya al directorio documentos.,vaya al directorio documentos,cambiar_directorio,cd,manual,cambiar_directorio_g01
+edu_0074,vaya al directrio documentos.,vaya al directrio documentos,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g01
+edu_0077,¿Cómo entro en una carpeta?,como entro en una carpeta,cambiar_directorio,cd,manual,cambiar_directorio_g03
+edu_0078,como entro en una carpta?,como entro en una carpta,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g03
+edu_0087,¿Cómo regreso a mi carpeta personal?,como regreso a mi carpeta personal,cambiar_directorio,cd,manual,cambiar_directorio_g08
+edu_0088,como regreso a mi capeta personal?,como regreso a mi capeta personal,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g08
+edu_0099,¿Dónde estoy?,donde estoy,consultar_ubicacion,pwd,manual,consultar_ubicacion_g02
+edu_0100,Donde etoy?,donde etoy,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g02
+edu_0109,Dime la ubicación actual en la terminal,dime la ubicacion actual en la terminal,consultar_ubicacion,pwd,manual,consultar_ubicacion_g07
+edu_0110,Dime la ubicasion actual en la terminal,dime la ubicasion actual en la terminal,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g07
+edu_0129,Necesito eliminar los archivos que ya no uso,necesito eliminar los archivos que ya no uso,eliminar_archivo,rm,manual,eliminar_archivo_g05
+edu_0130,necesto eliminar los archvos que ya no uso,necesto eliminar los archvos que ya no uso,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g05
+edu_0137,quita de en medio el archivo prueba.py,quita de en medio el archivo prueba.py,eliminar_archivo,rm,manual,eliminar_archivo_g09
+edu_0138,porfa quita de en medio el arhivo prueba.py,porfa quita de en medio el arhivo prueba.py,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g09
+edu_0153,Necesito una copia de seguridad de config.yaml,necesito una copia de seguridad de config.yaml,copiar_archivo,cp,manual,copiar_archivo_g05
+edu_0154,Necesito una kopia de seguridad de config.yaml,necesito una kopia de seguridad de config.yaml,copiar_archivo,cp,synthetic_variation,copiar_archivo_g05
+edu_0157,Duplica el fichero main.py con el nombre main_backup.py,duplica el fichero main.py con el nombre main_backup.py,copiar_archivo,cp,manual,copiar_archivo_g07
+edu_0158,duplica el fichro main.py con el nombre main_backup.py xfa,duplica el fichro main.py con el nombre main_backup.py xfa,copiar_archivo,cp,synthetic_variation,copiar_archivo_g07
+edu_0161,pasa una copia de datos.csv a ~/compartido sin borrar el original,pasa una copia de datos.csv a ~/compartido sin borrar el original,copiar_archivo,cp,manual,copiar_archivo_g09
+edu_0162,pasa una copia de datos.csv a ~/compartido sin vorrar el original,pasa una copia de datos.csv a ~/compartido sin vorrar el original,copiar_archivo,cp,synthetic_variation,copiar_archivo_g09
+edu_0181,Cambia de sitio el fichero script.sh y ponlo en ~/bin,cambia de sitio el fichero script.sh y ponlo en ~/bin,mover_archivo,mv,manual,mover_archivo_g07
+edu_0182,"a ver, Cambia de sitio el fichro script.sh y ponlo en ~/bin",a ver cambia de sitio el fichro script.sh y ponlo en ~/bin,mover_archivo,mv,synthetic_variation,mover_archivo_g07
+edu_0187,saca el archivo datos.csv de descargas y déjalo en proyectos,saca el archivo datos.csv de descargas y dejalo en proyectos,mover_archivo,mv,manual,mover_archivo_g10
+edu_0188,porfa saca el arhivo datos.csv de descargas y dejalo en proyectos,porfa saca el arhivo datos.csv de descargas y dejalo en proyectos,mover_archivo,mv,synthetic_variation,mover_archivo_g10
+edu_0193,Muestre el contenido del archivo notas.txt.,muestre el contenido del archivo notas.txt,leer_archivo,cat,manual,leer_archivo_g01
+edu_0194,muestre el contenido del archibo notas.txt plis,muestre el contenido del archibo notas.txt plis,leer_archivo,cat,synthetic_variation,leer_archivo_g01
+edu_0207,¿Qué comando muestra lo que hay dentro de un archivo?,que comando muestra lo que hay dentro de un archivo,leer_archivo,cat,manual,leer_archivo_g08
+edu_0208,Que comando muesta lo que hay dentro de un arhivo?,que comando muesta lo que hay dentro de un arhivo,leer_archivo,cat,synthetic_variation,leer_archivo_g08
+edu_0213,lee el fichero /etc/hostname,lee el fichero /etc/hostname,leer_archivo,cat,manual,leer_archivo_g11
+edu_0214,lee el fixero /etc/hostname,lee el fixero /etc/hostname,leer_archivo,cat,synthetic_variation,leer_archivo_g11
+edu_0231,¿Qué comando borra la pantalla?,que comando borra la pantalla,limpiar_terminal,clear,manual,limpiar_terminal_g08
+edu_0232,oye Que comando borra la pantala?,oye que comando borra la pantala,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g08
+edu_0237,limpia todo lo que se ve en la ventana del terminal,limpia todo lo que se ve en la ventana del terminal,limpiar_terminal,clear,manual,limpiar_terminal_g11
+edu_0238,lipia todo lo que se ve en la ventana del terminal,lipia todo lo que se ve en la ventana del terminal,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g11

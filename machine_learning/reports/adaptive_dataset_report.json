@@ -1,0 +1,311 @@
+{
+  "dataset": "adaptive_model / student_performance",
+  "data_source": "SYNTHETIC",
+  "warning": "DATOS SINTÉTICOS generados por simulación; no proceden de estudiantes reales.",
+  "provenance": {
+    "data_source": "synthetic",
+    "generator": "machine_learning.adaptive_model.generate_dataset",
+    "seed": 42,
+    "students": 80,
+    "sessions_per_student": [
+      6,
+      14
+    ],
+    "warmup_missions": [
+      1,
+      4
+    ],
+    "total_missions": 40,
+    "exercises_per_mission": 5,
+    "profile_proportions": {
+      "principiante": 0.35,
+      "intermedio": 0.4,
+      "avanzado": 0.25
+    },
+    "profile_skill_mean": {
+      "principiante": -1.0,
+      "intermedio": 0.0,
+      "avanzado": 1.0
+    },
+    "skill_sd": 0.35,
+    "success_logit": {
+      "b0": -0.3,
+      "b_skill": 1.2,
+      "b_difficulty": 0.9,
+      "learning_rate": 0.03
+    },
+    "difficulty_assignment": {
+      "base": 2.7,
+      "skill": 0.45,
+      "progress": 0.04,
+      "noise_sd": 0.8
+    },
+    "attempts_distribution": "geometric(p_success) clipped to [1, 10]",
+    "ranking_noise_sd": 0.3,
+    "rows": 781
+  },
+  "summary": {
+    "records": 781,
+    "students": 80,
+    "sessions_per_student": {
+      "min": 6,
+      "mean": 9.7625,
+      "max": 14
+    },
+    "difficulty_distribution": {
+      "1": 57,
+      "2": 182,
+      "3": 337,
+      "4": 173,
+      "5": 32
+    },
+    "target_distribution": {
+      "1": 382,
+      "2": 160,
+      "3": 74,
+      "4": 47,
+      "5": 26,
+      "6": 20,
+      "7": 20,
+      "8": 12,
+      "9": 8,
+      "10": 32
+    },
+    "numeric_stats": {
+      "ranking_percentile": {
+        "count": 781.0,
+        "mean": 0.5,
+        "std": 0.294169,
+        "min": 0.0,
+        "25%": 0.2439,
+        "50%": 0.5,
+        "75%": 0.7561,
+        "max": 1.0
+      },
+      "missions_completed": {
+        "count": 781.0,
+        "mean": 7.453265,
+        "std": 3.541249,
+        "min": 1.0,
+        "25%": 5.0,
+        "50%": 7.0,
+        "75%": 10.0,
+        "max": 17.0
+      },
+      "accuracy": {
+        "count": 781.0,
+        "mean": 0.650387,
+        "std": 0.182987,
+        "min": 0.1,
+        "25%": 0.52,
+        "50%": 0.6833,
+        "75%": 0.8,
+        "max": 1.0
+      },
+      "average_attempts": {
+        "count": 781.0,
+        "mean": 2.531609,
+        "std": 1.179566,
+        "min": 1.0,
+        "25%": 1.6,
+        "50%": 2.3333,
+        "75%": 3.1667,
+        "max": 8.0
+      },
+      "average_time_seconds": {
+        "count": 781.0,
+        "mean": 198.683457,
+        "std": 77.516962,
+        "min": 76.51,
+        "25%": 145.85,
+        "50%": 181.45,
+        "75%": 228.98,
+        "max": 617.24
+      },
+      "current_streak": {
+        "count": 781.0,
+        "mean": 1.067862,
+        "std": 1.537315,
+        "min": 0.0,
+        "25%": 0.0,
+        "50%": 0.0,
+        "75%": 2.0,
+        "max": 9.0
+      },
+      "difficulty": {
+        "count": 781.0,
+        "mean": 2.924456,
+        "std": 0.951748,
+        "min": 1.0,
+        "25%": 2.0,
+        "50%": 3.0,
+        "75%": 4.0,
+        "max": 5.0
+      },
+      "progress_rate": {
+        "count": 781.0,
+        "mean": 0.186332,
+        "std": 0.088531,
+        "min": 0.025,
+        "25%": 0.125,
+        "50%": 0.175,
+        "75%": 0.25,
+        "max": 0.425
+      },
+      "next_mission_attempts": {
+        "count": 781.0,
+        "mean": 2.548015,
+        "std": 2.357598,
+        "min": 1.0,
+        "25%": 1.0,
+        "50%": 2.0,
+        "75%": 3.0,
+        "max": 10.0
+      }
+    },
+    "correlations_with_target": {
+      "ranking_percentile": {
+        "pearson": 0.320378,
+        "spearman": 0.280277
+      },
+      "missions_completed": {
+        "pearson": -0.022266,
+        "spearman": -0.009872
+      },
+      "accuracy": {
+        "pearson": -0.381913,
+        "spearman": -0.305012
+      },
+      "average_attempts": {
+        "pearson": 0.238135,
+        "spearman": 0.225906
+      },
+      "average_time_seconds": {
+        "pearson": 0.243452,
+        "spearman": 0.235163
+      },
+      "current_streak": {
+        "pearson": -0.130896,
+        "spearman": -0.142336
+      },
+      "difficulty": {
+        "pearson": 0.14246,
+        "spearman": 0.182776
+      },
+      "progress_rate": {
+        "pearson": -0.022266,
+        "spearman": -0.009872
+      }
+    },
+    "target_mean_by_difficulty": {
+      "1": 1.894737,
+      "2": 2.175824,
+      "3": 2.5727,
+      "4": 3.046243,
+      "5": 2.875
+    },
+    "profile_distribution_records": {
+      "avanzado": 199,
+      "intermedio": 320,
+      "principiante": 262
+    },
+    "profile_distribution_students": {
+      "avanzado": 20,
+      "intermedio": 32,
+      "principiante": 28
+    },
+    "target_mean_by_profile": {
+      "avanzado": 1.628141,
+      "intermedio": 2.115625,
+      "principiante": 3.774809
+    }
+  },
+  "split": {
+    "method": "GroupShuffleSplit por student_id (machine_learning.common.splitting.group_split)",
+    "seed": 42,
+    "test_size_students": 0.2,
+    "train": {
+      "records": 616,
+      "students": 64
+    },
+    "test": {
+      "records": 165,
+      "students": 16
+    },
+    "test_fraction_records": 0.211268,
+    "test_fraction_students": 0.2,
+    "shared_students": [],
+    "target_distribution_train": {
+      "1": 296,
+      "2": 127,
+      "3": 59,
+      "4": 40,
+      "5": 21,
+      "6": 15,
+      "7": 16,
+      "8": 10,
+      "9": 6,
+      "10": 26
+    },
+    "target_distribution_test": {
+      "1": 86,
+      "2": 33,
+      "3": 15,
+      "4": 7,
+      "5": 5,
+      "6": 5,
+      "7": 4,
+      "8": 2,
+      "9": 2,
+      "10": 6
+    }
+  },
+  "features": [
+    "ranking_percentile",
+    "missions_completed",
+    "accuracy",
+    "average_attempts",
+    "average_time_seconds",
+    "current_streak",
+    "difficulty",
+    "progress_rate"
+  ],
+  "target": "next_mission_attempts",
+  "excluded_columns": {
+    "student_id": "Identificador: no generaliza a estudiantes nuevos y se usa como grupo del split.",
+    "session_id": "Identificador único por fila: no aporta información predictiva y provocaría memorización.",
+    "profile": "Perfil latente de la simulación: en producción no existe, y usarlo filtraría la habilidad oculta.",
+    "is_synthetic": "Constante (siempre True): marca de procedencia, sin varianza ni valor predictivo."
+  },
+  "scaling": "Ninguno: Gradient Boosting (árboles) es invariante a la escala de las features.",
+  "missing_values": {
+    "student_id": 0,
+    "session_id": 0,
+    "ranking_percentile": 0,
+    "missions_completed": 0,
+    "accuracy": 0,
+    "average_attempts": 0,
+    "average_time_seconds": 0,
+    "current_streak": 0,
+    "difficulty": 0,
+    "progress_rate": 0,
+    "next_mission_attempts": 0,
+    "profile": 0,
+    "is_synthetic": 0
+  },
+  "duplicates": {
+    "duplicate_rows": 0,
+    "duplicate_session_ids": 0
+  },
+  "validations": {
+    "types": {},
+    "missing": {},
+    "ranges": {},
+    "duplicates": {
+      "duplicate_rows": 0,
+      "duplicate_session_ids": 0
+    },
+    "column_order_ok": true,
+    "passed": true
+  }
+}
