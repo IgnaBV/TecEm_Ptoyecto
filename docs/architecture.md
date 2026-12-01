@@ -80,10 +80,13 @@ rootquest/                      (raíz del repositorio)
 │       ├── hooks/              Hooks que orquestan estado y llamadas a services
 │       ├── types/              Tipos TypeScript compartidos (espejo de los schemas del backend)
 │       └── config/             Configuración leída de variables VITE_*, rutas, constantes
-├── machine_learning/           Motores de IA (documentación en Fase 1)
-│   ├── educational_model/
-│   ├── adaptive_model/
-│   └── trained_models/         Artefactos .joblib (ignorados por Git)
+├── machine_learning/           Motores de IA (paquete Python; datos y preprocesamiento desde la Fase 2)
+│   ├── common/                 Rutas, división train/test por grupos, escritura de reportes
+│   ├── educational_model/      Dataset de intents + preprocesamiento NLP/TF-IDF
+│   ├── adaptive_model/         Generador sintético + preprocesamiento para Gradient Boosting
+│   ├── reports/                Reportes de calidad de los datasets (JSON + Markdown)
+│   ├── tests/                  Pruebas pytest del paquete
+│   └── trained_models/         Artefactos .joblib (Fase 3, ignorados por Git)
 ├── scripts/                    Scripts PowerShell: setup, arranque y pruebas
 └── docs/                       Documentación (arquitectura, roadmap, contrato)
 ```
@@ -121,6 +124,34 @@ Reglas:
 - Los componentes **no** llaman a `fetch` directamente; siempre pasan por un hook/service.
 - Los routers **no** acceden a la base de datos directamente; delegan en `services/`.
 - Los contratos de datos se definen en `schemas/` (backend) y se reflejan en `types/` (frontend).
+
+## 4b. Pipeline de datos de Machine Learning (Fase 2)
+
+```mermaid
+flowchart LR
+    subgraph EDU[Motor educativo]
+        B1[build_dataset.py] --> R1[(raw/commands.csv)]
+        R1 --> P1[preprocessing.py<br/>normalizar · validar · deduplicar]
+        P1 --> S1[StratifiedGroupKFold<br/>por group_id, estratificado por intent]
+        S1 --> T1[(processed/train.csv<br/>processed/test.csv)]
+    end
+    subgraph ADA[Motor adaptativo]
+        G2[generate_dataset.py<br/>SINTÉTICO, semilla 42] --> R2[(raw/student_performance.csv)]
+        R2 --> P2[preprocessing.py<br/>tipos · rangos · ausentes · duplicados]
+        P2 --> S2[GroupShuffleSplit<br/>por student_id]
+        S2 --> T2[(processed/train.csv<br/>processed/test.csv)]
+    end
+    P1 --> REP[(reports/*.json, *.md)]
+    P2 --> REP
+    T1 -. Fase 3 .-> M[trained_models/*.joblib]
+    T2 -. Fase 3 .-> M
+```
+
+- **Paquete importable:** `machine_learning` es un paquete Python; los scripts se ejecutan como módulos (`python -m machine_learning...`) desde la raíz.
+- **Un solo entorno:** se usa el venv del backend (`backend/.venv`), que en la Fase 3 cargará los modelos.
+- **Lógica común:** la división por grupos y los reportes viven en `machine_learning/common/`, para no duplicarlos entre motores.
+- **Sin fugas:** los splits se hacen por grupos (`group_id` y `student_id`). Las features del motor adaptativo solo usan información anterior a la misión que se predice, y el TF-IDF se ajustará solo con train.
+- **Datos sintéticos identificados:** el dataset adaptativo tiene `is_synthetic=True` en todas las filas. El educativo distingue `source = manual` de `source = synthetic_variation`.
 
 ## 5. Decisiones técnicas
 

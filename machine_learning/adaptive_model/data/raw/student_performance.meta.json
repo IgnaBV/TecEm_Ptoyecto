@@ -25,10 +25,19 @@
   },
   "skill_sd": 0.35,
   "success_logit": {
-    "b0": -0.3,
+    "b0": -1.0,
     "b_skill": 1.2,
-    "b_difficulty": 0.9,
-    "learning_rate": 0.03
+    "b_difficulty": 0.9
+  },
+  "learning_curve": {
+    "formula": "skill_t = skill_0 + lr_student * log1p(missions_completed)",
+    "profile_learning_rate": {
+      "principiante": 0.75,
+      "intermedio": 0.55,
+      "avanzado": 0.35
+    },
+    "learning_rate_sd": 0.12,
+    "learning_rate_min": 0.05
   },
   "difficulty_assignment": {
     "base": 2.7,
@@ -38,5 +47,5 @@
   },
   "attempts_distribution": "geometric(p_success) clipped to [1, 10]",
   "ranking_noise_sd": 0.3,
-  "rows": 781
+  "rows": 767
 }

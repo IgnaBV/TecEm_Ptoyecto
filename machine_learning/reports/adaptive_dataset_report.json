@@ -29,10 +29,19 @@
     },
     "skill_sd": 0.35,
     "success_logit": {
-      "b0": -0.3,
+      "b0": -1.0,
       "b_skill": 1.2,
-      "b_difficulty": 0.9,
-      "learning_rate": 0.03
+      "b_difficulty": 0.9
+    },
+    "learning_curve": {
+      "formula": "skill_t = skill_0 + lr_student * log1p(missions_completed)",
+      "profile_learning_rate": {
+        "principiante": 0.75,
+        "intermedio": 0.55,
+        "avanzado": 0.35
+      },
+      "learning_rate_sd": 0.12,
+      "learning_rate_min": 0.05
     },
     "difficulty_assignment": {
       "base": 2.7,
@@ -42,172 +51,241 @@
     },
     "attempts_distribution": "geometric(p_success) clipped to [1, 10]",
     "ranking_noise_sd": 0.3,
-    "rows": 781
+    "rows": 767
   },
   "summary": {
-    "records": 781,
+    "records": 767,
     "students": 80,
     "sessions_per_student": {
       "min": 6,
-      "mean": 9.7625,
+      "mean": 9.5875,
       "max": 14
     },
     "difficulty_distribution": {
-      "1": 57,
-      "2": 182,
-      "3": 337,
-      "4": 173,
-      "5": 32
+      "1": 32,
+      "2": 223,
+      "3": 331,
+      "4": 155,
+      "5": 26
     },
     "target_distribution": {
-      "1": 382,
-      "2": 160,
-      "3": 74,
-      "4": 47,
-      "5": 26,
-      "6": 20,
-      "7": 20,
-      "8": 12,
-      "9": 8,
-      "10": 32
+      "1": 415,
+      "2": 165,
+      "3": 61,
+      "4": 50,
+      "5": 28,
+      "6": 12,
+      "7": 13,
+      "8": 4,
+      "9": 4,
+      "10": 15
     },
     "numeric_stats": {
       "ranking_percentile": {
-        "count": 781.0,
+        "count": 767.0,
         "mean": 0.5,
-        "std": 0.294169,
+        "std": 0.294314,
         "min": 0.0,
-        "25%": 0.2439,
+        "25%": 0.24525,
         "50%": 0.5,
-        "75%": 0.7561,
+        "75%": 0.75475,
         "max": 1.0
       },
       "missions_completed": {
-        "count": 781.0,
-        "mean": 7.453265,
-        "std": 3.541249,
+        "count": 767.0,
+        "mean": 7.015645,
+        "std": 3.332296,
         "min": 1.0,
-        "25%": 5.0,
+        "25%": 4.0,
         "50%": 7.0,
-        "75%": 10.0,
-        "max": 17.0
+        "75%": 9.0,
+        "max": 16.0
       },
       "accuracy": {
-        "count": 781.0,
-        "mean": 0.650387,
-        "std": 0.182987,
-        "min": 0.1,
-        "25%": 0.52,
-        "50%": 0.6833,
-        "75%": 0.8,
+        "count": 767.0,
+        "mean": 0.754681,
+        "std": 0.133957,
+        "min": 0.2,
+        "25%": 0.6667,
+        "50%": 0.78,
+        "75%": 0.8667,
         "max": 1.0
       },
       "average_attempts": {
-        "count": 781.0,
-        "mean": 2.531609,
-        "std": 1.179566,
+        "count": 767.0,
+        "mean": 2.698309,
+        "std": 1.368384,
         "min": 1.0,
-        "25%": 1.6,
-        "50%": 2.3333,
-        "75%": 3.1667,
-        "max": 8.0
+        "25%": 1.7208,
+        "50%": 2.4545,
+        "75%": 3.25,
+        "max": 10.0
       },
       "average_time_seconds": {
-        "count": 781.0,
-        "mean": 198.683457,
-        "std": 77.516962,
-        "min": 76.51,
-        "25%": 145.85,
-        "50%": 181.45,
-        "75%": 228.98,
-        "max": 617.24
+        "count": 767.0,
+        "mean": 184.45412,
+        "std": 79.444421,
+        "min": 69.83,
+        "25%": 129.96,
+        "50%": 167.97,
+        "75%": 211.29,
+        "max": 736.37
       },
       "current_streak": {
-        "count": 781.0,
-        "mean": 1.067862,
-        "std": 1.537315,
+        "count": 767.0,
+        "mean": 1.152542,
+        "std": 1.556236,
         "min": 0.0,
         "25%": 0.0,
-        "50%": 0.0,
+        "50%": 1.0,
         "75%": 2.0,
         "max": 9.0
       },
       "difficulty": {
-        "count": 781.0,
-        "mean": 2.924456,
-        "std": 0.951748,
+        "count": 767.0,
+        "mean": 2.895698,
+        "std": 0.886257,
         "min": 1.0,
         "25%": 2.0,
         "50%": 3.0,
-        "75%": 4.0,
+        "75%": 3.0,
         "max": 5.0
       },
       "progress_rate": {
-        "count": 781.0,
-        "mean": 0.186332,
-        "std": 0.088531,
+        "count": 767.0,
+        "mean": 0.175391,
+        "std": 0.083307,
         "min": 0.025,
-        "25%": 0.125,
+        "25%": 0.1,
         "50%": 0.175,
-        "75%": 0.25,
-        "max": 0.425
+        "75%": 0.225,
+        "max": 0.4
       },
       "next_mission_attempts": {
-        "count": 781.0,
-        "mean": 2.548015,
-        "std": 2.357598,
+        "count": 767.0,
+        "mean": 2.149935,
+        "std": 1.887072,
         "min": 1.0,
         "25%": 1.0,
-        "50%": 2.0,
-        "75%": 3.0,
+        "50%": 1.0,
+        "75%": 2.0,
         "max": 10.0
       }
     },
     "correlations_with_target": {
       "ranking_percentile": {
-        "pearson": 0.320378,
-        "spearman": 0.280277
+        "pearson": 0.202802,
+        "spearman": 0.199506
       },
       "missions_completed": {
-        "pearson": -0.022266,
-        "spearman": -0.009872
+        "pearson": -0.089644,
+        "spearman": -0.082395
       },
       "accuracy": {
-        "pearson": -0.381913,
-        "spearman": -0.305012
+        "pearson": -0.233822,
+        "spearman": -0.215769
       },
       "average_attempts": {
-        "pearson": 0.238135,
-        "spearman": 0.225906
+        "pearson": 0.171521,
+        "spearman": 0.182744
       },
       "average_time_seconds": {
-        "pearson": 0.243452,
-        "spearman": 0.235163
+        "pearson": 0.196595,
+        "spearman": 0.233267
       },
       "current_streak": {
-        "pearson": -0.130896,
-        "spearman": -0.142336
+        "pearson": -0.143382,
+        "spearman": -0.146816
       },
       "difficulty": {
-        "pearson": 0.14246,
-        "spearman": 0.182776
+        "pearson": 0.275544,
+        "spearman": 0.246662
       },
       "progress_rate": {
-        "pearson": -0.022266,
-        "spearman": -0.009872
+        "pearson": -0.089644,
+        "spearman": -0.082395
+      }
+    },
+    "experience": {
+      "partial_spearman_missions_completed_vs_target_given_difficulty": -0.133827,
+      "target_by_difficulty_and_half": {
+        "1": {
+          "first_half_mean": 1.619048,
+          "second_half_mean": 1.454545,
+          "first_half_n": 21,
+          "second_half_n": 11
+        },
+        "2": {
+          "first_half_mean": 1.708029,
+          "second_half_mean": 1.546512,
+          "first_half_n": 137,
+          "second_half_n": 86
+        },
+        "3": {
+          "first_half_mean": 2.254545,
+          "second_half_mean": 1.879518,
+          "first_half_n": 165,
+          "second_half_n": 166
+        },
+        "4": {
+          "first_half_mean": 3.092308,
+          "second_half_mean": 2.744444,
+          "first_half_n": 65,
+          "second_half_n": 90
+        },
+        "5": {
+          "first_half_mean": 5.454545,
+          "second_half_mean": 2.666667,
+          "first_half_n": 11,
+          "second_half_n": 15
+        }
+      },
+      "accuracy_by_profile_tercile": {
+        "avanzado": {
+          "T1": 0.836772,
+          "T2": 0.863849,
+          "T3": 0.869575
+        },
+        "intermedio": {
+          "T1": 0.77074,
+          "T2": 0.794652,
+          "T3": 0.808054
+        },
+        "principiante": {
+          "T1": 0.580847,
+          "T2": 0.664126,
+          "T3": 0.712436
+        }
+      },
+      "target_by_profile_tercile": {
+        "avanzado": {
+          "T1": 1.583333,
+          "T2": 1.615385,
+          "T3": 1.590164
+        },
+        "intermedio": {
+          "T1": 2.132075,
+          "T2": 2.28125,
+          "T3": 1.835294
+        },
+        "principiante": {
+          "T1": 2.903846,
+          "T2": 2.505376,
+          "T3": 2.317647
+        }
       }
     },
     "target_mean_by_difficulty": {
-      "1": 1.894737,
-      "2": 2.175824,
-      "3": 2.5727,
-      "4": 3.046243,
-      "5": 2.875
+      "1": 1.5625,
+      "2": 1.64574,
+      "3": 2.066465,
+      "4": 2.890323,
+      "5": 3.846154
     },
     "profile_distribution_records": {
-      "avanzado": 199,
-      "intermedio": 320,
-      "principiante": 262
+      "avanzado": 198,
+      "intermedio": 287,
+      "principiante": 282
     },
     "profile_distribution_students": {
       "avanzado": 20,
@@ -215,9 +293,9 @@
       "principiante": 28
     },
     "target_mean_by_profile": {
-      "avanzado": 1.628141,
-      "intermedio": 2.115625,
-      "principiante": 3.774809
+      "avanzado": 1.59596,
+      "intermedio": 2.094077,
+      "principiante": 2.595745
     }
   },
   "split": {
@@ -225,38 +303,38 @@
     "seed": 42,
     "test_size_students": 0.2,
     "train": {
-      "records": 616,
+      "records": 620,
       "students": 64
     },
     "test": {
-      "records": 165,
+      "records": 147,
       "students": 16
     },
-    "test_fraction_records": 0.211268,
+    "test_fraction_records": 0.191656,
     "test_fraction_students": 0.2,
     "shared_students": [],
     "target_distribution_train": {
-      "1": 296,
-      "2": 127,
-      "3": 59,
-      "4": 40,
-      "5": 21,
-      "6": 15,
-      "7": 16,
-      "8": 10,
-      "9": 6,
-      "10": 26
+      "1": 339,
+      "2": 128,
+      "3": 51,
+      "4": 44,
+      "5": 24,
+      "6": 9,
+      "7": 11,
+      "8": 2,
+      "9": 3,
+      "10": 9
     },
     "target_distribution_test": {
-      "1": 86,
-      "2": 33,
-      "3": 15,
-      "4": 7,
-      "5": 5,
-      "6": 5,
-      "7": 4,
+      "1": 76,
+      "2": 37,
+      "3": 10,
+      "4": 6,
+      "5": 4,
+      "6": 3,
+      "7": 2,
       "8": 2,
-      "9": 2,
+      "9": 1,
       "10": 6
     }
   },

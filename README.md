@@ -5,51 +5,7 @@ Plataforma web educativa para aprender **Sistemas Operativos** (Linux) mediante 
 El estudiante practica en una **terminal Linux virtual** y un **explorador de archivos virtual** (ambos simulados: nunca se ejecutan comandos en el sistema operativo real), completa **misiones**, acumula **puntos, XP, niveles y logros**, compite en un **ranking** y explora un **panel de estadísticas** de los modelos de IA:
 
 - **Motor educativo**: NLP + TF-IDF + Logistic Regression para interpretar instrucciones en lenguaje natural y recomendar comandos Linux.
-- **Motor adaptativo**: Gradient Boosting Regressor para personalizar las recompensas.
-
-> Fase actual: **Fase 1 — Inicialización**. Las funcionalidades de terminal, misiones, IA y gamificación llegan en fases posteriores (ver [docs/roadmap.md](docs/roadmap.md)).
-
-## Inicio rápido (entorno local, Windows)
-
-Sí, el proyecto se puede ejecutar en local. Abre PowerShell en la carpeta raíz del proyecto (`C:\TecEm_Ptoyecto`) y sigue estos pasos.
-
-**1. Instalar.** Solo hace falta la primera vez o cuando cambien las dependencias:
-
-```powershell
-.\scripts\setup.ps1
-```
-
-**2. Arrancar.** El script abre dos ventanas de PowerShell, una para el backend y otra para el frontend:
-
-```powershell
-.\scripts\start-dev.ps1
-```
-
-**3. Abrir** http://localhost:5173 en el navegador. La página de Inicio debe mostrar **"En línea"** en la cabecera y en la ventana `health.exe`. Si muestra "Sin conexión", el backend no está corriendo: revisa su ventana.
-
-**4. Detener.** Pulsa `Ctrl + C` en cada una de las dos ventanas o ciérralas.
-
-> Si PowerShell responde *"la ejecución de scripts está deshabilitada"*, ejecuta una vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` (ver [Requisitos](#requisitos)), o lanza el script así: `powershell -ExecutionPolicy Bypass -File .\scripts\setup.ps1`.
-
-### Solución de problemas
-
-| Síntoma | Causa probable | Solución |
-|---|---|---|
-| `ERROR: no existe backend\.venv` o `ERROR: faltan dependencias en frontend\node_modules` | No se ejecutó la instalación | Ejecuta `.\scripts\setup.ps1` |
-| `Port 5173 is already in use` | Ya hay otra instancia del frontend abierta | Cierra la otra ventana, o busca el proceso con `Get-NetTCPConnection -LocalPort 5173` |
-| El backend no arranca: `address already in use` (puerto 8000) | Ya hay otro backend corriendo | Ciérralo, o busca el proceso con `Get-NetTCPConnection -LocalPort 8000` |
-| La web muestra "Sin conexión" | El backend está detenido o `frontend\.env` apunta a otra URL | Arranca el backend y comprueba que `VITE_API_BASE_URL=http://localhost:8000/api/v1` |
-| `python` o `node` no se reconocen | No están instalados o no están en el PATH | Instala Python 3.12+ y Node.js 20+ y vuelve a abrir PowerShell |
-| `Invoke-RestMethod http://localhost:8000/...` tarda unos 2 s en PowerShell | PowerShell prueba IPv6 antes de IPv4; no afecta al navegador | Usa `http://127.0.0.1:8000/...` desde PowerShell |
-
-## Stack
-
-| Capa | Tecnologías |
-|---|---|
-| Frontend | React, Vite, TypeScript, Tailwind CSS, React Router, Lucide (Xterm.js y Recharts en fases posteriores) |
-| Backend | Python, FastAPI, Uvicorn, SQLAlchemy, Pydantic, SQLite |
-| IA (fases posteriores) | scikit-learn, pandas, numpy, joblib — entrenamiento local, sin servicios externos de IA |
-| Arquitectura | Cliente-servidor, backend monolítico modular, monorepo |
+- **Motor adaptativo**: Gradient Boosting Regressor que predice la dificultad de aprendizaje (intentos en la siguiente misión); un servicio independiente del backend usará esa predicción para personalizar las recompensas.
 
 ## Requisitos
 
@@ -73,24 +29,15 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 El script verifica `python`/`node`, crea `backend\.venv` si falta, instala `backend\requirements-dev.txt`, ejecuta `npm install` en `frontend\` y copia `.env.example` → `.env` en backend y frontend (solo si `.env` no existe).
 
-### Pasos manuales equivalentes
+### Comandos manuales para inicio de app por terminal
 
 ```powershell
-# Backend
-cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-cd ..
+# Terminal 1 — Backend
+cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 
-# Frontend
-cd frontend
-npm install
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-cd ..
+# Terminal 2 — Frontend
+cd frontend; npm run dev
 ```
-
 ### Variables de entorno
 
 Backend (`backend/.env`):
@@ -121,30 +68,6 @@ Los archivos `.env` no se versionan; solo las plantillas `.env.example`.
 .\scripts\start-frontend.ps1   # solo frontend
 ```
 
-### Comandos manuales
-
-```powershell
-# Terminal 1 — Backend
-cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
-
-# Terminal 2 — Frontend
-cd frontend; npm run dev
-```
-
-### URLs
-
-| Servicio | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Backend (API) | http://localhost:8000 |
-| Swagger (documentación interactiva) | http://localhost:8000/docs |
-| Health check | http://localhost:8000/api/v1/health |
-
-Para comprobar el backend desde PowerShell:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
-```
 
 ## Pruebas
 
@@ -152,11 +75,12 @@ Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
 .\scripts\test.ps1
 ```
 
-Ejecuta pytest del backend y `npm run typecheck`, `npm run test` y `npm run build` del frontend; termina con código distinto de 0 si alguna verificación falla.
+Ejecuta pytest del backend, pytest de `machine_learning` y `npm run typecheck`, `npm run test` y `npm run build` del frontend; termina con código distinto de 0 si alguna verificación falla.
 
-Manualmente:
+Manualmente (desde la raíz):
 
 ```powershell
+backend\.venv\Scripts\python.exe -m pytest machine_learning\tests -q
 cd backend; .\.venv\Scripts\python.exe -m pytest
 cd ..\frontend; npm run typecheck; npm run test; npm run build
 ```
@@ -167,9 +91,9 @@ cd ..\frontend; npm run typecheck; npm run test; npm run build
 rootquest/ (raíz del repositorio)
 ├── backend/            API FastAPI (api, core, database, models, schemas, services) + tests
 ├── frontend/           SPA React + Vite (components, layouts, pages, services, hooks, types, config)
-├── machine_learning/   Motores de IA: educational_model, adaptive_model, trained_models (fase posterior)
+├── machine_learning/   Paquete de IA: common, educational_model, adaptive_model, reports, tests, trained_models
 ├── scripts/            setup.ps1, start-backend.ps1, start-frontend.ps1, start-dev.ps1, test.ps1
-└── docs/               Arquitectura, roadmap y contrato de la Fase 1
+└── docs/               Arquitectura, roadmap, contrato de la Fase 1 y guía visual (docs/design)
 ```
 
 ## Documentación
@@ -177,7 +101,27 @@ rootquest/ (raíz del repositorio)
 - [Arquitectura](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Contrato de la Fase 1](docs/CONTRACT_PHASE1.md)
-- [Machine Learning](machine_learning/README.md)
+- [Machine Learning](machine_learning/README.md): [motor educativo](machine_learning/educational_model/README.md) y [motor adaptativo](machine_learning/adaptive_model/README.md)
+- [Guía visual](docs/design/visual-guide.md)
+
+## Datasets de Machine Learning (Fase 2)
+
+Comandos para regenerar y procesar los datasets. Se ejecutan **desde la raíz** del repositorio, como módulos:
+
+```powershell
+backend\.venv\Scripts\python.exe -m machine_learning.educational_model.build_dataset
+```
+```powershell
+backend\.venv\Scripts\python.exe -m machine_learning.educational_model.preprocessing
+```
+```powershell
+backend\.venv\Scripts\python.exe -m machine_learning.adaptive_model.generate_dataset
+```
+```powershell
+backend\.venv\Scripts\python.exe -m machine_learning.adaptive_model.preprocessing
+```
+
+Los resultados se escriben en `machine_learning/*/data/processed/` y los reportes de calidad en `machine_learning/reports/`. El dataset del motor adaptativo es **100 % sintético**.
 
 ## Estado de la Fase 1
 
@@ -195,4 +139,19 @@ rootquest/ (raíz del repositorio)
 | Integración real en navegador | Inicio muestra "En línea" con datos reales del backend; con backend detenido muestra "Sin conexión" y "Reintentar" recupera el estado |
 | Rutas | Las 6 secciones y la página 404 funcionan; sidebar responsive (drawer en móvil) |
 
-Pendiente para fases posteriores: todo lo descrito en [docs/roadmap.md](docs/roadmap.md). Las páginas distintas de Inicio son provisionales.
+## Estado de la Fase 2: datasets y preprocesamiento
+
+**Completada y verificada (2026-12-01). No se ha entrenado ningún modelo.**
+
+| Dataset | Registros | Train / Test | Objetivo |
+|---|---|---|---|
+| Educativo (`commands.csv`) | 240 (24 por cada uno de los 10 intents; 120 `manual` + 120 `synthetic_variation`) | 192 / 48, 0 grupos compartidos | `intent` |
+| Adaptativo (`student_performance.csv`, **sintético**) | 767 de 80 estudiantes | 620 (64 est.) / 147 (16 est.), 0 estudiantes compartidos | `next_mission_attempts` (1–10) |
+
+| Verificación | Resultado |
+|---|---|
+| Machine Learning `pytest` | 63/63 pasan (8 comunes, 29 educativos, 26 adaptativos) |
+| Regeneración de datasets | Determinista: los 6 CSV son idénticos byte a byte al regenerarlos |
+| Fase 1 (`scripts\test.ps1`) | Backend 5/5, frontend 28/28, typecheck y build OK |
+
+Pendiente para fases posteriores: todo lo descrito en [docs/roadmap.md](docs/roadmap.md). El entrenamiento de los modelos corresponde a la Fase 3. Las páginas distintas de Inicio son provisionales.

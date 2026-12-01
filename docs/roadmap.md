@@ -1,67 +1,76 @@
 # Roadmap de RootQuest
 
-Leyenda: **[ACTUAL]** fase en curso · **[PROPUESTA]** fase posterior propuesta (alcance y orden sujetos a revisión).
+Leyenda:
+- **[COMPLETADA]**: fase terminada y verificada.
+- **[ACTUAL]**: fase en curso.
+- **[PROPUESTA]**: fase posterior propuesta. El alcance y el orden pueden cambiar; los define el responsable del proyecto en cada fase.
 
 ---
 
-## Fase 1 — Inicialización del proyecto **[ACTUAL]**
+## Fase 1: Inicialización del proyecto **[COMPLETADA]**
 
 **Objetivos**
-
 - Monorepo con `backend/`, `frontend/`, `machine_learning/`, `scripts/` y `docs/`.
-- Backend FastAPI con configuración por variables de entorno, conexión a SQLite y endpoint `GET /api/v1/health`.
-- Frontend React + Vite + TypeScript + Tailwind con React Router, layout base y páginas vacías para todas las secciones.
+- Backend FastAPI configurado por variables de entorno, con conexión a SQLite y el endpoint `GET /api/v1/health`.
+- Frontend React + Vite + TypeScript + Tailwind con React Router, layout base, páginas provisionales e identidad visual (ver [design/visual-guide.md](design/visual-guide.md)).
 - Cliente HTTP centralizado que consume el health check.
-- Scripts de setup, arranque y pruebas; documentación de arquitectura.
+- Scripts de instalación, arranque y pruebas, y documentación de la arquitectura.
 
-**Criterios de aceptación**
-
-- `GET /api/v1/health` responde según `docs/CONTRACT_PHASE1.md` (200 `ok` / 503 `degraded`).
-- Swagger disponible en `http://localhost:8000/docs`.
-- El frontend navega entre `/`, `/laboratorio`, `/misiones`, `/ranking`, `/progreso`, `/laboratorio-ia` y muestra 404 en rutas desconocidas.
-- `.\scripts\test.ps1` termina con código 0 (pytest, typecheck, test y build).
+**Criterios de aceptación (cumplidos)**
+- `GET /api/v1/health` responde según `docs/CONTRACT_PHASE1.md`: 200 `ok` o 503 `degraded`.
+- Swagger está disponible y la navegación funciona en las 6 secciones y en el 404.
+- `.\scripts\test.ps1` termina con código 0.
 - No hay credenciales en el repositorio.
 
 ---
 
-## Fase 2 — Terminal y sistema de archivos virtual **[PROPUESTA]**
+## Fase 2: Datasets y preprocesamiento **[ACTUAL]**
 
-**Objetivos**: terminal en el navegador con Xterm.js; intérprete simulado de comandos básicos (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `rm`, `echo`, `chmod`...) sobre un sistema de archivos virtual por usuario; explorador de archivos sincronizado con la terminal.
+**Objetivos**
+- Dependencias de ML registradas: scikit-learn, pandas, numpy y joblib.
+- Dataset del motor educativo: instrucciones en español etiquetadas en 10 intents de comandos Linux, con `group_id` para evitar fugas entre frases similares.
+- Pipeline de preprocesamiento NLP: normalización, validación, deduplicación, vectorizadores TF-IDF candidatos (sin ajustar) y división 80/20 estratificada por grupos.
+- Generador reproducible de datos **sintéticos** de rendimiento para el motor adaptativo, con objetivo `next_mission_attempts`.
+- Preprocesamiento del motor adaptativo: validación de tipos, rangos y ausentes, selección de features sin fuga y división 80/20 por estudiante.
+- Reportes de calidad en JSON y Markdown en `machine_learning/reports/`.
 
-**Criterios de aceptación**: los comandos soportados producen la salida esperada; los cambios se reflejan en el explorador; comandos no soportados devuelven un error claro; ningún comando se ejecuta en el SO real (verificado por pruebas).
+**Criterios de aceptación**
+- Datasets y splits regenerables con un comando y de forma determinista.
+- 0 grupos (`group_id` / `student_id`) compartidos entre train y test.
+- Tests de `machine_learning/tests/` en verde, sin regresiones en la Fase 1.
+- No se entrena ningún modelo.
 
-## Fase 3 — Misiones **[PROPUESTA]**
+---
 
-**Objetivos**: catálogo de misiones con objetivos verificables sobre el estado del sistema de archivos virtual o los comandos usados; progreso por estudiante.
+## Fase 3: Entrenamiento y evaluación de modelos **[PROPUESTA]**
 
-**Criterios de aceptación**: una misión se marca como completada solo cuando se cumplen sus condiciones; el progreso persiste en SQLite.
+**Objetivos**
+- **Motor educativo:** ajustar TF-IDF solo con train y entrenar Logistic Regression, comparando las configuraciones candidatas con validación cruzada por grupos.
+- **Motor adaptativo:** entrenar Gradient Boosting Regressor.
+- Serializar los modelos en `trained_models/` con joblib.
 
-## Fase 4 — Tutor IA educativo **[PROPUESTA]**
+**Criterios de aceptación**
+- **Motor educativo:** reporta accuracy y F1 macro, más una matriz de confusión.
+- **Motor adaptativo:** reporta MAE, RMSE y R², comparados con un baseline simple.
+- **Ambos:** las métricas se calculan sobre test, que no se usa para elegir hiperparámetros.
 
-**Objetivos**: motor educativo (NLP + TF-IDF + Logistic Regression) que interpreta instrucciones en español y recomienda comandos Linux con explicación; dataset propio y script de entrenamiento.
+## Fase 4: Terminal y sistema de archivos virtual **[PROPUESTA]**
 
-**Criterios de aceptación**: endpoint de recomendación con comando, confianza y alternativas; métricas (accuracy, F1 macro) por encima de un umbral acordado en el conjunto de prueba.
+**Objetivos**: terminal en el navegador con Xterm.js e intérprete simulado de comandos básicos sobre un sistema de archivos virtual, con un explorador sincronizado.
 
-## Fase 5 — Gamificación **[PROPUESTA]**
+**Criterios de aceptación**: ningún comando se ejecuta en el SO real (verificado por pruebas) y los comandos no soportados devuelven un error claro.
 
-**Objetivos**: puntos, XP, niveles y logros asociados a misiones y uso de la terminal; página "Mi progreso".
+## Fase 5: Tutor IA y misiones **[PROPUESTA]**
 
-**Criterios de aceptación**: XP y nivel se calculan de forma consistente y persistente; los logros se desbloquean una sola vez y se muestran al estudiante.
+**Objetivos**: un endpoint de recomendación de comandos con el motor educativo y un catálogo de misiones con condiciones verificables sobre el sistema de archivos virtual.
 
-## Fase 6 — Motor adaptativo **[PROPUESTA]**
+## Fase 6: Gamificación, recompensas adaptativas y ranking **[PROPUESTA]**
 
-**Objetivos**: Gradient Boosting Regressor que personaliza la recompensa según el desempeño (tiempo, intentos, pistas, nivel).
+**Objetivos**:
+- Puntos, XP, niveles y logros.
+- Un servicio de recompensas del backend que use la predicción de dificultad del motor adaptativo. La política de recompensas es independiente del modelo y tiene un respaldo por reglas.
+- Ranking entre estudiantes.
 
-**Criterios de aceptación**: la recompensa predicha se aplica dentro de límites definidos; métricas MAE/RMSE/R² documentadas; existe recompensa por reglas como respaldo si el modelo no está disponible.
+## Fase 7: Laboratorio IA **[PROPUESTA]**
 
-## Fase 7 — Ranking **[PROPUESTA]**
-
-**Objetivos**: clasificación de estudiantes por XP/puntos con filtros (global, periodo).
-
-**Criterios de aceptación**: el orden es correcto y estable ante empates; la página `/ranking` se actualiza con datos reales.
-
-## Fase 8 — Panel de evaluación de modelos (Laboratorio IA) **[PROPUESTA]**
-
-**Objetivos**: página `/laboratorio-ia` con métricas de ambos modelos usando Recharts (matriz de confusión, F1, MAE/RMSE, importancia de variables).
-
-**Criterios de aceptación**: las métricas mostradas coinciden con las generadas en el entrenamiento; el panel funciona aunque algún modelo aún no esté entrenado (estado vacío claro).
+**Objetivos**: la página `/laboratorio-ia` muestra, con Recharts, los reportes de datasets (`machine_learning/reports/`) y las métricas reales de entrenamiento.

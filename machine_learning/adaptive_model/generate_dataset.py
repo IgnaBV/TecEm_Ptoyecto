@@ -23,8 +23,12 @@ Modelo del objetivo
 -------------------
 Probabilidad de completar la misión en cada intento (función logística)::
 
-    p = sigmoid(B0 + B_SKILL * habilidad_efectiva - B_DIFF * (difficulty - 3))
-    habilidad_efectiva = habilidad + LEARNING_RATE * missions_completed
+    p = sigmoid(B0 + B_SKILL * habilidad_t - B_DIFF * (difficulty - 3))
+    habilidad_t = habilidad_0 + lr_estudiante * log1p(missions_completed)
+
+``lr_estudiante`` depende del perfil (los principiantes aprenden más rápido) y lleva
+ruido por estudiante. Así la accuracy sube con el tiempo y, a igual dificultad, los
+intentos bajan con la experiencia.
 
 Los intentos siguen una distribución geométrica (intentos hasta el primer éxito)
 recortada a [1, 10]. Es ruido controlado y no determinista. Los intentos crecen con
@@ -64,11 +68,17 @@ PROFILE_PROPORTIONS: dict[str, float] = {"principiante": 0.35, "intermedio": 0.4
 PROFILE_SKILL_MEAN: dict[str, float] = {"principiante": -1.0, "intermedio": 0.0, "avanzado": 1.0}
 SKILL_SD = 0.35
 
-# Probabilidad de éxito por intento (logística) y experiencia.
-B0 = -0.3
+# Probabilidad de éxito por intento (logística).
+B0 = -1.0
 B_SKILL = 1.2
 B_DIFF = 0.9
-LEARNING_RATE = 0.03
+
+# Curva de aprendizaje: habilidad_t = habilidad_0 + lr_estudiante * log1p(missions_completed)
+# lr_estudiante ~ Normal(PROFILE_LEARNING_RATE[perfil], LEARNING_RATE_SD), con mínimo LEARNING_RATE_MIN.
+# Los principiantes tienen más margen de mejora y aprenden más rápido en términos absolutos.
+PROFILE_LEARNING_RATE: dict[str, float] = {"principiante": 0.75, "intermedio": 0.55, "avanzado": 0.35}
+LEARNING_RATE_SD = 0.12
+LEARNING_RATE_MIN = 0.05
 
 # Asignación de dificultad de la siguiente misión (la conoce la plataforma antes).
 DIFF_BASE = 2.7
@@ -138,17 +148,20 @@ class _Simulator:
     rng: np.random.Generator
     rows: list[dict[str, Any]] = field(default_factory=list)
 
-    def effective_skill(self, skill: float, missions: int) -> float:
-        return skill + LEARNING_RATE * missions
+    @staticmethod
+    def effective_skill(skill0: float, learning_rate: float, missions: int) -> float:
+        """Curva de aprendizaje: la habilidad crece con la práctica (rendimientos decrecientes)."""
+        return skill0 + learning_rate * float(np.log1p(missions))
 
-    def draw_difficulty(self, skill: float, missions: int) -> int:
-        mean = DIFF_BASE + DIFF_SKILL * skill + DIFF_PROGRESS * missions
+    def draw_difficulty(self, skill0: float, missions: int) -> int:
+        # La plataforma asigna según el nivel inicial del estudiante y su progreso en el temario.
+        mean = DIFF_BASE + DIFF_SKILL * skill0 + DIFF_PROGRESS * missions
         value = int(np.rint(self.rng.normal(mean, DIFF_NOISE_SD)))
         return int(np.clip(value, *DIFFICULTY_RANGE))
 
-    def play_mission(self, state: _StudentState, skill: float, difficulty: int) -> int:
+    def play_mission(self, state: _StudentState, skill0: float, learning_rate: float, difficulty: int) -> int:
         """Simula la misión, actualiza el historial y devuelve los intentos reales."""
-        s_eff = self.effective_skill(skill, state.missions)
+        s_eff = self.effective_skill(skill0, learning_rate, state.missions)
         p_success = _sigmoid(B0 + B_SKILL * s_eff - B_DIFF * (difficulty - 3))
         attempts = int(np.clip(self.rng.geometric(p_success), *ATTEMPTS_RANGE))
 
@@ -168,17 +181,20 @@ class _Simulator:
 
     def simulate_student(self, index: int, profile: str) -> None:
         student_id = f"S{index:03d}"
-        skill = float(self.rng.normal(PROFILE_SKILL_MEAN[profile], SKILL_SD))
+        skill0 = float(self.rng.normal(PROFILE_SKILL_MEAN[profile], SKILL_SD))
+        learning_rate = max(
+            LEARNING_RATE_MIN, float(self.rng.normal(PROFILE_LEARNING_RATE[profile], LEARNING_RATE_SD))
+        )
         state = _StudentState()
         # Misiones de calentamiento (no registradas) para tener historial inicial.
         for _ in range(int(self.rng.integers(WARMUP_MIN, WARMUP_MAX + 1))):
-            self.play_mission(state, skill, self.draw_difficulty(skill, state.missions))
+            self.play_mission(state, skill0, learning_rate, self.draw_difficulty(skill0, state.missions))
 
         n_sessions = int(self.rng.integers(MIN_SESSIONS, MAX_SESSIONS + 1))
         for session in range(1, n_sessions + 1):
             before = state.snapshot()  # estado ANTES de la sesión
-            difficulty = self.draw_difficulty(skill, state.missions)
-            attempts = self.play_mission(state, skill, difficulty)  # resultado = objetivo
+            difficulty = self.draw_difficulty(skill0, state.missions)
+            attempts = self.play_mission(state, skill0, learning_rate, difficulty)  # resultado = objetivo
             self.rows.append(
                 {
                     "student_id": student_id,
@@ -256,7 +272,13 @@ def generator_parameters(seed: int, n_students: int) -> dict[str, Any]:
         "profile_proportions": PROFILE_PROPORTIONS,
         "profile_skill_mean": PROFILE_SKILL_MEAN,
         "skill_sd": SKILL_SD,
-        "success_logit": {"b0": B0, "b_skill": B_SKILL, "b_difficulty": B_DIFF, "learning_rate": LEARNING_RATE},
+        "success_logit": {"b0": B0, "b_skill": B_SKILL, "b_difficulty": B_DIFF},
+        "learning_curve": {
+            "formula": "skill_t = skill_0 + lr_student * log1p(missions_completed)",
+            "profile_learning_rate": PROFILE_LEARNING_RATE,
+            "learning_rate_sd": LEARNING_RATE_SD,
+            "learning_rate_min": LEARNING_RATE_MIN,
+        },
         "difficulty_assignment": {
             "base": DIFF_BASE, "skill": DIFF_SKILL, "progress": DIFF_PROGRESS, "noise_sd": DIFF_NOISE_SD,
         },

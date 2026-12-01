@@ -24,13 +24,21 @@ Cada fila es una sesión: el estudiante está a punto de empezar su siguiente mi
 | `average_attempts` | Media histórica de intentos por misión | [1, 10] | Media de los intentos reales de las misiones previas |
 | `average_time_seconds` | Tiempo medio histórico por misión | [30, 1800] s | Log-normal centrada en 150 s. Sube con la dificultad y los intentos, baja con la habilidad |
 | `current_streak` | **Misiones consecutivas completadas al primer intento** | 0 ≤ racha ≤ `missions_completed` | +1 si la misión anterior se completó en 1 intento; si no, vuelve a 0 |
-| `difficulty` | Dificultad de la SIGUIENTE misión, conocida antes de empezarla | 1–5 (entero) | round(N(2.7 + 0.45·habilidad + 0.04·misiones, 0.8)), recortado a [1, 5]. Los avanzados reciben en media misiones más difíciles |
+| `difficulty` | Dificultad de la SIGUIENTE misión, conocida antes de empezarla | 1–5 (entero) | round(N(2.7 + 0.45·habilidad_0 + 0.04·misiones, 0.8)), recortado a [1, 5]. Los avanzados reciben en media misiones más difíciles |
 | `progress_rate` | Fracción del temario completada | [0, 1] | `missions_completed / 40` |
-| `next_mission_attempts` | **OBJETIVO**: intentos para completar la siguiente misión | 1–10 (entero) | Geométrica(p) recortada a [1, 10], con p = sigmoid(−0.3 + 1.2·h_ef − 0.9·(difficulty − 3)) y h_ef = habilidad + 0.03·missions_completed |
+| `next_mission_attempts` | **OBJETIVO**: intentos para completar la siguiente misión | 1–10 (entero) | Geométrica(p) recortada a [1, 10], con p = sigmoid(−1.0 + 1.2·h_t − 0.9·(difficulty − 3)). **Censurado en 10**: un 10 significa «10 o más intentos» (15 filas, 2,0 % con seed 42) |
 | `profile` | Perfil latente simulado | principiante / intermedio / avanzado | Proporciones 35 % / 40 % / 25 %. **Solo se usa en los reportes** |
 | `is_synthetic` | Marca de procedencia | Siempre `True` | Constante |
 
-La habilidad latente (Normal(−1, 0, +1 según el perfil; σ = 0,35)) **no se exporta**. Todos los parámetros están definidos como constantes en `generate_dataset.py` y se copian en `student_performance.meta.json` y en el reporte.
+La habilidad latente **no se exporta**. Sigue una curva de aprendizaje:
+
+```
+h_t = h_0 + lr_estudiante · log1p(missions_completed)
+h_0 ~ Normal(−1 | 0 | +1 según el perfil, σ = 0,35)
+lr_estudiante ~ Normal(0,75 | 0,55 | 0,35 según el perfil, σ = 0,12), mínimo 0,05
+```
+
+Así la accuracy sube con el tiempo, sobre todo en los principiantes, y a igual `difficulty` los intentos bajan con la experiencia. Aunque la dificultad asignada también sube con el progreso, no anula el aprendizaje: la correlación parcial de Spearman entre `missions_completed` y el objetivo, controlando `difficulty`, es negativa (−0,13), y los tests lo verifican. El reporte incluye la evolución por tercios. Todos los parámetros están definidos como constantes en `generate_dataset.py` y se copian en `student_performance.meta.json` y en el reporte.
 
 ### Definición de `ranking_percentile`
 

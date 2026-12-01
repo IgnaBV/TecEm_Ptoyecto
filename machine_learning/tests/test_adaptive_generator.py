@@ -82,6 +82,31 @@ def test_beginners_need_more_attempts_than_advanced(df: pd.DataFrame) -> None:
     assert means["principiante"] > means["intermedio"] > means["avanzado"]
 
 
+def test_experience_reduces_attempts_at_equal_difficulty(df: pd.DataFrame) -> None:
+    """A igual difficulty (n >= 30 en ambas mitades), la 2ª mitad de sesiones necesita <= intentos."""
+    halves = df.assign(half=pp.session_position(df, 2))
+    checked = 0
+    for _, group in halves.groupby("difficulty"):
+        first = group.loc[group["half"] == 0, "next_mission_attempts"]
+        second = group.loc[group["half"] == 1, "next_mission_attempts"]
+        if len(first) >= 30 and len(second) >= 30:
+            assert second.mean() <= first.mean()
+            checked += 1
+    assert checked >= 2
+
+
+def test_partial_spearman_experience_is_negative(df: pd.DataFrame) -> None:
+    assert pp.partial_spearman(df, "missions_completed", "next_mission_attempts", "difficulty") < 0
+
+
+def test_accuracy_improves_over_time(df: pd.DataFrame) -> None:
+    terciles = df.assign(t=pp.session_position(df, 3)).groupby(["profile", "t"])["accuracy"].mean()
+    for profile in gen.PROFILE_PROPORTIONS:
+        assert terciles[(profile, 2)] > terciles[(profile, 0)]
+    gain = {p: terciles[(p, 2)] - terciles[(p, 0)] for p in gen.PROFILE_PROPORTIONS}
+    assert gain["principiante"] > gain["avanzado"]
+
+
 def test_cli_writes_csv_and_metadata(tmp_path) -> None:
     out = tmp_path / "raw.csv"
     gen.main(["--seed", "3", "--students", "55", "--output", str(out)])

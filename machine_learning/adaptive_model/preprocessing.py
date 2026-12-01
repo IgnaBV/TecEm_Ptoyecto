@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
+import numpy as np
 import pandas as pd
 
 from machine_learning.adaptive_model import generate_dataset as gen
@@ -231,6 +232,53 @@ def _correlations(df: pd.DataFrame) -> dict[str, dict[str, float]]:
     return out
 
 
+def partial_spearman(df: pd.DataFrame, x: str, y: str, control: str) -> float:
+    """Correlación parcial de Spearman entre ``x`` e ``y`` controlando ``control``.
+
+    Se calcula con rangos: residuos de la regresión lineal de rank(x) y rank(y) sobre
+    rank(control), y después Pearson entre ambos residuos.
+    """
+    r = df[[x, y, control]].astype(float).rank()
+
+    def resid(col: str) -> np.ndarray:
+        slope, intercept = np.polyfit(r[control], r[col], 1)
+        return (r[col] - (slope * r[control] + intercept)).to_numpy()
+
+    return float(np.corrcoef(resid(x), resid(y))[0, 1])
+
+
+def session_position(df: pd.DataFrame, parts: int) -> pd.Series:
+    """Parte (0..parts-1) de la trayectoria de cada estudiante a la que pertenece la fila."""
+    order = df.sort_values(["student_id", "session_id"])
+    pos = order.groupby("student_id").cumcount()
+    size = order.groupby("student_id")["session_id"].transform("size")
+    return (pos * parts // size).astype(int).reindex(df.index)
+
+
+def experience_analysis(df: pd.DataFrame) -> dict[str, Any]:
+    """Coherencia del aprendizaje: evolución por tercios y efecto de la experiencia a igual difficulty."""
+    tmp = df.assign(_tercile=session_position(df, 3), _half=session_position(df, 2))
+    out: dict[str, Any] = {
+        "partial_spearman_missions_completed_vs_target_given_difficulty": partial_spearman(
+            df, "missions_completed", TARGET_COLUMN, "difficulty"
+        ),
+        "target_by_difficulty_and_half": {
+            str(d): {
+                "first_half_mean": float(g.loc[g["_half"] == 0, TARGET_COLUMN].mean()),
+                "second_half_mean": float(g.loc[g["_half"] == 1, TARGET_COLUMN].mean()),
+                "first_half_n": int((g["_half"] == 0).sum()),
+                "second_half_n": int((g["_half"] == 1).sum()),
+            }
+            for d, g in tmp.groupby("difficulty")
+        },
+    }
+    if "profile" in df.columns:
+        for key, col in (("accuracy_by_profile_tercile", "accuracy"), ("target_by_profile_tercile", TARGET_COLUMN)):
+            table = tmp.pivot_table(index="profile", columns="_tercile", values=col, aggfunc="mean")
+            out[key] = {str(p): {f"T{int(t) + 1}": float(v) for t, v in row.items()} for p, row in table.iterrows()}
+    return out
+
+
 def describe(df: pd.DataFrame) -> dict[str, Any]:
     """Resumen del dataset: tamaños, distribuciones, estadísticas y correlaciones."""
     sessions = df.groupby("student_id").size()
@@ -244,6 +292,7 @@ def describe(df: pd.DataFrame) -> dict[str, Any]:
         "target_distribution": value_counts(df[TARGET_COLUMN]),
         "numeric_stats": describe_numeric(df, NUMERIC_COLUMNS),
         "correlations_with_target": _correlations(df),
+        "experience": experience_analysis(df),
         "target_mean_by_difficulty": {str(k): float(v) for k, v in df.groupby("difficulty")[TARGET_COLUMN].mean().items()},
     }
     if "profile" in df.columns:
@@ -379,6 +428,37 @@ def render_markdown(report: dict[str, Any]) -> str:
             ["Feature", "Pearson", "Spearman"],
             [[c, _fmt(r["pearson"]), _fmt(r["spearman"])] for c, r in s["correlations_with_target"].items()],
         ),
+        "",
+        "## Efecto de la experiencia (curva de aprendizaje)",
+        "",
+        "Medias por tercio de las sesiones de cada estudiante (T1 = primeras, T3 = últimas).",
+        "",
+        markdown_table(
+            ["Perfil", "accuracy T1", "accuracy T2", "accuracy T3", "intentos T1", "intentos T2", "intentos T3"],
+            [
+                [p, *(_fmt(s["experience"]["accuracy_by_profile_tercile"][p][t]) for t in ("T1", "T2", "T3")),
+                 *(_fmt(s["experience"]["target_by_profile_tercile"][p][t]) for t in ("T1", "T2", "T3"))]
+                for p in s["experience"].get("accuracy_by_profile_tercile", {})
+            ],
+        ),
+        "",
+        "A igual difficulty, media de next_mission_attempts en la primera y la segunda mitad de las sesiones:",
+        "",
+        markdown_table(
+            ["difficulty", "1ª mitad (n)", "2ª mitad (n)"],
+            [
+                [d, f"{_fmt(h['first_half_mean'])} ({h['first_half_n']})",
+                 f"{_fmt(h['second_half_mean'])} ({h['second_half_n']})"]
+                for d, h in s["experience"]["target_by_difficulty_and_half"].items()
+            ],
+        ),
+        "",
+        "Correlación parcial de Spearman entre missions_completed y el objetivo, controlando difficulty: "
+        f"{_fmt(s['experience']['partial_spearman_missions_completed_vs_target_given_difficulty'])}.",
+        "",
+        "Censura en 10: el objetivo se recorta a [1, 10]. Las filas con valor 10 significan "
+        f"\"10 o más intentos\" ({s['target_distribution'].get('10', 0)} filas, "
+        f"{s['target_distribution'].get('10', 0) / s['records']:.1%}).",
         "",
         "## Features, objetivo y columnas excluidas",
         "",
