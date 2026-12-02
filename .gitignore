@@ -63,3 +63,6 @@ desktop.ini
 # ---------- Logs ----------
 logs/
 *.log
+
+# Configuracion local de Claude Code
+.claude/
