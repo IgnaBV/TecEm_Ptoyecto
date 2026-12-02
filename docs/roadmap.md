@@ -11,7 +11,7 @@ El proyecto incorpora dos modelos de IA:
 | Modelo | Técnica | Para qué sirve |
 |---|---|---|
 | Motor educativo | NLP con TF-IDF y Logistic Regression | Interpreta instrucciones en lenguaje natural y da asistencia educativa mediante un tutor inteligente. |
-| Motor adaptativo | Gradient Boosting Regressor | Predice las dificultades de aprendizaje del estudiante para personalizar las recompensas y equilibrar la competencia, incentivando a quienes están en posiciones inferiores del ranking. Está entrenado, pero se integrará con las recompensas en la Fase 7. |
+| Motor adaptativo | Gradient Boosting Regressor | Predice las dificultades de aprendizaje del estudiante para personalizar las recompensas y equilibrar la competencia, incentivando a quienes están en posiciones inferiores del ranking. Integrado en las recompensas desde la Fase 7. |
 
 ### Fases completadas
 
@@ -25,6 +25,10 @@ El proyecto incorpora dos modelos de IA:
 | 5. Tutor inteligente | Integración del modelo NLP con el laboratorio para interpretar instrucciones, explicar comandos y diagnosticar errores. |
 | 5.1. Autenticación | Registro, inicio de sesión, perfiles, laboratorios personales, seguridad y migraciones. |
 | 6. Gamificación | Misiones, experiencia, niveles, logros, validación automática y seguimiento del rendimiento. |
+| 7. Ranking adaptativo | Ranking competitivo y bonificaciones de XP calculadas con Gradient Boosting. |
+| 8. Dashboard y Laboratorio IA | Gráficas del progreso, datasets, métricas reales y demos en vivo de los modelos. |
+| 9. Pruebas y optimización | Pruebas integrales, e2e real, cabeceras de seguridad, carga diferida e informe SQA. |
+| 10. Capa visual | Glassmorfismo, skeletons, pantallas de carga, logo, 3D y animaciones accesibles. |
 
 ### Qué tenemos actualmente
 
@@ -45,7 +49,7 @@ El proyecto incorpora dos modelos de IA:
   - Registro de intentos, errores, tiempos y solicitudes de ayuda.
   - Progreso individual de cada estudiante.
 - **Calidad y rendimiento:**
-  - 1.547 pruebas automatizadas aprobadas: backend 892, Machine Learning 223 y frontend 432. Hay además 1 fallo esperado y documentado del clasificador.
+  - 1.594 pruebas automatizadas aprobadas: backend 924, Machine Learning 214 (más 9 omitidas por artefactos v1 no versionados) y frontend 456. Hay además 1 fallo esperado y documentado del clasificador. Ver [informe-sqa.md](informe-sqa.md).
   - Motor educativo (sobre el conjunto de prueba independiente de 240 frases):
     - Exactitud del 95,4 %.
     - Exactitud del 98,5 % en las predicciones que el tutor acepta (el 85,4 %; en el resto se abstiene y pide aclaración).
@@ -66,16 +70,7 @@ El proyecto incorpora dos modelos de IA:
 
 ### Qué falta
 
-- **Fase 7. Ranking y gamificación adaptativa:**
-  - Ranking competitivo.
-  - Integración de Gradient Boosting para personalizar las bonificaciones según el rendimiento, las dificultades estimadas y la posición del estudiante.
-- **Fase 8. Dashboard, analítica y Laboratorio IA:**
-  - Gráficas, estadísticas e indicadores de rendimiento.
-  - Visualización de datasets, métricas de los modelos y demostraciones de la IA.
-- **Fase 9. Pruebas y optimización final:**
-  - Pruebas integrales y corrección de errores.
-  - Optimización y verificación de la seguridad.
-  - Documentación y demostración final.
+Las diez fases están completadas. Quedan las recomendaciones del [informe SQA](informe-sqa.md): subir los contratos e informes de las Fases 1 a 6 que no están en el repositorio y reentrenar el modelo adaptativo con datos reales.
 
 El detalle de cada fase está más abajo.
 
@@ -87,7 +82,7 @@ El estudiante:
 3. Completa los objetivos y obtiene experiencia y bonificaciones adaptativas.
 4. Mejora su posición en el ranking y consulta su progreso académico.
 
-Hoy ya funciona todo este recorrido salvo las bonificaciones adaptativas y el ranking, que corresponden a la Fase 7.
+Hoy funciona todo este recorrido.
 
 ---
 
@@ -216,12 +211,12 @@ Contrato: [CONTRACT_PHASE6.md](CONTRACT_PHASE6.md). Informe: [informe-fase-6.md]
 - El tutor en modo misión se decide en el backend.
 - La demostración de 22 pasos se verificó con el backend y el frontend reales.
 
-## Fase 7: Ranking y gamificación adaptativa **[PROPUESTA]**
+## Fase 7: Ranking y gamificación adaptativa **[COMPLETADA]**
 
 **Objetivos**:
 - Ranking competitivo entre estudiantes.
 - Integración de Gradient Boosting para personalizar las bonificaciones según el rendimiento, las dificultades estimadas y la posición del estudiante, incentivando a quienes están en posiciones inferiores.
-- Las bonificaciones se suman a la XP base mediante una política independiente del modelo. El libro de XP ya reserva el motivo `adaptive_bonus`.
+- Las bonificaciones se suman a la XP base mediante una política independiente del modelo (v1.0). El motivo `adaptive_bonus` se añadió al libro de XP con la migración 0004 (antes no estaba permitido).
 
 **Paso previo**: verificar la compatibilidad entre los datos reales y los sintéticos con los que se entrenó el modelo. La Fase 6 ya calcula las características con datos reales e informa de las discrepancias:
 - `accuracy` y `average_time_seconds` son aproximaciones.
@@ -230,15 +225,31 @@ Contrato: [CONTRACT_PHASE6.md](CONTRACT_PHASE6.md). Informe: [informe-fase-6.md]
 
 Ver [informe-fase-6.md](informe-fase-6.md) §15.
 
-## Fase 8: Dashboard, analítica y Laboratorio IA **[PROPUESTA]**
+Contrato: [CONTRACT_PHASE7.md](CONTRACT_PHASE7.md). Resuelto: reescalado a 40 misiones, recorte al rango sintético, prioridad del catálogo sin historial y aviso de variables fuera de distribución.
+
+## Fase 8: Dashboard, analítica y Laboratorio IA **[COMPLETADA]**
 
 **Objetivos**:
 - Dashboard del estudiante con gráficas, estadísticas e indicadores de rendimiento.
 - Página `/laboratorio-ia` con la visualización de los datasets, las métricas reales de los modelos y demostraciones del funcionamiento de la inteligencia artificial.
 
-## Fase 9: Pruebas y optimización final **[PROPUESTA]**
+Contrato: [CONTRACT_PHASE8.md](CONTRACT_PHASE8.md).
+
+## Fase 9: Pruebas y optimización final **[COMPLETADA]**
 
 **Objetivos**:
 - Pruebas integrales de extremo a extremo y corrección de los errores pendientes.
 - Optimización del rendimiento y verificación de la seguridad.
 - Documentación y demostración final.
+
+Informe: [informe-sqa.md](informe-sqa.md). Smoke e2e de 22 verificaciones con servidor y modelos reales.
+
+## Fase 10: Capa visual **[COMPLETADA]**
+
+**Objetivos**:
+- Glassmorfismo, skeletons, diseño responsivo y pantallas de carga.
+- Logo propio de la página y favicon.
+- Animaciones 3D y dinámicas que respetan `prefers-reduced-motion`.
+- Botones y avisos unificados según la guía visual.
+
+Ver [guía visual](design/visual-guide.md), sección «Fase 10».

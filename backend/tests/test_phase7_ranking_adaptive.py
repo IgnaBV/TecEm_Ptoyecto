@@ -422,3 +422,14 @@ def test_real_gradient_boosting_model_accepts_harmonized_real_features() -> None
         assert 1.0 <= bonus["predicted_attempts"] <= 10.0
         assert bonus["model_version"] == predictor.version
         assert 0 <= summary["bonus_xp"] <= 40  # 40 % de 100 como maximo
+
+
+# ---------------------------------------------------------------------------
+# Fase 9: cabeceras de seguridad
+# ---------------------------------------------------------------------------
+def test_security_headers_on_api_responses(client: TestClient) -> None:
+    for response in (client.get(f"{API}/health"), client.get(f"{API}/ranking")):
+        assert response.headers["X-Content-Type-Options"] == "nosniff"
+        assert response.headers["X-Frame-Options"] == "DENY"
+        assert response.headers["Referrer-Policy"] == "no-referrer"
+        assert response.headers["Cache-Control"] == "no-store"

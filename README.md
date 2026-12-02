@@ -81,6 +81,8 @@ Con ambos en marcha, abre **http://localhost:5173**. La página de Inicio debe m
 | API / Swagger | http://localhost:8000 · http://localhost:8000/docs |
 | Health check | http://localhost:8000/api/v1/health |
 | Estado de los modelos de IA | http://localhost:8000/api/v1/ai/status |
+| Ranking (requiere sesión) | http://localhost:8000/api/v1/ranking |
+| Laboratorio IA (frontend) | http://localhost:5173/laboratorio-ia |
 | Laboratorio (terminal virtual) | http://localhost:5173/laboratorio |
 
 Los modelos entrenados no se versionan. En un clon nuevo, entrénalos antes de arrancar el backend (si faltan, los endpoints `/api/v1/ai/*` responden 503 y el resto funciona):
@@ -113,7 +115,7 @@ rootquest/ (raíz del repositorio)
 ├── frontend/           SPA React + Vite (components, layouts, pages, services, hooks, types, config)
 ├── machine_learning/   Paquete de IA: common, educational_model, adaptive_model, reports, tests, trained_models
 ├── scripts/            setup.ps1, start-backend.ps1, start-frontend.ps1, start-dev.ps1, test.ps1, train-models.ps1, promote-model.ps1, migrate.ps1
-└── docs/               Arquitectura, roadmap, contratos de las Fases 1 y 3 y guía visual (docs/design)
+└── docs/               Arquitectura, roadmap, contratos, informe SQA y guía visual (docs/design)
 ```
 
 ## Documentación
@@ -127,6 +129,9 @@ rootquest/ (raíz del repositorio)
 - [Contrato de la Fase 5 (tutor contextual)](docs/CONTRACT_PHASE5.md)
 - [Contrato de la Fase 5.1 (autenticación y migraciones)](docs/CONTRACT_PHASE5_1.md)
 - [Contrato de la Fase 6 (misiones, XP y progreso)](docs/CONTRACT_PHASE6.md)
+- [Contrato de la Fase 7 (ranking y bonificación adaptativa)](docs/CONTRACT_PHASE7.md)
+- [Contrato de la Fase 8 (dashboard y Laboratorio IA)](docs/CONTRACT_PHASE8.md)
+- [Informe SQA (Fases 1 a 10)](docs/informe-sqa.md)
 - [Machine Learning](machine_learning/README.md): [motor educativo](machine_learning/educational_model/README.md) y [motor adaptativo](machine_learning/adaptive_model/README.md)
 - [Guía visual](docs/design/visual-guide.md)
 

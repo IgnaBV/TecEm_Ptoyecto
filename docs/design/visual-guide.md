@@ -55,3 +55,18 @@ Solo se usan para estados y para el prompt de la terminal, nunca como color de m
 | Landing | hero + terminal demo, grid de temas, "Tres pasos por lección" | Estructura visual en Fase 1, sin datos ficticios |
 | Lección | índice lateral, contenido, quiz | Fase posterior (misiones/lecciones) |
 | Terminal de práctica | Xterm + panel de tarea con checklist + pistas | Fase posterior (terminal virtual) |
+
+## Fase 10: capa visual
+
+Reglas que se mantienen: un único acento `#cc947b` sobre carbón cálido; verde, ámbar y rojo **solo** para estados.
+
+- **Glassmorfismo:** utilidades `glass` y `glass-strong` (fondo translúcido + `backdrop-blur` + borde `glass-line`). Ventanas, topbar, indicadores y tarjetas.
+- **Fondo:** `.app-backdrop` con dos halos de acento animados muy suaves; decorativo (`aria-hidden`).
+- **Skeletons:** `Skeleton`, `SkeletonText`, `SkeletonWindow` dentro de `SkeletonRegion` (`role="status"` con texto oculto). Sustituyen a los textos «Cargando…».
+- **Pantallas de carga:** `LoadingScreen` (logo con giro 3D, órbita y barra). Se usa al comprobar la sesión y al cargar páginas diferidas.
+- **Logo:** `LogoMark`, hexágono con `>_`; también es el favicon.
+- **3D:** cubo del hero (`.cube`), `Tilt3D` en tarjetas y podio, medidor del simulador con `perspective`.
+- **Animaciones:** `fade-up`, `scale-in`, `shimmer`, `float`, `glow`, `orbit` y `.stagger` para listas. Todas se desactivan con `prefers-reduced-motion`.
+- **Botones:** variantes `primary`, `secondary`, `ghost`, `danger`; tamaños `sm`, `md`, `lg`; estado `loading` con spinner y `aria-busy`. Área táctil mínima de 44 px en punteros gruesos. Un solo botón primario por bloque.
+- **Avisos:** `Callout` con tonos `info`, `success`, `warning`, `danger`; los errores usan `role="alert"` y llevan una acción («Reintentar») cuando se puede recuperar.
+- **Responsive:** tablas que pasan a tarjetas en móvil, rejillas de 1 a 4 columnas, drawer lateral en pantallas pequeñas.
