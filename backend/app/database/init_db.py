@@ -1,9 +1,19 @@
-"""Inicializacion del esquema de base de datos."""
+"""Inicializacion del esquema de base de datos (migraciones Alembic) y del catalogo de misiones."""
 
-import app.models  # noqa: F401  (registra los modelos en Base.metadata)
-from app.database.session import Base, engine
+from app.core.config import get_settings
+from app.database.migrations import assert_at_head, ensure_schema
+from app.database.session import SessionLocal, engine
+from app.services.missions.sync import sync_catalog
 
 
 def init_db() -> None:
-    """Crea las tablas registradas (aun sin modelos de dominio en Fase 1)."""
-    Base.metadata.create_all(bind=engine)
+    """Migra la base al arrancar (DB_AUTO_MIGRATE=true) o solo verifica que esta en head.
+
+    Despues sincroniza el catalogo de misiones y logros (idempotente, Fase 6 §2).
+    """
+    if get_settings().DB_AUTO_MIGRATE:
+        ensure_schema(engine)
+    else:
+        assert_at_head(engine)
+    with SessionLocal() as db:
+        sync_catalog(db)

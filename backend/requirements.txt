@@ -5,5 +5,9 @@ pydantic==2.14.4
 pydantic-settings==2.16.3
 python-dotenv==1.2.4
 
+# Fase 5.1: migraciones y hash de contrasenas
+alembic==1.20.1
+argon2-cffi==25.1.0
+
 # Machine Learning (Fase 2): ver machine_learning/requirements.txt
 -r ../machine_learning/requirements.txt

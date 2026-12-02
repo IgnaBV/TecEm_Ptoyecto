@@ -43,3 +43,28 @@ def _cleanup_temp_database() -> Iterator[None]:
 def client() -> Iterator[TestClient]:
     with TestClient(create_app()) as test_client:
         yield test_client
+
+
+# ---------------------------------------------------------------------------
+# Laboratorio (Fase 4)
+# ---------------------------------------------------------------------------
+@pytest.fixture
+def make_shell() -> Iterator[object]:
+    """Fabrica de terminales del laboratorio sobre el motor (sin HTTP)."""
+    from tests.lab_support import LabShell
+
+    shells: list[LabShell] = []
+
+    def factory(**limit_overrides: int) -> LabShell:
+        shell = LabShell(**limit_overrides)
+        shells.append(shell)
+        return shell
+
+    yield factory
+    for shell in shells:
+        shell.close()
+
+
+@pytest.fixture
+def shell(make_shell):  # type: ignore[no-untyped-def]
+    return make_shell()

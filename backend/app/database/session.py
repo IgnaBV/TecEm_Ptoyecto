@@ -2,8 +2,9 @@
 
 from collections.abc import Generator
 from pathlib import Path
+from typing import Any
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import URL, Engine, make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -33,9 +34,27 @@ def resolve_database_url(raw_url: str) -> URL:
 def _build_engine(raw_url: str) -> Engine:
     url = resolve_database_url(raw_url)
     connect_args: dict[str, object] = {}
-    if url.get_backend_name() == "sqlite":
+    is_sqlite = url.get_backend_name() == "sqlite"
+    if is_sqlite:
         connect_args["check_same_thread"] = False
-    return create_engine(url, connect_args=connect_args, pool_pre_ping=True)
+    new_engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
+    if is_sqlite:
+        event.listen(new_engine, "connect", _enable_sqlite_foreign_keys)
+    return new_engine
+
+
+def _enable_sqlite_foreign_keys(dbapi_connection: Any, _connection_record: Any) -> None:
+    """Fase 4: SQLite no aplica las claves foraneas salvo que se active por conexion.
+
+    El laboratorio depende de ``ON DELETE CASCADE`` (sesion -> nodos/historial y
+    directorio -> hijos), asi que se ejecuta ``PRAGMA foreign_keys=ON`` en cada
+    conexion nueva del pool.
+    """
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("PRAGMA foreign_keys=ON")
+    finally:
+        cursor.close()
 
 
 engine: Engine = _build_engine(get_settings().DATABASE_URL)

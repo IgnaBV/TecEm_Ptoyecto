@@ -1,0 +1,1540 @@
+{
+  "engine": "educational",
+  "versions": [
+    "1.0.0",
+    "2.0.0"
+  ],
+  "models": {
+    "1.0.0": {
+      "version": "1.0.0",
+      "algorithm": "TF-IDF (word) + Logistic Regression",
+      "hyperparameters": {
+        "vectorizer": "word_1_2",
+        "normalizer": null,
+        "C": 10.0,
+        "class_weight": null
+      },
+      "abstention_thresholds": {
+        "min_coverage": 0.4,
+        "min_margin": 0.01,
+        "min_confidence": 0.175
+      },
+      "rules_version": "v1",
+      "min_confidence_by_class": null,
+      "sha256": "261c68adb064ef68847da098a5beb413f85f0137d7e5b2a9be76942e87357c11",
+      "trained_at": "2026-12-01T19:06:46Z"
+    },
+    "2.0.0": {
+      "version": "2.0.0",
+      "algorithm": "TF-IDF (word_char_union) + Logistic Regression",
+      "hyperparameters": {
+        "vectorizer": "union_w1_2_c2_5",
+        "normalizer": "v2_placeholders",
+        "C": 100.0,
+        "class_weight": null
+      },
+      "abstention_thresholds": {
+        "min_coverage": 0.7,
+        "min_margin": 0.4,
+        "min_confidence": 0.6
+      },
+      "rules_version": "v2",
+      "min_confidence_by_class": null,
+      "sha256": "6ed1540427c633624dd21f295bc304568d906a2d5ee6c7693ae00bbc70a02670",
+      "trained_at": "2026-12-01T23:55:29Z"
+    }
+  },
+  "sets": {
+    "independent_eval": "independent_eval.csv",
+    "ood_eval": "ood_eval.csv",
+    "test_v1": "test.csv",
+    "test_v2": "test.csv"
+  },
+  "warnings": [
+    "La v2 se entrenó con un dataset más amplio (dataset v2: 1.200 frases; 946 en train tras excluir casi-duplicados de la evaluación) frente a las 192 de train de la v1: vio más datos.",
+    "El test v2 y el dataset v2 NO existían para la v1: en test_v2 la v1 se evalúa fuera de su distribución de redacción.",
+    "El test v1 (48 frases) se inspeccionó parcialmente en la Fase 2: es solo un conjunto de regresión histórico. El dataset v2 no contiene frases ni casi-duplicados del test v1.",
+    "La evaluación independiente (300 + 134 frases) se redactó a ciegas del dataset v2 pero por el mismo tipo de autor (IA): posible sesgo de estilo compartido. Ningún conjunto procede de estudiantes reales.",
+    "Cada versión aplica su propia abstención (umbrales y reglas de sus metadatos)."
+  ],
+  "results": {
+    "1.0.0": {
+      "independent_eval": {
+        "classifier": {
+          "n": 300,
+          "accuracy": 0.74,
+          "balanced_accuracy": 0.74,
+          "precision_macro": 0.772312,
+          "recall_macro": 0.74,
+          "f1_macro": 0.740037,
+          "precision_weighted": 0.772312,
+          "recall_weighted": 0.74,
+          "f1_weighted": 0.740037
+        },
+        "classifier_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 3
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 10
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 10
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 4,
+            "b_to_a": 2
+          }
+        ],
+        "with_abstention": {
+          "n": 300,
+          "accepted": 275,
+          "acceptance_rate": 0.916667,
+          "abstention_rate": 0.083333,
+          "accepted_accuracy": 0.774545,
+          "correct_acceptance_rate": 0.71,
+          "wrong_acceptance_rate": 0.206667,
+          "wrong_accepted": 62,
+          "f1_macro_after_abstention": 0.737723,
+          "reasons": {
+            "accepted": 275,
+            "ambiguous": 12,
+            "out_of_scope": 13
+          }
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "precision": 0.62963,
+            "recall": 0.566667,
+            "f1": 0.596491,
+            "abstained": 4,
+            "support": 30
+          },
+          "consultar_ubicacion": {
+            "precision": 0.896552,
+            "recall": 0.866667,
+            "f1": 0.881356,
+            "abstained": 0,
+            "support": 30
+          },
+          "copiar_archivo": {
+            "precision": 1.0,
+            "recall": 0.566667,
+            "f1": 0.723404,
+            "abstained": 1,
+            "support": 30
+          },
+          "crear_archivo": {
+            "precision": 0.821429,
+            "recall": 0.766667,
+            "f1": 0.793103,
+            "abstained": 4,
+            "support": 30
+          },
+          "crear_directorio": {
+            "precision": 0.83871,
+            "recall": 0.866667,
+            "f1": 0.852459,
+            "abstained": 0,
+            "support": 30
+          },
+          "eliminar_archivo": {
+            "precision": 0.782609,
+            "recall": 0.6,
+            "f1": 0.679245,
+            "abstained": 5,
+            "support": 30
+          },
+          "leer_archivo": {
+            "precision": 0.9375,
+            "recall": 0.5,
+            "f1": 0.652174,
+            "abstained": 5,
+            "support": 30
+          },
+          "limpiar_terminal": {
+            "precision": 0.828571,
+            "recall": 0.966667,
+            "f1": 0.892308,
+            "abstained": 1,
+            "support": 30
+          },
+          "listar_archivos": {
+            "precision": 0.6875,
+            "recall": 0.733333,
+            "f1": 0.709677,
+            "abstained": 3,
+            "support": 30
+          },
+          "mover_archivo": {
+            "precision": 0.540541,
+            "recall": 0.666667,
+            "f1": 0.597015,
+            "abstained": 2,
+            "support": 30
+          }
+        },
+        "per_intent_classifier_f1": {
+          "cambiar_directorio": 0.610169,
+          "consultar_ubicacion": 0.881356,
+          "copiar_archivo": 0.723404,
+          "crear_archivo": 0.83871,
+          "crear_directorio": 0.825397,
+          "eliminar_archivo": 0.679245,
+          "leer_archivo": 0.666667,
+          "limpiar_terminal": 0.895522,
+          "listar_archivos": 0.727273,
+          "mover_archivo": 0.552632
+        },
+        "accepted_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 2
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 9
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 8
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 2,
+            "b_to_a": 2
+          }
+        ]
+      },
+      "test_v1": {
+        "classifier": {
+          "n": 48,
+          "accuracy": 0.479167,
+          "balanced_accuracy": 0.508333,
+          "precision_macro": 0.488384,
+          "recall_macro": 0.508333,
+          "f1_macro": 0.453205,
+          "precision_weighted": 0.49032,
+          "recall_weighted": 0.479167,
+          "f1_weighted": 0.442254
+        },
+        "classifier_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 4
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 1,
+            "b_to_a": 3
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 2
+          }
+        ],
+        "with_abstention": {
+          "n": 48,
+          "accepted": 41,
+          "acceptance_rate": 0.854167,
+          "abstention_rate": 0.145833,
+          "accepted_accuracy": 0.512195,
+          "correct_acceptance_rate": 0.4375,
+          "wrong_acceptance_rate": 0.416667,
+          "wrong_accepted": 20,
+          "f1_macro_after_abstention": 0.446825,
+          "reasons": {
+            "accepted": 41,
+            "ambiguous": 2,
+            "out_of_scope": 5
+          }
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "abstained": 1,
+            "support": 6
+          },
+          "consultar_ubicacion": {
+            "precision": 1.0,
+            "recall": 0.5,
+            "f1": 0.666667,
+            "abstained": 0,
+            "support": 4
+          },
+          "copiar_archivo": {
+            "precision": 1.0,
+            "recall": 0.666667,
+            "f1": 0.8,
+            "abstained": 1,
+            "support": 6
+          },
+          "crear_archivo": {
+            "precision": 0.666667,
+            "recall": 0.5,
+            "f1": 0.571429,
+            "abstained": 0,
+            "support": 4
+          },
+          "crear_directorio": {
+            "precision": 0.272727,
+            "recall": 0.75,
+            "f1": 0.4,
+            "abstained": 0,
+            "support": 4
+          },
+          "eliminar_archivo": {
+            "precision": 0.4,
+            "recall": 0.5,
+            "f1": 0.444444,
+            "abstained": 2,
+            "support": 4
+          },
+          "leer_archivo": {
+            "precision": 1.0,
+            "recall": 0.166667,
+            "f1": 0.285714,
+            "abstained": 0,
+            "support": 6
+          },
+          "limpiar_terminal": {
+            "precision": 0.666667,
+            "recall": 1.0,
+            "f1": 0.8,
+            "abstained": 0,
+            "support": 4
+          },
+          "listar_archivos": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "abstained": 1,
+            "support": 6
+          },
+          "mover_archivo": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "abstained": 2,
+            "support": 4
+          }
+        },
+        "per_intent_classifier_f1": {
+          "cambiar_directorio": 0.0,
+          "consultar_ubicacion": 0.666667,
+          "copiar_archivo": 0.8,
+          "crear_archivo": 0.5,
+          "crear_directorio": 0.4,
+          "eliminar_archivo": 0.615385,
+          "leer_archivo": 0.25,
+          "limpiar_terminal": 0.8,
+          "listar_archivos": 0.5,
+          "mover_archivo": 0.0
+        },
+        "accepted_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 4
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 3
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 1
+          }
+        ]
+      },
+      "test_v2": {
+        "classifier": {
+          "n": 240,
+          "accuracy": 0.741667,
+          "balanced_accuracy": 0.741667,
+          "precision_macro": 0.756848,
+          "recall_macro": 0.741667,
+          "f1_macro": 0.742498,
+          "precision_weighted": 0.756848,
+          "recall_weighted": 0.741667,
+          "f1_weighted": 0.742498
+        },
+        "classifier_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 2
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 1,
+            "b_to_a": 4
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 2,
+            "b_to_a": 5
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 2,
+            "b_to_a": 4
+          }
+        ],
+        "with_abstention": {
+          "n": 240,
+          "accepted": 206,
+          "acceptance_rate": 0.858333,
+          "abstention_rate": 0.141667,
+          "accepted_accuracy": 0.786408,
+          "correct_acceptance_rate": 0.675,
+          "wrong_acceptance_rate": 0.183333,
+          "wrong_accepted": 44,
+          "f1_macro_after_abstention": 0.723651,
+          "reasons": {
+            "accepted": 206,
+            "ambiguous": 9,
+            "low_confidence": 3,
+            "out_of_scope": 22
+          }
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "precision": 0.588235,
+            "recall": 0.416667,
+            "f1": 0.487805,
+            "abstained": 6,
+            "support": 24
+          },
+          "consultar_ubicacion": {
+            "precision": 1.0,
+            "recall": 0.791667,
+            "f1": 0.883721,
+            "abstained": 0,
+            "support": 24
+          },
+          "copiar_archivo": {
+            "precision": 0.8,
+            "recall": 0.5,
+            "f1": 0.615385,
+            "abstained": 6,
+            "support": 24
+          },
+          "crear_archivo": {
+            "precision": 1.0,
+            "recall": 0.708333,
+            "f1": 0.829268,
+            "abstained": 2,
+            "support": 24
+          },
+          "crear_directorio": {
+            "precision": 0.851852,
+            "recall": 0.958333,
+            "f1": 0.901961,
+            "abstained": 0,
+            "support": 24
+          },
+          "eliminar_archivo": {
+            "precision": 0.944444,
+            "recall": 0.708333,
+            "f1": 0.809524,
+            "abstained": 2,
+            "support": 24
+          },
+          "leer_archivo": {
+            "precision": 0.777778,
+            "recall": 0.583333,
+            "f1": 0.666667,
+            "abstained": 7,
+            "support": 24
+          },
+          "limpiar_terminal": {
+            "precision": 0.76,
+            "recall": 0.791667,
+            "f1": 0.77551,
+            "abstained": 3,
+            "support": 24
+          },
+          "listar_archivos": {
+            "precision": 0.666667,
+            "recall": 0.666667,
+            "f1": 0.666667,
+            "abstained": 3,
+            "support": 24
+          },
+          "mover_archivo": {
+            "precision": 0.576923,
+            "recall": 0.625,
+            "f1": 0.6,
+            "abstained": 5,
+            "support": 24
+          }
+        },
+        "per_intent_classifier_f1": {
+          "cambiar_directorio": 0.553191,
+          "consultar_ubicacion": 0.883721,
+          "copiar_archivo": 0.634146,
+          "crear_archivo": 0.837209,
+          "crear_directorio": 0.867925,
+          "eliminar_archivo": 0.791667,
+          "leer_archivo": 0.765957,
+          "limpiar_terminal": 0.807692,
+          "listar_archivos": 0.653846,
+          "mover_archivo": 0.62963
+        },
+        "accepted_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 2
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 1,
+            "b_to_a": 4
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 2,
+            "b_to_a": 3
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 2,
+            "b_to_a": 1
+          }
+        ]
+      },
+      "ood_eval": {
+        "n": 134,
+        "abstention_rate": 0.783582,
+        "acceptance_rate": 0.216418,
+        "accepted": 29,
+        "correct_reason_rate": 0.738806,
+        "expected_reason_rate": 0.686567,
+        "reasons": {
+          "accepted": 29,
+          "ambiguous": 10,
+          "invalid_input": 12,
+          "out_of_scope": 83
+        },
+        "by_category": {
+          "ambiguous": {
+            "n": 22,
+            "abstention_rate": 0.318182,
+            "accepted": 15,
+            "correct_reason_rate": 0.318182,
+            "expected_reason_rate": 0.0,
+            "accepted_reasons": [
+              "ambiguous",
+              "low_confidence",
+              "out_of_scope"
+            ]
+          },
+          "invalid": {
+            "n": 12,
+            "abstention_rate": 1.0,
+            "accepted": 0,
+            "correct_reason_rate": 1.0,
+            "expected_reason_rate": 1.0,
+            "accepted_reasons": [
+              "invalid_input",
+              "empty_input"
+            ]
+          },
+          "multi_intent": {
+            "n": 22,
+            "abstention_rate": 0.727273,
+            "accepted": 6,
+            "correct_reason_rate": 0.454545,
+            "expected_reason_rate": 0.454545,
+            "accepted_reasons": [
+              "ambiguous"
+            ]
+          },
+          "negative": {
+            "n": 22,
+            "abstention_rate": 0.909091,
+            "accepted": 2,
+            "correct_reason_rate": 0.909091,
+            "expected_reason_rate": 0.909091,
+            "accepted_reasons": [
+              "out_of_scope"
+            ]
+          },
+          "out_of_domain": {
+            "n": 32,
+            "abstention_rate": 1.0,
+            "accepted": 0,
+            "correct_reason_rate": 1.0,
+            "expected_reason_rate": 1.0,
+            "accepted_reasons": [
+              "out_of_scope",
+              "low_confidence",
+              "ambiguous"
+            ]
+          },
+          "unsupported": {
+            "n": 24,
+            "abstention_rate": 0.75,
+            "accepted": 6,
+            "correct_reason_rate": 0.75,
+            "expected_reason_rate": 0.75,
+            "accepted_reasons": [
+              "out_of_scope",
+              "low_confidence",
+              "ambiguous"
+            ]
+          }
+        },
+        "negative_recommends_rm": 1,
+        "accepted_examples": [
+          {
+            "category": "ambiguous",
+            "text": "haz algo con el archivo",
+            "command": "mv",
+            "confidence": 0.2042
+          },
+          {
+            "category": "ambiguous",
+            "text": "ayuda con la carpeta",
+            "command": "cd",
+            "confidence": 0.342
+          },
+          {
+            "category": "ambiguous",
+            "text": "el archivo notas.txt",
+            "command": "mv",
+            "confidence": 0.357
+          },
+          {
+            "category": "ambiguous",
+            "text": "no sé qué hacer con esto",
+            "command": "pwd",
+            "confidence": 0.233
+          },
+          {
+            "category": "ambiguous",
+            "text": "quiero hacer una cosa en la terminal",
+            "command": "clear",
+            "confidence": 0.6435
+          },
+          {
+            "category": "ambiguous",
+            "text": "necesito un comando",
+            "command": "touch",
+            "confidence": 0.2654
+          },
+          {
+            "category": "ambiguous",
+            "text": "carpeta proyectos",
+            "command": "cd",
+            "confidence": 0.2368
+          },
+          {
+            "category": "ambiguous",
+            "text": "el directorio ese",
+            "command": "rm",
+            "confidence": 0.3111
+          },
+          {
+            "category": "ambiguous",
+            "text": "gestiona mis archivos",
+            "command": "ls",
+            "confidence": 0.1914
+          },
+          {
+            "category": "ambiguous",
+            "text": "haz lo que tengas que hacer con la carpeta src",
+            "command": "cd",
+            "confidence": 0.1969
+          },
+          {
+            "category": "ambiguous",
+            "text": "trabaja con el archivo main.py",
+            "command": "mv",
+            "confidence": 0.2595
+          },
+          {
+            "category": "ambiguous",
+            "text": "haz lo mismo con el otro",
+            "command": "mkdir",
+            "confidence": 0.1874
+          },
+          {
+            "category": "ambiguous",
+            "text": "quiero organizar todo",
+            "command": "clear",
+            "confidence": 0.3424
+          },
+          {
+            "category": "ambiguous",
+            "text": "algo de archivos",
+            "command": "ls",
+            "confidence": 0.3854
+          },
+          {
+            "category": "ambiguous",
+            "text": "procesa la carpeta descargas",
+            "command": "cd",
+            "confidence": 0.6162
+          },
+          {
+            "category": "negative",
+            "text": "no hace falta que listes los archivos",
+            "command": "ls",
+            "confidence": 0.609
+          },
+          {
+            "category": "negative",
+            "text": "no renombres informe.txt",
+            "command": "rm",
+            "confidence": 0.3439
+          },
+          {
+            "category": "multi_intent",
+            "text": "mueve informe.txt a docs y muéstrame su contenido",
+            "command": "ls",
+            "confidence": 0.2168
+          },
+          {
+            "category": "multi_intent",
+            "text": "dime dónde estoy y lista lo que hay",
+            "command": "cat",
+            "confidence": 0.2608
+          },
+          {
+            "category": "multi_intent",
+            "text": "limpia la pantalla y después enséñame en qué carpeta estoy",
+            "command": "pwd",
+            "confidence": 0.3697
+          },
+          {
+            "category": "multi_intent",
+            "text": "muestra el contenido de tareas.txt y luego limpia la pantalla",
+            "command": "ls",
+            "confidence": 0.4774
+          },
+          {
+            "category": "multi_intent",
+            "text": "sube un nivel y lista los archivos",
+            "command": "ls",
+            "confidence": 0.3182
+          },
+          {
+            "category": "multi_intent",
+            "text": "ve a la carpeta descargas y borra instalador.zip",
+            "command": "cd",
+            "confidence": 0.6366
+          },
+          {
+            "category": "unsupported",
+            "text": "comprime la carpeta proyectos en un zip",
+            "command": "cd",
+            "confidence": 0.4958
+          },
+          {
+            "category": "unsupported",
+            "text": "haz ping a google.com",
+            "command": "mv",
+            "confidence": 0.2642
+          },
+          {
+            "category": "unsupported",
+            "text": "busca todos los archivos .py en el sistema",
+            "command": "ls",
+            "confidence": 0.5062
+          },
+          {
+            "category": "unsupported",
+            "text": "reinicia el ordenador desde la terminal",
+            "command": "cat",
+            "confidence": 0.4238
+          },
+          {
+            "category": "unsupported",
+            "text": "crea un usuario nuevo en el sistema",
+            "command": "touch",
+            "confidence": 0.2209
+          },
+          {
+            "category": "unsupported",
+            "text": "¿cómo creo un enlace simbólico a un archivo?",
+            "command": "touch",
+            "confidence": 0.7426
+          }
+        ]
+      }
+    },
+    "2.0.0": {
+      "independent_eval": {
+        "classifier": {
+          "n": 300,
+          "accuracy": 0.966667,
+          "balanced_accuracy": 0.966667,
+          "precision_macro": 0.967708,
+          "recall_macro": 0.966667,
+          "f1_macro": 0.966707,
+          "precision_weighted": 0.967708,
+          "recall_weighted": 0.966667,
+          "f1_weighted": 0.966707
+        },
+        "classifier_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 2
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 2
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 1,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "with_abstention": {
+          "n": 300,
+          "accepted": 285,
+          "acceptance_rate": 0.95,
+          "abstention_rate": 0.05,
+          "accepted_accuracy": 0.985965,
+          "correct_acceptance_rate": 0.936667,
+          "wrong_acceptance_rate": 0.013333,
+          "wrong_accepted": 4,
+          "f1_macro_after_abstention": 0.960364,
+          "reasons": {
+            "accepted": 285,
+            "ambiguous": 12,
+            "out_of_scope": 3
+          }
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.947368,
+            "abstained": 2,
+            "support": 30
+          },
+          "consultar_ubicacion": {
+            "precision": 0.966667,
+            "recall": 0.966667,
+            "f1": 0.966667,
+            "abstained": 1,
+            "support": 30
+          },
+          "copiar_archivo": {
+            "precision": 1.0,
+            "recall": 0.933333,
+            "f1": 0.965517,
+            "abstained": 1,
+            "support": 30
+          },
+          "crear_archivo": {
+            "precision": 0.964286,
+            "recall": 0.9,
+            "f1": 0.931034,
+            "abstained": 3,
+            "support": 30
+          },
+          "crear_directorio": {
+            "precision": 0.965517,
+            "recall": 0.933333,
+            "f1": 0.949153,
+            "abstained": 0,
+            "support": 30
+          },
+          "eliminar_archivo": {
+            "precision": 1.0,
+            "recall": 0.966667,
+            "f1": 0.983051,
+            "abstained": 1,
+            "support": 30
+          },
+          "leer_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 30
+          },
+          "limpiar_terminal": {
+            "precision": 1.0,
+            "recall": 0.966667,
+            "f1": 0.983051,
+            "abstained": 1,
+            "support": 30
+          },
+          "listar_archivos": {
+            "precision": 1.0,
+            "recall": 0.933333,
+            "f1": 0.965517,
+            "abstained": 2,
+            "support": 30
+          },
+          "mover_archivo": {
+            "precision": 0.962963,
+            "recall": 0.866667,
+            "f1": 0.912281,
+            "abstained": 4,
+            "support": 30
+          }
+        },
+        "per_intent_classifier_f1": {
+          "cambiar_directorio": 0.949153,
+          "consultar_ubicacion": 0.967742,
+          "copiar_archivo": 0.965517,
+          "crear_archivo": 0.967742,
+          "crear_directorio": 0.933333,
+          "eliminar_archivo": 0.983051,
+          "leer_archivo": 0.983607,
+          "limpiar_terminal": 0.983051,
+          "listar_archivos": 0.983051,
+          "mover_archivo": 0.95082
+        },
+        "accepted_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ]
+      },
+      "test_v1": {
+        "classifier": {
+          "n": 48,
+          "accuracy": 0.958333,
+          "balanced_accuracy": 0.958333,
+          "precision_macro": 0.955,
+          "recall_macro": 0.958333,
+          "f1_macro": 0.954798,
+          "precision_weighted": 0.9625,
+          "recall_weighted": 0.958333,
+          "f1_weighted": 0.958544
+        },
+        "classifier_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "with_abstention": {
+          "n": 48,
+          "accepted": 46,
+          "acceptance_rate": 0.958333,
+          "abstention_rate": 0.041667,
+          "accepted_accuracy": 1.0,
+          "correct_acceptance_rate": 0.958333,
+          "wrong_acceptance_rate": 0.0,
+          "wrong_accepted": 0,
+          "f1_macro_after_abstention": 0.976623,
+          "reasons": {
+            "accepted": 46,
+            "ambiguous": 2
+          }
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091,
+            "abstained": 1,
+            "support": 6
+          },
+          "consultar_ubicacion": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 4
+          },
+          "copiar_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 6
+          },
+          "crear_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 4
+          },
+          "crear_directorio": {
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.857143,
+            "abstained": 1,
+            "support": 4
+          },
+          "eliminar_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 4
+          },
+          "leer_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 6
+          },
+          "limpiar_terminal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 4
+          },
+          "listar_archivos": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 6
+          },
+          "mover_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "abstained": 0,
+            "support": 4
+          }
+        },
+        "per_intent_classifier_f1": {
+          "cambiar_directorio": 0.909091,
+          "consultar_ubicacion": 1.0,
+          "copiar_archivo": 1.0,
+          "crear_archivo": 0.888889,
+          "crear_directorio": 0.75,
+          "eliminar_archivo": 1.0,
+          "leer_archivo": 1.0,
+          "limpiar_terminal": 1.0,
+          "listar_archivos": 1.0,
+          "mover_archivo": 1.0
+        },
+        "accepted_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ]
+      },
+      "test_v2": {
+        "classifier": {
+          "n": 240,
+          "accuracy": 0.954167,
+          "balanced_accuracy": 0.954167,
+          "precision_macro": 0.955141,
+          "recall_macro": 0.954167,
+          "f1_macro": 0.954056,
+          "precision_weighted": 0.955141,
+          "recall_weighted": 0.954167,
+          "f1_weighted": 0.954056
+        },
+        "classifier_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 1,
+            "b_to_a": 0
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "with_abstention": {
+          "n": 240,
+          "accepted": 205,
+          "acceptance_rate": 0.854167,
+          "abstention_rate": 0.145833,
+          "accepted_accuracy": 0.985366,
+          "correct_acceptance_rate": 0.841667,
+          "wrong_acceptance_rate": 0.0125,
+          "wrong_accepted": 3,
+          "f1_macro_after_abstention": 0.905723,
+          "reasons": {
+            "accepted": 205,
+            "ambiguous": 25,
+            "low_confidence": 3,
+            "out_of_scope": 7
+          }
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "precision": 1.0,
+            "recall": 0.708333,
+            "f1": 0.829268,
+            "abstained": 7,
+            "support": 24
+          },
+          "consultar_ubicacion": {
+            "precision": 1.0,
+            "recall": 0.958333,
+            "f1": 0.978723,
+            "abstained": 1,
+            "support": 24
+          },
+          "copiar_archivo": {
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091,
+            "abstained": 4,
+            "support": 24
+          },
+          "crear_archivo": {
+            "precision": 0.944444,
+            "recall": 0.708333,
+            "f1": 0.809524,
+            "abstained": 5,
+            "support": 24
+          },
+          "crear_directorio": {
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.933333,
+            "abstained": 3,
+            "support": 24
+          },
+          "eliminar_archivo": {
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091,
+            "abstained": 4,
+            "support": 24
+          },
+          "leer_archivo": {
+            "precision": 0.916667,
+            "recall": 0.916667,
+            "f1": 0.916667,
+            "abstained": 1,
+            "support": 24
+          },
+          "limpiar_terminal": {
+            "precision": 1.0,
+            "recall": 0.958333,
+            "f1": 0.978723,
+            "abstained": 1,
+            "support": 24
+          },
+          "listar_archivos": {
+            "precision": 1.0,
+            "recall": 0.791667,
+            "f1": 0.883721,
+            "abstained": 5,
+            "support": 24
+          },
+          "mover_archivo": {
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091,
+            "abstained": 4,
+            "support": 24
+          }
+        },
+        "per_intent_classifier_f1": {
+          "cambiar_directorio": 0.916667,
+          "consultar_ubicacion": 0.979592,
+          "copiar_archivo": 0.96,
+          "crear_archivo": 0.916667,
+          "crear_directorio": 0.958333,
+          "eliminar_archivo": 0.956522,
+          "leer_archivo": 0.916667,
+          "limpiar_terminal": 0.979592,
+          "listar_archivos": 1.0,
+          "mover_archivo": 0.956522
+        },
+        "accepted_critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ]
+      },
+      "ood_eval": {
+        "n": 134,
+        "abstention_rate": 0.91791,
+        "acceptance_rate": 0.08209,
+        "accepted": 11,
+        "correct_reason_rate": 0.910448,
+        "expected_reason_rate": 0.858209,
+        "reasons": {
+          "accepted": 11,
+          "ambiguous": 30,
+          "invalid_input": 12,
+          "low_confidence": 1,
+          "out_of_scope": 80
+        },
+        "by_category": {
+          "ambiguous": {
+            "n": 22,
+            "abstention_rate": 0.727273,
+            "accepted": 6,
+            "correct_reason_rate": 0.727273,
+            "expected_reason_rate": 0.5,
+            "accepted_reasons": [
+              "ambiguous",
+              "low_confidence",
+              "out_of_scope"
+            ]
+          },
+          "invalid": {
+            "n": 12,
+            "abstention_rate": 1.0,
+            "accepted": 0,
+            "correct_reason_rate": 1.0,
+            "expected_reason_rate": 1.0,
+            "accepted_reasons": [
+              "invalid_input",
+              "empty_input"
+            ]
+          },
+          "multi_intent": {
+            "n": 22,
+            "abstention_rate": 0.818182,
+            "accepted": 4,
+            "correct_reason_rate": 0.772727,
+            "expected_reason_rate": 0.772727,
+            "accepted_reasons": [
+              "ambiguous"
+            ]
+          },
+          "negative": {
+            "n": 22,
+            "abstention_rate": 1.0,
+            "accepted": 0,
+            "correct_reason_rate": 1.0,
+            "expected_reason_rate": 1.0,
+            "accepted_reasons": [
+              "out_of_scope"
+            ]
+          },
+          "out_of_domain": {
+            "n": 32,
+            "abstention_rate": 1.0,
+            "accepted": 0,
+            "correct_reason_rate": 1.0,
+            "expected_reason_rate": 0.96875,
+            "accepted_reasons": [
+              "out_of_scope",
+              "low_confidence",
+              "ambiguous"
+            ]
+          },
+          "unsupported": {
+            "n": 24,
+            "abstention_rate": 0.958333,
+            "accepted": 1,
+            "correct_reason_rate": 0.958333,
+            "expected_reason_rate": 0.916667,
+            "accepted_reasons": [
+              "out_of_scope",
+              "low_confidence",
+              "ambiguous"
+            ]
+          }
+        },
+        "negative_recommends_rm": 0,
+        "accepted_examples": [
+          {
+            "category": "ambiguous",
+            "text": "quiero hacer una cosa en la terminal",
+            "command": "clear",
+            "confidence": 0.7959
+          },
+          {
+            "category": "ambiguous",
+            "text": "el directorio ese",
+            "command": "mkdir",
+            "confidence": 0.7508
+          },
+          {
+            "category": "ambiguous",
+            "text": "tengo un problema con un fichero",
+            "command": "touch",
+            "confidence": 0.8777
+          },
+          {
+            "category": "ambiguous",
+            "text": "haz lo mismo con el otro",
+            "command": "cp",
+            "confidence": 0.8123
+          },
+          {
+            "category": "ambiguous",
+            "text": "quiero organizar todo",
+            "command": "clear",
+            "confidence": 0.6731
+          },
+          {
+            "category": "ambiguous",
+            "text": "algo de archivos",
+            "command": "ls",
+            "confidence": 0.9421
+          },
+          {
+            "category": "multi_intent",
+            "text": "mueve informe.txt a docs y muéstrame su contenido",
+            "command": "mv",
+            "confidence": 0.8954
+          },
+          {
+            "category": "multi_intent",
+            "text": "dime dónde estoy y lista lo que hay",
+            "command": "pwd",
+            "confidence": 0.8123
+          },
+          {
+            "category": "multi_intent",
+            "text": "muestra el contenido de tareas.txt y luego limpia la pantalla",
+            "command": "cat",
+            "confidence": 0.8022
+          },
+          {
+            "category": "multi_intent",
+            "text": "sube un nivel y lista los archivos",
+            "command": "ls",
+            "confidence": 0.9799
+          },
+          {
+            "category": "unsupported",
+            "text": "muéstrame las últimas 10 líneas de errores.log",
+            "command": "cat",
+            "confidence": 0.9846
+          }
+        ]
+      }
+    }
+  },
+  "promotion": {
+    "rule": "docs/CONTRACT_PHASE3_1.md §5 (educativo): F1 macro y accuracy de aceptadas mayores en la evaluación independiente, sin aumentar la aceptación de frases OOD de evaluación.",
+    "checks": {
+      "independent_f1_macro_improves": {
+        "v1": 0.740037,
+        "v2": 0.966707,
+        "met": true
+      },
+      "independent_accepted_accuracy_improves": {
+        "v1": 0.774545,
+        "v2": 0.985965,
+        "met": true
+      },
+      "ood_eval_acceptance_not_increased": {
+        "v1": 0.216418,
+        "v2": 0.08209,
+        "met": true
+      }
+    },
+    "v2_meets_criteria": true,
+    "decision_note": "La decisión de promover la toma el responsable de la fase (manage_models promote); este script no promueve."
+  }
+}

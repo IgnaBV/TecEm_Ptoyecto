@@ -1,4 +1,4 @@
-"""Tests de ``AdaptivePredictor`` (contrato de la Fase 3) y de la persistencia del artefacto."""
+"""Tests de ``AdaptivePredictor`` (contrato de la Fase 3, sin cambios en la 3.1) y de la persistencia (v2)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import pytest
 
 from machine_learning.adaptive_model import train as tr
 from machine_learning.adaptive_model.inference import AdaptivePredictor
-from machine_learning.adaptive_model.models import QUICK_GBR_GRID, build_model, clip_predictions
+from machine_learning.adaptive_model.models import MODEL_VERSION, QUICK_GBR_GRID_V2, build_model, clip_predictions
 from machine_learning.adaptive_model.preprocessing import FEATURE_COLUMNS, TARGET_COLUMN
 from machine_learning.common.artifacts import ArtifactError, save_artifact
 
@@ -30,7 +30,7 @@ def data() -> tuple[pd.DataFrame, pd.DataFrame]:
 
 @pytest.fixture(scope="module")
 def quick_result(data):
-    return tr.run_training(*data, gbr_grid=QUICK_GBR_GRID, **QUIET)
+    return tr.run_training(*data, gbr_grid=QUICK_GBR_GRID_V2, **QUIET)
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +38,7 @@ def gbr_artifact(data, quick_result, tmp_path_factory) -> tuple[Path, Path, obje
     """Artefacto con un GBR real (independiente de qué modelo gane con el grid mínimo)."""
     train_df, _ = data
     feats = quick_result.metadata["features"]
-    params = {k: v[0] for k, v in QUICK_GBR_GRID.items()}
+    params = {k: v[0] for k, v in QUICK_GBR_GRID_V2.items()}
     model = build_model("gradient_boosting_regressor", params).fit(train_df[feats], train_df[TARGET_COLUMN])
     meta = dict(quick_result.metadata, algorithm="GradientBoostingRegressor",
                 algorithm_id="gradient_boosting_regressor", hyperparameters=params)
@@ -87,7 +87,7 @@ def test_predict_returns_contract_shape(data, predictor) -> None:
     out = predictor.predict(_row(test_df))
     assert set(out) == CONTRACT_KEYS
     assert out["model"] == "gradient_boosting_regressor"
-    assert out["model_version"] == predictor.version == "1.0.0"
+    assert out["model_version"] == predictor.version == MODEL_VERSION
     assert out["features_used"] == predictor.feature_names == predictor.metadata["features"]
     assert out["trained_on_synthetic_data"] is True
 
@@ -201,3 +201,50 @@ def test_incompatible_metadata_raises(gbr_artifact, tmp_path: Path, mutate) -> N
 def test_missing_files_raise(tmp_path: Path) -> None:
     with pytest.raises(ArtifactError):
         AdaptivePredictor.from_files(tmp_path / "none.joblib", tmp_path / "none.json")
+
+
+# ---------------------------------------------------------------------------
+# Versiones archivadas (v1 y v2): carga con hash y contrato sin cambios
+# ---------------------------------------------------------------------------
+from machine_learning.common.model_versions import model_paths  # noqa: E402
+from machine_learning.common.paths import ADAPTIVE_V1_DATA_DIR  # noqa: E402
+
+
+def _archived(version: str) -> tuple[Path, Path]:
+    mp, md = model_paths("adaptive", version)
+    if not (mp.is_file() and md.is_file()):
+        pytest.skip(f"artefacto adaptativo {version} no disponible (ignorado por Git)")
+    return mp, md
+
+
+@pytest.mark.parametrize("version", ["1.0.0", "2.0.0"])
+def test_archived_versions_load_with_hash_and_keep_contract(version: str, data) -> None:
+    mp, md = _archived(version)
+    pred = AdaptivePredictor.from_files(mp, md)
+    assert pred.version == version
+    assert "ranking_percentile" not in pred.feature_names
+    for df in (data[1], pd.read_csv(ADAPTIVE_V1_DATA_DIR / "processed" / "test.csv")):
+        for i in range(0, len(df), 7):
+            out = pred.predict(_row(df, i))  # _row incluye ranking_percentile: se acepta e ignora
+            assert set(out) == CONTRACT_KEYS
+            assert 1 <= out["predicted_attempts"] <= 10 and math.isfinite(out["raw_prediction"])
+            assert "ranking_percentile" in out["ignored_features"]
+            assert out["model_version"] == version
+
+
+def test_v2_artifact_metadata(data) -> None:
+    mp, md = _archived("2.0.0")
+    pred = AdaptivePredictor.from_files(mp, md)
+    meta = pred.metadata
+    assert meta["is_synthetic"] is True and meta["trained_on_synthetic_data"] is True
+    assert meta["sample_weighting"]["applied"].startswith("solo en fit")
+    assert len(meta["artifact"]["sha256"]) == 64
+
+
+def test_v2_tampered_copy_is_rejected(tmp_path: Path) -> None:
+    mp, md = _archived("2.0.0")
+    m, j = tmp_path / "m.joblib", tmp_path / "m.json"
+    m.write_bytes(mp.read_bytes() + b"x")
+    j.write_text(md.read_text(encoding="utf-8"), encoding="utf-8")
+    with pytest.raises(ArtifactError, match="model_hash_mismatch"):
+        AdaptivePredictor.from_files(m, j)

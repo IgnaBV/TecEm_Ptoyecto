@@ -1,0 +1,701 @@
+# Frases base del dataset educativo v2 (Fase 3.1).
+#
+# Redactadas a mano para el proyecto RootQuest por el desarrollador asistido por IA.
+# NO son instrucciones de estudiantes reales.
+#
+# Formato: una sección por intent ("[intent]") y una frase base por línea.
+# Las líneas vacías y las que empiezan por "#" se ignoran. Cada frase es una
+# instrucción independiente (no un producto combinatorio de plantillas); las
+# variantes (errores ortográficos, registro coloquial, otro nombre de archivo)
+# las deriva build_dataset.py de forma determinista y comparten group_id con su base.
+#
+# Contraste deliberado entre intents (pares que solo cambian el verbo o el objeto):
+#   crear vs cambiar directorio ("haz la carpeta fotos" / "entra en la carpeta fotos"),
+#   mover vs copiar, listar (carpeta) vs leer (archivo), eliminar vs mover,
+#   limpiar_terminal ("borra la pantalla") vs eliminar_archivo ("borra el archivo").
+
+[crear_directorio]
+Crea una carpeta llamada fotos
+haz la carpeta fotos
+Cree un directorio nuevo con el nombre clientes
+¿Cómo se crea un directorio en Linux?
+necesito una carpeta nueva que se llame entregas
+crear la carpeta practicas dentro de mi home
+Quiero hacer un directorio para guardar los ejercicios
+¿Me ayudas a crear la carpeta musica en el escritorio?
+genera el directorio /tmp/pruebas
+Hágame una carpeta de nombre facturas
+¿Qué orden crea carpetas vacías?
+me hace falta un directorio llamado videos
+crea dentro de proyectos una subcarpeta llamada docs
+monta una carpeta nueva para el trabajo de grupo
+Quisiera saber cómo crear una carpeta desde la terminal
+hazme un directorio que se llame scripts en ~/
+Necesitaría crear la carpeta datos_crudos
+¿cómo hago una carpeta nueva sin usar el ratón?
+crea el directorio build para compilar ahí
+añade una carpeta llamada imagenes al proyecto web
+Prepara una nueva carpeta con el nombre semana3
+¿se puede crear un directorio llamado tmp_local?
+pon una carpeta nueva que se llame recursos
+Crear un directorio
+inicia una carpeta vacía para el repositorio nuevo
+Construye una carpeta llamada assets para la web
+dame el comando para crear un directorio llamado logs2
+¿Cuál es el comando para hacer carpetas?
+Quiero que exista una carpeta llamada copias en mi usuario
+Haz la carpeta ../compartida al lado de esta
+crea las carpetas enero, febrero y marzo
+tengo que organizar mis apuntes, crea una carpeta para matemáticas
+generar carpeta nueva con nombre examenes
+me puedes hacer una carpeta llamada juegos?
+¿Cómo genero un directorio vacío?
+Haga una carpeta que se llame contratos en /home/luis
+crea un directorio y llámalo backup_viejo
+quiero una carpeta nueva, ponle de nombre tfg
+hace falta crear el directorio config en el servidor
+Hazme el directorio src/utils
+crea una nueva carpeta en el escritorio
+¿Puedo crear una carpeta con la terminal? ¿Cómo?
+Creación de un directorio llamado salida
+dime cómo hacer un directorio dentro de otro
+quiero crear una carpeta para los pdf del curso
+Fabrica una carpeta llamada temporal
+Haz una carpeta nueva y vacía llamada pruebas_unitarias
+Necesito un sitio nuevo donde guardar capturas, crea una carpeta capturas
+crea el directorio que se llamará resultados_finales
+¿cómo creo una carpeta que no existe todavía?
+créame la carpeta notas_clase, porfa
+Quiero añadir un directorio llamado tests al repositorio
+haz un nuevo directorio
+crea carpeta tareas
+Por favor, cree el directorio informes_2024
+¿Qué tengo que escribir para crear un directorio?
+ponme una carpeta llamada series en videos
+nueva carpeta: diseño
+hay que crear una carpeta para el proyecto final
+¿Cómo se hace una carpeta dentro de documentos?
+genera una carpeta vacía llamada cache
+Necesito un directorio aparte para los backups de la base de datos
+crea en /var/www un directorio llamado web
+Quiero empezar un proyecto, primero crea el directorio miapp
+abre hueco para una carpeta nueva llamada recetas
+oye, ¿cómo se hacían las carpetas en la terminal?
+
+[crear_archivo]
+crea un archivo vacío llamado notas.txt
+¿Cómo creo un fichero nuevo?
+haz el archivo index.html
+Quiero crear un fichero en blanco llamado lista.txt
+genera el archivo config.ini vacío
+necesito un archivo nuevo que se llame datos.csv
+Cree el fichero registro.log
+crea un documento vacío llamado ideas.md
+¿Qué comando crea un archivo vacío?
+hazme un fichero main.py sin nada dentro
+añade un archivo vacío .env al proyecto
+crear fichero
+Quiero un archivo nuevo para escribir mis apuntes
+crea el archivo tareas.txt en la carpeta documentos
+inicializa el fichero salida.txt vacío
+¿Me creas un archivo llamado prueba.c?
+genera un fichero en blanco de nombre test.py
+Hágame un archivo vacío que se llame informe.txt
+crea los archivos uno.txt y dos.txt
+pon un archivo nuevo llamado LEEME en esta carpeta
+necesito crear el fichero estilos.css
+¿Cómo hago un archivo vacío desde la terminal?
+haz un fichero nuevo en ~/notas que se llame lunes.txt
+Quiero crear un archivo de texto
+fabrica un archivo llamado script.sh
+crea el fichero /tmp/prueba.log
+haz un archivo, no una carpeta, llamado fotos.txt
+¿se puede crear un fichero sin abrir ningún editor?
+añade el archivo README.md sin contenido
+Necesito un fichero llamado .gitkeep dentro de logs
+crea un nuevo archivo
+genera el archivo de configuración settings.json
+¿Cómo se crea un archivo en Linux?
+Quiero hacer un archivo llamado diario_2025.txt
+crea un fichero vacío para luego escribir en él
+hazme el archivo notas_clase.md
+Por favor, cree un archivo de nombre clientes.csv
+crear el fichero index.js
+necesito que exista el archivo flag.txt aunque esté vacío
+¿Cuál es la orden para crear un fichero?
+pon un fichero vacío en la carpeta src llamado app.py
+crea un txt llamado compras
+hazme un documento nuevo que se llame carta.txt
+Genere el archivo resultados.dat
+quiero crear el archivo Makefile
+crea un archivo llamado hola.txt en el escritorio
+¿cómo hago un fichero nuevo y vacío?
+añade un fichero nuevo de nombre apuntes_tema2.txt
+haz un fichero oculto llamado .config_local
+Necesito un archivo vacío para la entrega, se llama entrega.txt
+crea el fichero de log de hoy, hoy.log
+crear un documento en blanco
+¿Me ayudas a crear un archivo de texto vacío?
+Quiero un fichero nuevo en esta carpeta
+genera un archivo nuevo llamado tabla.csv
+crea un archivo y llámalo pendiente.txt
+haz que exista un fichero llamado lock
+Cree un archivo vacío dentro de /home/ana/proyecto
+quiero empezar un archivo nuevo para el código, codigo.py
+¿Qué uso para generar un fichero vacío?
+crea un archivo nuevo dentro de la carpeta fotos
+haz un archivo llamado capitulo1.md
+necesito crear varios ficheros vacíos
+créame un fichero que se llame pruebas.txt
+saca un archivo nuevo en blanco con nombre borrador.txt
+¿hay alguna forma de crear un txt vacío rápido?
+
+[listar_archivos]
+¿Qué hay en la carpeta descargas?
+lista los archivos de esta carpeta
+Muéstrame qué ficheros hay en el directorio actual
+quiero ver los archivos de la carpeta fotos
+ver qué hay dentro de ~/Documentos
+¿Cómo veo los archivos que hay en un directorio?
+enumera el contenido de la carpeta proyectos
+Muestra los archivos ocultos también
+lista todo con detalles
+¿Cuántos archivos hay en esta carpeta?
+dime qué carpetas tengo en mi home
+enséñame los ficheros de /var/log
+Liste el contenido del directorio /etc
+Quiero saber qué archivos contiene la carpeta src
+ver el contenido de la carpeta descargas
+¿Qué archivos hay aquí dentro?
+muestra la lista de ficheros con su tamaño
+¿Está el archivo notas.txt en esta carpeta?
+Necesito ver todo lo que hay en el escritorio
+listar archivos de la carpeta tareas
+¿Qué comando enseña el contenido de una carpeta?
+mira qué hay en la carpeta compartida
+saca la lista de archivos del proyecto
+Muéstreme los ficheros de la carpeta clientes
+quiero ver los nombres de los archivos que tengo
+¿Cómo listo los ficheros ordenados por fecha?
+Lista lo que hay en el directorio padre
+enséñame todas las carpetas y archivos de aquí
+¿Hay algo dentro de la carpeta temporal?
+Dime los ficheros que contiene /home/ana
+mostrar el listado del directorio actual
+ver archivos ocultos
+haz un listado de la carpeta musica
+¿Qué ficheros tiene el directorio build?
+Quiero un listado con permisos de los archivos
+revisa qué archivos hay en descargas
+dame la lista de todo lo que hay en esta carpeta
+¿qué contiene la carpeta imagenes?
+Necesito saber qué hay guardado en la carpeta del curso
+lista los .txt que hay aquí
+muestra los archivos de la carpeta de arriba
+¿Cómo veo qué carpetas hay dentro de otra?
+Enumere los archivos del directorio de trabajo
+echa un ojo a qué ficheros hay en ~/proyectos
+ver contenido del directorio
+¿Qué tengo guardado en el escritorio?
+lista el directorio scripts
+quiero ver qué hay en la carpeta antes de borrar nada
+Muéstrame los archivos más recientes de la carpeta
+listado de ficheros por favor
+¿Cómo sé qué archivos hay en una carpeta?
+ver todos los ficheros incluidos los ocultos de mi home
+dime el contenido de la carpeta tests
+Quiero comprobar qué hay en el directorio /tmp
+lista la carpeta assets con detalles
+¿Qué carpetas hay en la raíz del sistema?
+enseña lo que hay aquí, archivos y subcarpetas
+muestra el contenido del directorio datos
+¿Me enseñas qué hay en la carpeta entregas?
+necesito ver los ficheros de la práctica 3
+ver la lista de archivos de la carpeta web
+¿Qué hay en mi carpeta personal?
+lista los archivos de forma detallada
+Muestre todos los ficheros de este directorio
+quiero listar las carpetas de proyectos
+¿Cómo puedo ver los archivos que tengo en una carpeta?
+qué documentos tengo en la carpeta trabajos?
+
+[cambiar_directorio]
+Entra en la carpeta fotos
+ve a la carpeta documentos
+¿Cómo me meto dentro de una carpeta?
+Quiero ir al directorio /etc
+llévame a mi carpeta personal
+sitúate en la carpeta proyectos
+muévete a la carpeta descargas
+Cámbiate al directorio src
+cambiar a la carpeta de apuntes
+vuelve al directorio anterior
+sube a la carpeta padre
+¿Cómo salgo de esta carpeta y vuelvo atrás?
+Necesito situarme en /var/log
+pásate a la carpeta tareas
+Quiero trabajar dentro de la carpeta web, llévame allí
+¿Qué comando uso para entrar en un directorio?
+accede a la carpeta compartida
+métete en ~/Escritorio
+navega hasta la carpeta imagenes
+Váyase a la carpeta raíz del sistema
+¿cómo cambio de carpeta en la terminal?
+ir a la carpeta home
+regresa a la carpeta de inicio
+dirígete a /home/maria/tfg
+¿Cómo navego entre carpetas?
+Colócate en la carpeta del proyecto
+abre la carpeta clientes para trabajar dentro de ella
+Quiero estar en el directorio scripts
+haz que la terminal esté en la carpeta entregas
+cambia el directorio de trabajo a ../backend
+me quiero mover a la carpeta musica
+Llévame dos carpetas hacia arriba
+entrar en directorio
+¿cómo voy a la carpeta de descargas desde la terminal?
+Necesito acceder al directorio /opt/app
+ponte en la carpeta practicas
+Quiero cambiarme a la carpeta del curso
+métete en src y quédate ahí
+pasa al directorio datos
+Vuelve a casa, a mi directorio de usuario
+¿Cómo regreso al directorio de antes?
+desplázate a la carpeta logs
+Entre en el directorio configuracion
+quiero meterme en la subcarpeta utils
+sal de esta carpeta
+ve un nivel hacia arriba
+trasládate a la carpeta /mnt/usb
+Llévame directamente a la raíz
+¿Qué hago para estar dentro de la carpeta videos?
+cambiar de carpeta a fotos_viaje
+accede a mi escritorio desde la consola
+Me gustaría ir a la carpeta tests
+vete a /tmp
+entra al directorio que se llama build
+¿Cómo me sitúo en otra carpeta?
+navegar hasta la carpeta de música
+Quiero entrar en la carpeta que acabo de crear
+cámbiame a la carpeta assets
+ir al directorio padre
+Necesito meterme en la carpeta de la práctica 2
+hazme entrar en la carpeta descargas
+¿Cómo accedo a un directorio con la terminal?
+Ve a la carpeta donde están mis fotos
+quiero volver a la carpeta home ya
+Sitúese en el directorio /usr/local/bin
+quiero ponerme a trabajar en la carpeta tfg, pon la terminal ahí
+¿cómo bajo a una subcarpeta?
+
+[consultar_ubicacion]
+¿En qué directorio estoy?
+dime dónde estoy ahora
+Muéstrame la ruta actual
+¿Cuál es el directorio de trabajo?
+quiero saber en qué carpeta me encuentro
+¿Cómo sé en qué carpeta estoy?
+imprime el directorio actual
+¿Dónde me encuentro dentro del sistema de archivos?
+Necesito la ruta completa de esta carpeta
+muestra la ubicación actual
+¿en qué parte del sistema estoy?
+Indíqueme el directorio en el que me encuentro
+estoy perdido, ¿en qué carpeta estoy?
+¿Qué ruta tiene la carpeta en la que estoy?
+dime la ruta absoluta de aquí
+ver ruta actual
+¿Cómo compruebo la ruta del directorio en el que trabajo?
+Quiero ver el camino completo hasta donde estoy
+¿Desde qué carpeta estoy ejecutando los comandos?
+muéstrame en qué directorio está la terminal ahora
+¿Cuál es la carpeta actual?
+saber dónde estoy
+¿Me dices la ruta de la carpeta actual?
+¿estoy en mi home o en otro sitio?
+dime el path actual
+¿Cuál es mi posición en el árbol de directorios?
+Necesito saber la ruta para pegarla en un script
+¿En qué directorio me ha dejado la terminal?
+Muéstreme la ruta del directorio de trabajo actual
+¿dónde está la terminal situada ahora mismo?
+¿Cómo veo la ruta en la que estoy?
+averigua en qué carpeta estoy
+¿Qué directorio es este?
+dime la dirección completa de esta carpeta
+quiero confirmar que estoy en la carpeta correcta
+¿Cuál es la ruta de donde estoy trabajando?
+comprueba dónde estoy
+¿cómo se llama la carpeta en la que estoy?
+Enséñame la ruta absoluta actual
+¿En qué ubicación estoy ahora?
+me he liado moviéndome entre carpetas, ¿dónde estoy?
+muestra el directorio de trabajo
+¿Qué comando dice en qué carpeta estoy?
+¿Cuál es la ruta completa del sitio donde estoy?
+Quiero ver mi ubicación en el sistema de ficheros
+¿en qué carpeta está ahora la consola?
+dime en qué ruta estamos
+¿Cómo sé la ruta exacta de la carpeta actual?
+Imprima la ruta absoluta del directorio actual
+no sé dónde estoy, dime la ruta
+ubicación actual
+¿Dónde estamos ahora mismo?
+¿Qué carpeta tengo abierta en la terminal?
+Necesito saber en qué directorio he quedado
+enséñame dónde estoy situado
+¿Me dices dónde me encuentro?
+¿cuál es el directorio en el que estoy ahora?
+mostrar la ruta del directorio
+¿Cuál es la ruta hasta aquí?
+Quiero saber dónde estoy antes de borrar nada
+¿Estoy dentro de la carpeta proyectos?
+¿Cómo saber mi directorio actual?
+dime la carpeta en la que está mi terminal
+¿en qué ruta me encuentro?
+quiero ver el nombre completo del directorio actual
+¿Desde dónde estoy trabajando?
+después de tantos cambios de carpeta ya no sé ni dónde ando
+
+[eliminar_archivo]
+borra el archivo notas.txt
+Elimina el fichero viejo.log
+¿Cómo borro un fichero desde la terminal?
+quita el archivo temporal.tmp
+suprime el documento borrador.docx
+Quiero eliminar el archivo copia.txt
+necesito borrar foto_repetida.jpg
+Borre el fichero datos_antiguos.csv
+¿Qué comando elimina archivos?
+deshazte del archivo basura.txt
+borra todos los .log de esta carpeta
+eliminar archivo prueba.c
+Quiero quitar el fichero config.bak que ya no sirve
+elimina ~/descargas/instalador.deb
+¿Cómo elimino un archivo que no necesito?
+bórrame el archivo error.txt
+Suprima el archivo /tmp/salida.txt
+quítame el fichero duplicado.pdf
+manda a la papelera el archivo examen_viejo.pdf
+borrar el fichero lista_compra.txt
+¿Se puede borrar un fichero con la consola?
+Quiero que desaparezca el archivo secreto.txt
+Necesito eliminar ../viejo/notas.md
+elimina definitivamente informe_mal.pdf
+quita el archivo repetido.png, sobra
+borra el archivo que se llama cache.dat
+Elimine los ficheros temporales .tmp
+¿cómo me cargo un archivo?
+Fuera el archivo log_antiguo.txt, bórralo
+hay que borrar el fichero README_viejo.md
+elimina el script prueba.sh
+quiero suprimir el fichero notas_borrador.txt
+¿Cuál es la orden para borrar un archivo?
+borra a.out
+borrar archivos .pyc del proyecto
+Elimina el fichero que creé por error, error.txt
+¿Cómo quito un archivo que ya no quiero?
+Por favor, borre el archivo antiguo.cfg
+bórralo, el archivo tmp.txt ya no lo quiero
+Necesito liberar espacio, elimina video_grande.mp4
+borra el archivo de la carpeta descargas llamado setup.exe
+quiero borrar este fichero: viejo.html
+elimina el documento carta.odt
+¿cómo se suprime un fichero?
+borra mi archivo de pruebas test1.py
+Eliminar fichero
+tira a la basura el fichero apuntes_viejos.txt
+borra el log del servidor, server.log
+Quiero eliminar la copia que hice de notas.txt
+¿Puedo eliminar varios archivos a la vez?
+borra el fichero /home/pepe/basura.log
+suprime todos los archivos .bak
+Me sobra el archivo prueba_final.txt, bórralo
+borra los archivos de prueba
+¿qué uso para borrar un fichero?
+eliminar el archivo index_old.html
+quita el fichero ~/notas/temporal.md
+borra ese archivo de texto que se llama x.txt
+Necesito borrar un archivo que está en otra carpeta
+elimina sin preguntar el archivo log.1
+hazme el favor de borrar resumen_mal.docx
+quiero deshacerme del fichero antiguo.zip
+borra definitivamente el archivo contraseñas_viejas.txt
+ese fichero, desconocido.bin, ya no hace falta, elimínalo
+cargate el archivo pruebas.old que no sirve
+
+[copiar_archivo]
+copia notas.txt a la carpeta backup
+Haz una copia del archivo informe.pdf
+duplica el fichero datos.csv
+¿Cómo copio un archivo a otra carpeta?
+quiero copiar foto.png al escritorio
+Copie el fichero config.yaml en ~/respaldo
+necesito una copia de main.py llamada main2.py
+haz un duplicado de presupuesto.xlsx
+copiar archivo a otra carpeta
+¿Qué comando copia ficheros?
+copia el archivo y deja el original donde está
+pásame una copia de apuntes.pdf a la carpeta compartida
+guarda una copia de seguridad de base.db en /backup
+duplica la foto vacaciones.jpg
+Quiero tener otra copia de tarea.docx en documentos
+copia todos los .txt a la carpeta textos
+¿Cómo hago una copia de un fichero?
+clona el fichero plantilla.txt como carta.txt
+copia el archivo index.html a ../web_backup
+haz una copia de seguridad de mis notas, notas.txt
+Necesito copiar el script deploy.sh a /opt/scripts
+copia /etc/hosts a mi carpeta personal
+¿Puedo copiar un archivo sin borrar el original?
+copiar el fichero log.txt en la carpeta logs
+Duplique el archivo plantilla.odt
+quiero el mismo fichero también en la carpeta descargas
+haz copia de informe.txt con el nombre informe_v2.txt
+copia el archivo de la práctica a la carpeta de entregas
+¿Cómo copio varios archivos a la vez?
+replica el fichero datos.json en la carpeta test
+Copia este archivo en el pendrive, en /media/usb
+saca una copia del archivo examen.pdf
+quiero duplicar el fichero estilos.css para editarlo
+copia el archivo sin moverlo de su sitio
+Necesito copiar el archivo clave.pub a ~/.ssh
+copiar ficheros
+¿Cuál es la orden para duplicar un archivo?
+copia foto1.jpg y foto2.jpg a la carpeta album
+haz un backup del archivo settings.json
+copia el contenido de un archivo a otro archivo nuevo
+quiero respaldar el fichero tesis.docx en otra carpeta
+dame una copia de lista.txt en el escritorio
+copia el fichero ../datos/entrada.csv aquí
+Haga un duplicado del fichero informe_final.pdf
+pon una copia del archivo logo.svg en assets
+copia el archivo a la carpeta de arriba
+¿cómo duplico un fichero con otro nombre?
+necesito copiar mi CV.pdf a la carpeta trabajo
+copia app.py a app_backup.py
+Quiero copiar el archivo en dos carpetas distintas
+guárdame una copia del archivo bd.sql
+copia el documento acta.docx en la carpeta reuniones
+¿se puede copiar un fichero de una carpeta a otra?
+duplicar archivo
+copia el archivo de configuración antes de tocarlo
+haz una copia exacta de imagen.png
+Copia plantilla.html en la carpeta nueva
+copiar notas.md a /tmp
+quiero conservar el original y tener otra copia de datos.xlsx
+Por favor, copie el archivo contrato.pdf
+copia el fichero que te dije a la carpeta proyectos
+¿Cómo copio un archivo dentro de la misma carpeta con otro nombre?
+mete una copia de readme.txt en docs
+lleva una copia de musica.mp3 a la carpeta canciones
+copia el archivo informe.pdf en documentos
+Necesito una copia del fichero horario.pdf en el escritorio
+antes de cambiar nada quiero un respaldo de tfg.tex
+
+[mover_archivo]
+mueve notas.txt a la carpeta documentos
+renombra informe.pdf como informe_final.pdf
+¿Cómo le cambio el nombre a un fichero?
+traslada foto.jpg a la carpeta imagenes
+lleva el archivo datos.csv a ~/proyectos
+pasa el fichero tarea.docx a la carpeta entregas
+Quiero mover el archivo script.sh a /usr/local/bin
+cambia el nombre de viejo.txt a nuevo.txt
+¿Qué comando mueve archivos de una carpeta a otra?
+Mueva el fichero contrato.pdf al escritorio
+mover archivo
+llévate el fichero log.txt a la carpeta logs
+ponle otro nombre al archivo borrador.md, que se llame final.md
+mueve todos los .png a la carpeta capturas
+necesito trasladar el documento acta.odt a reuniones
+¿Cómo muevo un archivo sin copiarlo?
+quiero que el fichero notas.txt esté en la carpeta backup y no aquí
+coge foto.png de descargas y llévala a fotos
+renombrar fichero
+mueve el archivo a la carpeta de arriba
+Cambie de nombre el archivo datos.xls a datos_2024.xls
+trasládame el archivo cv.pdf a la carpeta trabajo
+¿Puedo mover un fichero a otro directorio?
+pasa el archivo de descargas a documentos
+mueve app.py dentro de src
+quiero renombrar la foto IMG_001.jpg a playa.jpg
+lleva el fichero viejo.log a la carpeta archivados
+reubica el archivo config.yaml en la carpeta config
+Necesito cambiar de sitio el archivo examen.pdf
+mueve el fichero informe.txt a ../informes
+¿Cómo renombro un archivo desde la terminal?
+cambia main.py por app.py de nombre
+mueve el documento a otra carpeta sin dejar copia
+Traslade el fichero /tmp/salida.txt a mi home
+pon el archivo lista.txt en la carpeta compras
+quiero que readme.txt pase a llamarse README.md
+mueve los logs viejos a la carpeta historico
+¿Con qué comando renombro ficheros?
+lleva musica.mp3 a la carpeta canciones
+mueve el archivo notas.txt al directorio padre
+cambiar el nombre de un archivo
+Por favor, mueva el archivo factura.pdf a la carpeta facturas
+desplaza el fichero imagen.svg a assets
+quiero mover el archivo que descargué a mis documentos
+cámbiale el nombre a tarea1.c, ponle tarea_final.c
+mueve el fichero de configuración a /etc/miapp
+¿Cómo paso un archivo de una carpeta a otra?
+coge el archivo datos.txt y déjalo en la carpeta temp
+renombra el fichero test.py a test_old.py
+Mueve informe.pdf a documentos
+mueve la foto perfil.jpg al escritorio
+necesito que el archivo esté en otra carpeta, no en esta
+traslado de archivo a otra ubicación
+manda el archivo resumen.pdf a la carpeta trabajos
+¿Puedo cambiar el nombre y la carpeta de un archivo a la vez?
+mueve el fichero ./tmp/log.txt a ./logs/
+Quiero reorganizar: mueve el archivo tema1.pdf a la carpeta tema1
+ponle de nombre definitivo.txt al archivo borrador.txt
+lleva todos los .mp4 a la carpeta videos
+mueve el script instalar.sh a la carpeta bin
+¿Cómo muevo varios ficheros a la vez?
+cambia la ubicación del archivo clave.txt a ~/seguro
+trasladar el archivo notas.md a la carpeta apuntes
+quiero que el archivo pase de descargas al escritorio
+renómbralo: datos.csv tiene que llamarse ventas.csv
+mueve el archivo, no lo copies, a la carpeta final
+el pdf del examen está en descargas y lo quiero en la carpeta uni
+
+[leer_archivo]
+Muéstrame qué pone dentro de informe.txt
+lee el archivo config.yaml
+¿Cómo veo lo que hay escrito en un fichero?
+quiero leer el fichero README.md
+enséñame el texto de apuntes.txt
+abre el archivo tareas.txt para leerlo
+Muestra lo que tiene el archivo datos.csv
+ver contenido del fichero log.txt
+¿Qué pone en el archivo mensaje.txt?
+imprime en la terminal el contenido de lista.md
+Quiero ver qué hay dentro del archivo hosts
+lee /etc/passwd
+Necesito revisar el contenido de error.log
+dime qué tiene escrito el fichero receta.txt
+¿Cómo leo un fichero de texto sin abrir un editor?
+Lea el fichero contrato.txt
+enséñame lo que contiene script.sh
+muestra el fichero ~/.bashrc
+quiero ver el código de main.py en la terminal
+saca por pantalla el contenido de resultados.txt
+¿Qué comando sirve para ver el contenido de un archivo?
+ver el contenido del archivo notas.md
+abre para leer el archivo instrucciones.txt
+lee el contenido de ../practica1/enunciado.txt
+Muéstreme el texto del documento informe.txt
+¿Me enseñas lo que pone en todo.txt?
+quiero leer lo que escribí en diario.txt
+imprime el fichero index.html
+visualiza el contenido de config.json
+¿Cómo muestro un archivo entero en la consola?
+lee el archivo de configuración nginx.conf
+Necesito ver qué dice el fichero LICENSE
+mostrar contenido de archivo.txt
+echa un vistazo dentro de notas_clase.txt
+dime el contenido del archivo tests.py
+vuelca en pantalla el archivo salida.log
+Quiero consultar el contenido del fichero precios.csv
+¿Qué hay escrito en /etc/os-release?
+lee lo que tiene el fichero preguntas.txt
+Muéstrame lo que está escrito en leeme.txt
+abrir el archivo poema.txt para verlo
+¿Cómo veo el contenido de un fichero .log?
+lee entero el archivo capitulo1.txt
+Quiero ver las líneas del fichero usuarios.txt
+enseña el contenido del archivo .gitignore
+léeme el archivo horario.txt
+¿Puedes mostrarme lo que hay dentro de tareas.md?
+ver qué pone en el fichero de notas
+imprime el texto del archivo carta.txt en pantalla
+Necesito leer las instrucciones del archivo INSTALL
+muestra el contenido de requirements.txt
+¿Cómo puedo leer un archivo desde la consola?
+leer fichero
+abre y lee el archivo resumen.txt
+Quiero ver el contenido completo de la práctica, el archivo practica2.txt
+¿qué contiene el archivo agenda.txt?
+muéstrame las líneas que tiene el log del sistema, syslog
+dime lo que pone en el fichero de configuración
+Enséñeme el archivo examen.txt por pantalla
+lee el fichero que se llama cosas.txt
+ver el texto de un archivo en la terminal
+¿Me lees el archivo mensaje_profe.txt?
+quiero comprobar lo que hay escrito en version.txt
+saca el contenido de notas.txt por la terminal
+Muestra el archivo ./docs/guia.md
+¿Cómo ves lo que tiene dentro un fichero?
+qué dice el enunciado.md de la práctica? quiero leerlo aquí
+
+[limpiar_terminal]
+limpia la pantalla
+borra la pantalla de la terminal
+¿Cómo limpio la consola?
+deja la terminal limpia
+quiero borrar todo lo que sale en la terminal
+Limpie la consola, por favor
+despeja la terminal
+hay mucho texto en la pantalla, quítalo
+¿Qué comando deja la pantalla vacía?
+borra lo que se ve en la consola
+resetea la pantalla de la terminal
+Necesito una pantalla limpia para empezar
+limpiar la terminal
+quita todo el texto de la pantalla
+¿cómo borro la pantalla de la consola?
+Deje la pantalla en blanco
+haz que la terminal quede vacía
+elimina todo lo que aparece en pantalla
+La consola está llena de mensajes, límpiala
+¿Hay alguna forma de limpiar la terminal?
+borrar pantalla
+quiero que desaparezca todo el texto de la consola
+limpia la ventana de la terminal
+pantalla limpia por favor
+Necesito borrar los mensajes de la pantalla
+¿Cómo vacío la pantalla del terminal?
+limpiar consola rápido
+Despeje la pantalla
+deja la consola como nueva
+quita la salida de los comandos anteriores de la pantalla
+no se ve nada, limpia la terminal
+¿Cómo se limpia la pantalla en Linux?
+borra todo el texto de la terminal sin cerrarla
+Quiero empezar con la terminal en blanco
+limpia lo que hay escrito en la consola
+haz limpieza de la pantalla
+elimina el texto de la terminal
+¿Puedes limpiar la pantalla?
+Necesito limpiar la consola antes de la práctica
+vacía la terminal
+quiero ver la terminal sin nada escrito
+¿Cómo dejo limpia la consola?
+borra la consola
+Limpieza de pantalla
+la terminal está hecha un lío, déjala limpia
+quita todos los comandos de la pantalla
+¿qué pongo para limpiar la terminal?
+dejar la pantalla limpia
+borra la salida que se ve en pantalla
+Quiero una consola vacía
+¿Cómo borro todo lo que se ve en la terminal?
+limpia la terminal que no veo nada
+Por favor, despeje la consola
+haz que no se vea nada en la pantalla
+quiero quitar el texto de la ventana de comandos
+¿cómo se pone la pantalla en blanco?
+limpiar pantalla de la consola
+borra todo lo de la pantalla y deja el prompt arriba
+necesito limpiar el terminal, está lleno
+¿Me limpias la consola?
+Quiero borrar lo que aparece en la terminal, no los archivos
+refresca la pantalla de la consola y déjala vacía
+deja en blanco la consola
+¿Cómo quito todo lo que hay en la pantalla de la terminal?
+borrar el contenido de la pantalla
+limpia la pantalla del terminal ya
+tengo la consola llena de errores rojos, ¿la puedo dejar vacía?

@@ -1,19 +1,21 @@
 {
   "dataset": "adaptive_model / student_performance",
+  "dataset_version": "2.0.0",
   "data_source": "SYNTHETIC",
   "warning": "DATOS SINTÉTICOS generados por simulación; no proceden de estudiantes reales.",
   "provenance": {
     "data_source": "synthetic",
     "generator": "machine_learning.adaptive_model.generate_dataset",
+    "generator_version": "2.0.0",
     "seed": 42,
-    "students": 80,
+    "students": 340,
     "sessions_per_student": [
-      6,
+      7,
       14
     ],
     "warmup_missions": [
       1,
-      4
+      8
     ],
     "total_missions": 40,
     "exercises_per_mission": 5,
@@ -23,319 +25,418 @@
       "avanzado": 0.25
     },
     "profile_skill_mean": {
-      "principiante": -1.0,
+      "principiante": -0.9,
       "intermedio": 0.0,
       "avanzado": 1.0
     },
-    "skill_sd": 0.35,
-    "success_logit": {
-      "b0": -1.0,
-      "b_skill": 1.2,
-      "b_difficulty": 0.9
-    },
+    "skill_sd": 0.45,
     "learning_curve": {
       "formula": "skill_t = skill_0 + lr_student * log1p(missions_completed)",
       "profile_learning_rate": {
-        "principiante": 0.75,
-        "intermedio": 0.55,
-        "avanzado": 0.35
+        "principiante": 0.7,
+        "intermedio": 0.5,
+        "avanzado": 0.3
       },
-      "learning_rate_sd": 0.12,
-      "learning_rate_min": 0.05
+      "learning_rate_sd": 0.1,
+      "learning_rate_min": 0.02
+    },
+    "needs_support": {
+      "probability_by_profile": {
+        "principiante": 0.3,
+        "intermedio": 0.1,
+        "avanzado": 0.02
+      },
+      "skill_shift": -1.0,
+      "learning_rate_factor": 0.5
+    },
+    "erratic": {
+      "probability": 0.15,
+      "dispersion_normal": [
+        4.0,
+        8.0
+      ],
+      "dispersion_erratic": [
+        1.0,
+        1.8
+      ],
+      "form_sd_normal": 0.3,
+      "form_sd_erratic": 0.6
+    },
+    "form_ar1": {
+      "rho": 0.6,
+      "formula": "form_t = rho * form_{t-1} + Normal(0, form_sd)"
+    },
+    "attempts_model": {
+      "formula": "y = min(1 + NegBin(r, mean = mu - 1), 10); mu - 1 = exp(c0 + c_diff*(difficulty-3) - c_skill*(skill_t + form_t))",
+      "c0": 0.55,
+      "c_diff": 0.5,
+      "c_skill": 0.8
+    },
+    "accuracy_model": {
+      "a0": 0.5,
+      "a_skill": 0.9,
+      "a_diff": 0.35
+    },
+    "time_model": {
+      "base_seconds": 150.0,
+      "difficulty": 0.2,
+      "skill": 0.2,
+      "attempts": 0.1,
+      "noise_sd": 0.3,
+      "pace_sd": 0.25
     },
     "difficulty_assignment": {
-      "base": 2.7,
-      "skill": 0.45,
-      "progress": 0.04,
-      "noise_sd": 0.8
+      "base": 3.0,
+      "skill": 0.25,
+      "progress": 0.02,
+      "noise_sd": 1.0
     },
-    "attempts_distribution": "geometric(p_success) clipped to [1, 10]",
+    "attempts_distribution": "1 + NegBin(r_student, mean) clipped to [1, 10] (10 = '10 o más')",
     "ranking_noise_sd": 0.3,
-    "rows": 767
+    "rows": 3581
   },
+  "generator_changes_v2": [
+    "Tamaño: 340 estudiantes (v1: 80) con 7-14 sesiones registradas (v1: 6-14) y 1-8 misiones de calentamiento (v1: 1-4).",
+    "Objetivo: 1 + NegBin(r, media = mu - 1) recortado a [1, 10] (v1: geométrica, que es el caso r = 1, el más ruidoso). mu - 1 = exp(0.55 + 0.50*(difficulty-3) - 0.80*(habilidad_t + forma_t)).",
+    "Efectos aleatorios por estudiante: habilidad inicial (sd 0.45), velocidad de aprendizaje, ritmo propio en el tiempo (sd 0.25 en log, independiente de la habilidad) y dispersión propia r.",
+    "Estudiantes que requieren más apoyo (latente, 30 % / 10 % / 2 % por perfil): habilidad inicial -1.0 y aprendizaje x0.5. No se fuerzan intentos: solo cambia el parámetro latente y su historial lo refleja.",
+    "Estudiantes erráticos (latente, 15 %): r ~ U(1, 1.8) (frente a U(4, 8)) y forma diaria más variable.",
+    "Rachas: forma latente AR(1) por estudiante (rho 0.6), no observable; current_streak la refleja en parte.",
+    "Dificultad: round(N(3.0 + 0.25*habilidad_0 + 0.02*(misiones - 10), 1.0)) en [1, 5]: distribución más ancha y menos adaptada a la habilidad que en la v1.",
+    "Mismo esquema de columnas, is_synthetic = True y semilla fija (42)."
+  ],
   "summary": {
-    "records": 767,
-    "students": 80,
+    "records": 3581,
+    "students": 340,
     "sessions_per_student": {
-      "min": 6,
-      "mean": 9.5875,
+      "min": 7,
+      "mean": 10.532353,
       "max": 14
     },
     "difficulty_distribution": {
-      "1": 32,
-      "2": 223,
-      "3": 331,
-      "4": 155,
-      "5": 26
+      "1": 303,
+      "2": 911,
+      "3": 1352,
+      "4": 771,
+      "5": 244
     },
     "target_distribution": {
-      "1": 415,
-      "2": 165,
-      "3": 61,
-      "4": 50,
-      "5": 28,
-      "6": 12,
-      "7": 13,
-      "8": 4,
-      "9": 4,
-      "10": 15
+      "1": 1588,
+      "2": 931,
+      "3": 467,
+      "4": 236,
+      "5": 119,
+      "6": 88,
+      "7": 48,
+      "8": 26,
+      "9": 15,
+      "10": 63
     },
     "numeric_stats": {
       "ranking_percentile": {
-        "count": 767.0,
+        "count": 3581.0,
         "mean": 0.5,
-        "std": 0.294314,
+        "std": 0.289858,
         "min": 0.0,
-        "25%": 0.24525,
+        "25%": 0.25,
         "50%": 0.5,
-        "75%": 0.75475,
+        "75%": 0.75,
         "max": 1.0
       },
       "missions_completed": {
-        "count": 767.0,
-        "mean": 7.015645,
-        "std": 3.332296,
+        "count": 3581.0,
+        "mean": 9.528065,
+        "std": 4.03741,
         "min": 1.0,
-        "25%": 4.0,
-        "50%": 7.0,
-        "75%": 9.0,
-        "max": 16.0
+        "25%": 7.0,
+        "50%": 9.0,
+        "75%": 12.0,
+        "max": 21.0
       },
       "accuracy": {
-        "count": 767.0,
-        "mean": 0.754681,
-        "std": 0.133957,
-        "min": 0.2,
-        "25%": 0.6667,
-        "50%": 0.78,
-        "75%": 0.8667,
+        "count": 3581.0,
+        "mean": 0.688648,
+        "std": 0.17327,
+        "min": 0.0,
+        "25%": 0.6,
+        "50%": 0.7111,
+        "75%": 0.8222,
         "max": 1.0
       },
       "average_attempts": {
-        "count": 767.0,
-        "mean": 2.698309,
-        "std": 1.368384,
+        "count": 3581.0,
+        "mean": 2.683001,
+        "std": 1.318193,
         "min": 1.0,
-        "25%": 1.7208,
-        "50%": 2.4545,
-        "75%": 3.25,
+        "25%": 1.7778,
+        "50%": 2.3333,
+        "75%": 3.125,
         "max": 10.0
       },
       "average_time_seconds": {
-        "count": 767.0,
-        "mean": 184.45412,
-        "std": 79.444421,
-        "min": 69.83,
-        "25%": 129.96,
-        "50%": 167.97,
-        "75%": 211.29,
-        "max": 736.37
+        "count": 3581.0,
+        "mean": 190.299587,
+        "std": 89.078334,
+        "min": 42.46,
+        "25%": 128.61,
+        "50%": 171.52,
+        "75%": 228.86,
+        "max": 874.53
       },
       "current_streak": {
-        "count": 767.0,
-        "mean": 1.152542,
-        "std": 1.556236,
+        "count": 3581.0,
+        "mean": 0.934376,
+        "std": 1.546087,
         "min": 0.0,
         "25%": 0.0,
-        "50%": 1.0,
-        "75%": 2.0,
-        "max": 9.0
+        "50%": 0.0,
+        "75%": 1.0,
+        "max": 13.0
       },
       "difficulty": {
-        "count": 767.0,
-        "mean": 2.895698,
-        "std": 0.886257,
+        "count": 3581.0,
+        "mean": 2.927953,
+        "std": 1.037214,
         "min": 1.0,
         "25%": 2.0,
         "50%": 3.0,
-        "75%": 3.0,
+        "75%": 4.0,
         "max": 5.0
       },
       "progress_rate": {
-        "count": 767.0,
-        "mean": 0.175391,
-        "std": 0.083307,
+        "count": 3581.0,
+        "mean": 0.238202,
+        "std": 0.100935,
         "min": 0.025,
-        "25%": 0.1,
-        "50%": 0.175,
-        "75%": 0.225,
-        "max": 0.4
+        "25%": 0.175,
+        "50%": 0.225,
+        "75%": 0.3,
+        "max": 0.525
       },
       "next_mission_attempts": {
-        "count": 767.0,
-        "mean": 2.149935,
-        "std": 1.887072,
+        "count": 3581.0,
+        "mean": 2.297403,
+        "std": 1.835731,
         "min": 1.0,
         "25%": 1.0,
-        "50%": 1.0,
-        "75%": 2.0,
+        "50%": 2.0,
+        "75%": 3.0,
         "max": 10.0
       }
     },
     "correlations_with_target": {
       "ranking_percentile": {
-        "pearson": 0.202802,
-        "spearman": 0.199506
+        "pearson": 0.377884,
+        "spearman": 0.353367
       },
       "missions_completed": {
-        "pearson": -0.089644,
-        "spearman": -0.082395
+        "pearson": -0.069172,
+        "spearman": -0.068496
       },
       "accuracy": {
-        "pearson": -0.233822,
-        "spearman": -0.215769
+        "pearson": -0.426144,
+        "spearman": -0.368446
       },
       "average_attempts": {
-        "pearson": 0.171521,
-        "spearman": 0.182744
+        "pearson": 0.42391,
+        "spearman": 0.341997
       },
       "average_time_seconds": {
-        "pearson": 0.196595,
-        "spearman": 0.233267
+        "pearson": 0.364389,
+        "spearman": 0.308821
       },
       "current_streak": {
-        "pearson": -0.143382,
-        "spearman": -0.146816
+        "pearson": -0.184741,
+        "spearman": -0.21046
       },
       "difficulty": {
-        "pearson": 0.275544,
-        "spearman": 0.246662
+        "pearson": 0.201824,
+        "spearman": 0.223211
       },
       "progress_rate": {
-        "pearson": -0.089644,
-        "spearman": -0.082395
+        "pearson": -0.069172,
+        "spearman": -0.068496
       }
     },
     "experience": {
-      "partial_spearman_missions_completed_vs_target_given_difficulty": -0.133827,
+      "partial_spearman_missions_completed_vs_target_given_difficulty": -0.082803,
       "target_by_difficulty_and_half": {
         "1": {
-          "first_half_mean": 1.619048,
-          "second_half_mean": 1.454545,
-          "first_half_n": 21,
-          "second_half_n": 11
+          "first_half_mean": 1.775,
+          "second_half_mean": 1.545455,
+          "first_half_n": 160,
+          "second_half_n": 143
         },
         "2": {
-          "first_half_mean": 1.708029,
-          "second_half_mean": 1.546512,
-          "first_half_n": 137,
-          "second_half_n": 86
+          "first_half_mean": 2.003914,
+          "second_half_mean": 1.93,
+          "first_half_n": 511,
+          "second_half_n": 400
         },
         "3": {
-          "first_half_mean": 2.254545,
-          "second_half_mean": 1.879518,
-          "first_half_n": 165,
-          "second_half_n": 166
+          "first_half_mean": 2.330496,
+          "second_half_mean": 2.275116,
+          "first_half_n": 705,
+          "second_half_n": 647
         },
         "4": {
-          "first_half_mean": 3.092308,
-          "second_half_mean": 2.744444,
-          "first_half_n": 65,
-          "second_half_n": 90
+          "first_half_mean": 2.790323,
+          "second_half_mean": 2.493734,
+          "first_half_n": 372,
+          "second_half_n": 399
         },
         "5": {
-          "first_half_mean": 5.454545,
-          "second_half_mean": 2.666667,
-          "first_half_n": 11,
-          "second_half_n": 15
+          "first_half_mean": 3.401639,
+          "second_half_mean": 2.97541,
+          "first_half_n": 122,
+          "second_half_n": 122
         }
       },
       "accuracy_by_profile_tercile": {
         "avanzado": {
-          "T1": 0.836772,
-          "T2": 0.863849,
-          "T3": 0.869575
+          "T1": 0.804846,
+          "T2": 0.830592,
+          "T3": 0.841712
         },
         "intermedio": {
-          "T1": 0.77074,
-          "T2": 0.794652,
-          "T3": 0.808054
+          "T1": 0.682442,
+          "T2": 0.712249,
+          "T3": 0.731437
         },
         "principiante": {
-          "T1": 0.580847,
-          "T2": 0.664126,
-          "T3": 0.712436
+          "T1": 0.525652,
+          "T2": 0.579317,
+          "T3": 0.605388
         }
       },
       "target_by_profile_tercile": {
         "avanzado": {
-          "T1": 1.583333,
-          "T2": 1.615385,
-          "T3": 1.590164
+          "T1": 1.866667,
+          "T2": 1.678808,
+          "T3": 1.679245
         },
         "intermedio": {
-          "T1": 2.132075,
-          "T2": 2.28125,
-          "T3": 1.835294
+          "T1": 2.235514,
+          "T2": 2.22541,
+          "T3": 2.077803
         },
         "principiante": {
-          "T1": 2.903846,
-          "T2": 2.505376,
-          "T3": 2.317647
+          "T1": 2.956044,
+          "T2": 2.962687,
+          "T3": 2.542234
         }
       }
     },
     "target_mean_by_difficulty": {
-      "1": 1.5625,
-      "2": 1.64574,
-      "3": 2.066465,
-      "4": 2.890323,
-      "5": 3.846154
+      "1": 1.666667,
+      "2": 1.97146,
+      "3": 2.303994,
+      "4": 2.636835,
+      "5": 3.188525
     },
     "profile_distribution_records": {
-      "avanzado": 198,
-      "intermedio": 287,
-      "principiante": 282
+      "avanzado": 897,
+      "intermedio": 1460,
+      "principiante": 1224
     },
     "profile_distribution_students": {
-      "avanzado": 20,
-      "intermedio": 32,
-      "principiante": 28
+      "avanzado": 85,
+      "intermedio": 136,
+      "principiante": 119
     },
     "target_mean_by_profile": {
-      "avanzado": 1.59596,
-      "intermedio": 2.094077,
-      "principiante": 2.595745
+      "avanzado": 1.748049,
+      "intermedio": 2.184932,
+      "principiante": 2.83415
     }
+  },
+  "target_segments": {
+    "all": {
+      "1-2": {
+        "n": 2519,
+        "share": 0.703435
+      },
+      "3-5": {
+        "n": 822,
+        "share": 0.229545
+      },
+      "6-10": {
+        "n": 240,
+        "share": 0.06702
+      }
+    },
+    "train": {
+      "1-2": {
+        "n": 2007,
+        "share": 0.700279
+      },
+      "3-5": {
+        "n": 665,
+        "share": 0.232031
+      },
+      "6-10": {
+        "n": 194,
+        "share": 0.06769
+      }
+    },
+    "test": {
+      "1-2": {
+        "n": 512,
+        "share": 0.716084
+      },
+      "3-5": {
+        "n": 157,
+        "share": 0.21958
+      },
+      "6-10": {
+        "n": 46,
+        "share": 0.064336
+      }
+    },
+    "students_with_any_6_10": 121,
+    "students_with_ge2_6_10": 52,
+    "skewness": 2.158225,
+    "mean": 2.297403,
+    "median": 2.0
   },
   "split": {
     "method": "GroupShuffleSplit por student_id (machine_learning.common.splitting.group_split)",
     "seed": 42,
     "test_size_students": 0.2,
     "train": {
-      "records": 620,
-      "students": 64
+      "records": 2866,
+      "students": 272
     },
     "test": {
-      "records": 147,
-      "students": 16
+      "records": 715,
+      "students": 68
     },
-    "test_fraction_records": 0.191656,
+    "test_fraction_records": 0.199665,
     "test_fraction_students": 0.2,
     "shared_students": [],
     "target_distribution_train": {
-      "1": 339,
-      "2": 128,
-      "3": 51,
-      "4": 44,
-      "5": 24,
-      "6": 9,
-      "7": 11,
-      "8": 2,
-      "9": 3,
-      "10": 9
+      "1": 1260,
+      "2": 747,
+      "3": 379,
+      "4": 189,
+      "5": 97,
+      "6": 67,
+      "7": 40,
+      "8": 24,
+      "9": 13,
+      "10": 50
     },
     "target_distribution_test": {
-      "1": 76,
-      "2": 37,
-      "3": 10,
-      "4": 6,
-      "5": 4,
-      "6": 3,
-      "7": 2,
+      "1": 328,
+      "2": 184,
+      "3": 88,
+      "4": 47,
+      "5": 22,
+      "6": 21,
+      "7": 8,
       "8": 2,
-      "9": 1,
-      "10": 6
+      "9": 2,
+      "10": 13
     }
   },
   "features": [
@@ -385,5 +486,260 @@
     },
     "column_order_ok": true,
     "passed": true
+  },
+  "separability": {
+    "available": true,
+    "note": "Análisis descriptivo con el estado LATENTE del generador (no existe en producción, no está en el CSV y no interviene en el entrenamiento). El techo con features se estima solo con TRAIN.",
+    "oracle_bayes_ceiling": {
+      "definition": "Predictor E[y | estado latente completo]: el mínimo error cuadrático alcanzable por cualquier modelo con los datos de este generador.",
+      "all": {
+        "n": 3581,
+        "rmse": 1.32541,
+        "mae": 0.927376,
+        "r2": 0.47856,
+        "auc_ge6": 0.930007,
+        "segments": {
+          "1-2": {
+            "n": 2519,
+            "mean_true": 1.369591,
+            "mean_pred": 1.83183,
+            "bias": 0.462239
+          },
+          "3-5": {
+            "n": 822,
+            "mean_true": 3.576642,
+            "mean_pred": 2.774596,
+            "bias": -0.802046
+          },
+          "6-10": {
+            "n": 240,
+            "mean_true": 7.654167,
+            "mean_pred": 4.970475,
+            "bias": -2.683692
+          }
+        },
+        "var_y": 3.368966,
+        "mean_conditional_variance": 1.65003,
+        "irreducible_share_of_variance": 0.489773
+      },
+      "train": {
+        "n": 2866,
+        "rmse": 1.330778,
+        "mae": 0.932663,
+        "r2": 0.480172,
+        "auc_ge6": 0.933262,
+        "segments": {
+          "1-2": {
+            "n": 2007,
+            "mean_true": 1.372197,
+            "mean_pred": 1.839306,
+            "bias": 0.467109
+          },
+          "3-5": {
+            "n": 665,
+            "mean_true": 3.57594,
+            "mean_pred": 2.791852,
+            "bias": -0.784088
+          },
+          "6-10": {
+            "n": 194,
+            "mean_true": 7.685567,
+            "mean_pred": 4.9995,
+            "bias": -2.686067
+          }
+        },
+        "var_y": 3.406839,
+        "mean_conditional_variance": 1.661618,
+        "irreducible_share_of_variance": 0.48773
+      },
+      "test": {
+        "n": 715,
+        "rmse": 1.30367,
+        "mae": 0.906181,
+        "r2": 0.471121,
+        "auc_ge6": 0.917918,
+        "segments": {
+          "1-2": {
+            "n": 512,
+            "mean_true": 1.359375,
+            "mean_pred": 1.802524,
+            "bias": 0.443149
+          },
+          "3-5": {
+            "n": 157,
+            "mean_true": 3.579618,
+            "mean_pred": 2.701507,
+            "bias": -0.878111
+          },
+          "6-10": {
+            "n": 46,
+            "mean_true": 7.521739,
+            "mean_pred": 4.848062,
+            "bias": -2.673677
+          }
+        },
+        "var_y": 3.213505,
+        "mean_conditional_variance": 1.60358,
+        "irreducible_share_of_variance": 0.499013
+      }
+    },
+    "feature_ceiling_train_cv": {
+      "method": "GBR {'n_estimators': 300, 'learning_rate': 0.05, 'max_depth': 3, 'min_samples_leaf': 20} ajustado a E[y|latente] (objetivo sin ruido) con GroupKFold(5) por student_id sobre TRAIN; predicción fuera de fold, recortada a [1, 10].",
+      "n": 2866,
+      "rmse": 1.560658,
+      "mae": 1.081345,
+      "r2": 0.28507,
+      "r2_vs_latent_expectation": 0.585697,
+      "auc_ge6": 0.865041,
+      "segments": {
+        "1-2": {
+          "n": 2007,
+          "mean_true": 1.372197,
+          "mean_pred": 1.984273,
+          "bias": 0.612075
+        },
+        "3-5": {
+          "n": 665,
+          "mean_true": 3.57594,
+          "mean_pred": 2.593107,
+          "bias": -0.982833
+        },
+        "6-10": {
+          "n": 194,
+          "mean_true": 7.685567,
+          "mean_pred": 3.868582,
+          "bias": -3.816985
+        }
+      }
+    },
+    "feature_separability": {
+      "per_feature": {
+        "missions_completed": {
+          "pearson_y": -0.069172,
+          "spearman_y": -0.068496,
+          "pearson_ge6": -0.036997,
+          "auc_ge6": 0.458773,
+          "auc_ge6_oriented": 0.541227
+        },
+        "accuracy": {
+          "pearson_y": -0.426144,
+          "spearman_y": -0.368446,
+          "pearson_ge6": -0.326877,
+          "auc_ge6": 0.171239,
+          "auc_ge6_oriented": 0.828761
+        },
+        "average_attempts": {
+          "pearson_y": 0.42391,
+          "spearman_y": 0.341997,
+          "pearson_ge6": 0.326017,
+          "auc_ge6": 0.800213,
+          "auc_ge6_oriented": 0.800213
+        },
+        "average_time_seconds": {
+          "pearson_y": 0.364389,
+          "spearman_y": 0.308821,
+          "pearson_ge6": 0.286904,
+          "auc_ge6": 0.781398,
+          "auc_ge6_oriented": 0.781398
+        },
+        "current_streak": {
+          "pearson_y": -0.184741,
+          "spearman_y": -0.21046,
+          "pearson_ge6": -0.114321,
+          "auc_ge6": 0.353679,
+          "auc_ge6_oriented": 0.646321
+        },
+        "difficulty": {
+          "pearson_y": 0.201824,
+          "spearman_y": 0.223211,
+          "pearson_ge6": 0.107997,
+          "auc_ge6": 0.612565,
+          "auc_ge6_oriented": 0.612565
+        },
+        "progress_rate": {
+          "pearson_y": -0.069172,
+          "spearman_y": -0.068496,
+          "pearson_ge6": -0.036997,
+          "auc_ge6": 0.458773,
+          "auc_ge6_oriented": 0.541227
+        }
+      },
+      "means_by_segment": {
+        "1-2": {
+          "n": 2519,
+          "missions_completed": 9.671298,
+          "accuracy": 0.726729,
+          "average_attempts": 2.397466,
+          "average_time_seconds": 173.373871,
+          "current_streak": 1.102422,
+          "difficulty": 2.80786,
+          "progress_rate": 0.241782
+        },
+        "3-5": {
+          "n": 822,
+          "missions_completed": 9.251825,
+          "accuracy": 0.633641,
+          "average_attempts": 3.089924,
+          "average_time_seconds": 214.331192,
+          "current_streak": 0.611922,
+          "difficulty": 3.173966,
+          "progress_rate": 0.231296
+        },
+        "6-10": {
+          "n": 240,
+          "missions_completed": 8.970833,
+          "accuracy": 0.477358,
+          "average_attempts": 4.286216,
+          "average_time_seconds": 285.640833,
+          "current_streak": 0.275,
+          "difficulty": 3.345833,
+          "progress_rate": 0.224271
+        }
+      }
+    },
+    "latent_composition": {
+      "1-2": {
+        "n": 2519,
+        "share_needs_support": 0.079,
+        "share_erratic": 0.119889,
+        "by_profile": {
+          "avanzado": 743,
+          "intermedio": 1052,
+          "principiante": 724
+        }
+      },
+      "3-5": {
+        "n": 822,
+        "share_needs_support": 0.248175,
+        "share_erratic": 0.119221,
+        "by_profile": {
+          "avanzado": 140,
+          "intermedio": 330,
+          "principiante": 352
+        }
+      },
+      "6-10": {
+        "n": 240,
+        "share_needs_support": 0.591667,
+        "share_erratic": 0.166667,
+        "by_profile": {
+          "avanzado": 14,
+          "intermedio": 78,
+          "principiante": 148
+        }
+      },
+      "students": {
+        "total": 340,
+        "needs_support": 52,
+        "erratic": 44
+      }
+    },
+    "near_duplicate_variability": {
+      "binning": "difficulty exacta; accuracy/0.1; average_attempts/0.5; average_time_seconds/30; missions_completed//5",
+      "rows_in_groups_ge2": 2418,
+      "groups_ge2": 657,
+      "share_groups_with_varying_y": 0.7793,
+      "mean_within_group_std": 0.962969
+    }
   }
 }

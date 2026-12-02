@@ -1,218 +1,252 @@
-# Reporte de entrenamiento: motor educativo
+# Reporte de entrenamiento: motor educativo v2.0.0
 
-Modelo `rootquest_educational_intent_classifier` v1.0.0: TF-IDF (word) + Logistic Regression. Configuración elegida: `word_1_2__C10`.
-Generado: 2026-12-01T19:06:46Z. Solo datos medidos.
+Modelo `rootquest_educational_intent_classifier` v2.0.0: TF-IDF (word_char_union) + Logistic Regression. Configuración elegida: `union_w1_2_c2_5__v2_placeholders__C100__cw-none`.
+Generado: 2026-12-01T23:55:29Z. Solo datos medidos. Train: 946 frases.
+
+> Dataset redactado por el desarrollador con ayuda de IA; **no son instrucciones de estudiantes reales**.
 
 ## Resumen
 
-- F1 macro en CV (5 pliegues por grupos, solo train): **0.4766 ± 0.0501**
-- Accuracy en CV: 0.5178 ± 0.0712
-- Test (n=48): accuracy 0.4792, balanced accuracy 0.5083, F1 macro 0.4532, F1 weighted 0.4423
-- Umbrales de abstención: {'min_coverage': 0.4, 'min_margin': 0.01, 'min_confidence': 0.175}
-- Abstención en OOD de evaluación: 0.9000; aceptación en test (descriptiva): 0.8542
-- Tiempo de entrenamiento (CV + refit + calibración): 17.427 s
+- F1 macro en CV (5 pliegues por grupos, solo train): **0.8997 ± 0.0211**; accuracy 0.9006 ± 0.0205 (192 configuraciones)
+- Baselines CV: dummy_most_frequent F1 macro 0.0183 ± 0.0000, dummy_stratified F1 macro 0.0867 ± 0.0105
+- Test v2 (n=240), clasificador: accuracy 0.9542, F1 macro 0.9541, balanced accuracy 0.9542
+- Test v2, tutor (con abstención): aceptación 0.8542, accuracy de aceptadas 0.9854, aceptadas incorrectas / total 0.0125, F1 macro tras abstención 0.9057
+- Umbrales: {'min_coverage': 0.7, 'min_margin': 0.4, 'min_confidence': 0.6}; por clase: no (ver CV interna); reglas v2
+- Tiempo (CV + refit + calibración): 89.561 s
 
-## Configuraciones evaluadas (CV, media ± desviación)
+## Mejor configuración por familia y normalización (CV)
 
-| # | Config | Familia | C | F1 macro | Accuracy | Bal. acc. |
-|---|---|---|---|---|---|---|
-| 1 | word_1_2__C10 | word | 10.0 | 0.4766 ± 0.0501 | 0.5178 ± 0.0712 | 0.5000 ± 0.0548 |
-| 2 | word_1_2__C1 | word | 1.0 | 0.4648 ± 0.0609 | 0.5213 ± 0.0565 | 0.5000 ± 0.0548 |
-| 3 | char_wb_2_4__C100 | char_wb | 100.0 | 0.4631 ± 0.0685 | 0.4914 ± 0.0617 | 0.4850 ± 0.0604 |
-| 4 | word_1_2__C100 | word | 100.0 | 0.4628 ± 0.0688 | 0.5025 ± 0.0883 | 0.4850 ± 0.0735 |
-| 5 | char_wb_2_4__C10 | char_wb | 10.0 | 0.4603 ± 0.0668 | 0.4864 ± 0.0618 | 0.4800 ± 0.0600 |
-| 6 | char_wb_2_5__C10 | char_wb | 10.0 | 0.4587 ± 0.0527 | 0.4908 ± 0.0611 | 0.4900 ± 0.0604 |
-| 7 | union_w1_1_c2_4__C100 | word_char_union | 100.0 | 0.4549 ± 0.0692 | 0.4917 ± 0.0684 | 0.4800 ± 0.0678 |
-| 8 | union_w1_1_c2_4__C1 | word_char_union | 1.0 | 0.4544 ± 0.0473 | 0.5014 ± 0.0433 | 0.4850 ± 0.0339 |
-| 9 | char_wb_2_5__C100 | char_wb | 100.0 | 0.4542 ± 0.0538 | 0.4858 ± 0.0567 | 0.4800 ± 0.0534 |
-| 10 | union_w1_1_c2_4__C10 | word_char_union | 10.0 | 0.4532 ± 0.0607 | 0.4867 ± 0.0632 | 0.4750 ± 0.0592 |
-| 11 | char_wb_2_4__C1 | char_wb | 1.0 | 0.4497 ± 0.0525 | 0.4903 ± 0.0381 | 0.4850 ± 0.0374 |
-| 12 | union_w1_2_c2_5__C10 | word_char_union | 10.0 | 0.4483 ± 0.0724 | 0.5000 ± 0.0654 | 0.4800 ± 0.0678 |
-| 13 | char_wb_2_5__C1 | char_wb | 1.0 | 0.4452 ± 0.0537 | 0.4853 ± 0.0469 | 0.4800 ± 0.0458 |
-| 14 | union_w1_2_c2_5__C100 | word_char_union | 100.0 | 0.4447 ± 0.0674 | 0.4956 ± 0.0683 | 0.4750 ± 0.0652 |
-| 15 | union_w1_2_c2_5__C1 | word_char_union | 1.0 | 0.4282 ± 0.0452 | 0.4845 ± 0.0408 | 0.4650 ± 0.0436 |
-| 16 | word_1_1__C100 | word | 100.0 | 0.4219 ± 0.0674 | 0.4603 ± 0.0584 | 0.4450 ± 0.0485 |
-| 17 | word_1_1__C10 | word | 10.0 | 0.4120 ± 0.0791 | 0.4556 ± 0.0718 | 0.4400 ± 0.0604 |
-| 18 | word_1_1__C1 | word | 1.0 | 0.3896 ± 0.0707 | 0.4486 ± 0.0539 | 0.4300 ± 0.0485 |
-| 19 | union_w1_1_c2_4__C0.1 | word_char_union | 0.1 | 0.3750 ± 0.0635 | 0.4712 ± 0.0707 | 0.4500 ± 0.0500 |
-| 20 | union_w1_2_c2_5__C0.1 | word_char_union | 0.1 | 0.3715 ± 0.0495 | 0.4647 ± 0.0522 | 0.4450 ± 0.0430 |
-| 21 | char_wb_2_5__C0.1 | char_wb | 0.1 | 0.3520 ± 0.0560 | 0.4442 ± 0.0534 | 0.4300 ± 0.0430 |
-| 22 | char_wb_2_4__C0.1 | char_wb | 0.1 | 0.3514 ± 0.0576 | 0.4389 ± 0.0542 | 0.4300 ± 0.0534 |
-| 23 | word_1_2__C0.1 | word | 0.1 | 0.3469 ± 0.0497 | 0.4589 ± 0.0535 | 0.4400 ± 0.0490 |
-| 24 | word_1_1__C0.1 | word | 0.1 | 0.3084 ± 0.0546 | 0.4126 ± 0.0542 | 0.3950 ± 0.0458 |
+| Familia | Normalización | Config | F1 macro | Accuracy |
+|---|---|---|---|---|
+| word_char_union | v2_placeholders | union_w1_2_c2_5__v2_placeholders__C100__cw-none | 0.8997 ± 0.0211 | 0.9006 |
+| char_wb | v2_placeholders | char_wb_2_4__v2_placeholders__C10__cw-balanced | 0.8960 ± 0.0224 | 0.8975 |
+| word_char_union | v1 | union_w1_1_c2_4__v1__C10__cw-none | 0.8729 ± 0.0227 | 0.8742 |
+| char_wb | v1 | char_wb_3_5__v1__C30__cw-balanced | 0.8583 ± 0.0139 | 0.8594 |
+| word | v2_placeholders | word_1_2__v2_placeholders__C30__cw-none | 0.8308 ± 0.0114 | 0.8330 |
+| word | v1 | word_1_1__v1__C100__cw-none | 0.8081 ± 0.0225 | 0.8086 |
 
-### Baselines en CV
+## Top 20 configuraciones (CV, media ± desviación)
 
-| Baseline | F1 macro | Accuracy |
-|---|---|---|
-| dummy_most_frequent | 0.0170 ± 0.0033 | 0.0932 ± 0.0190 |
-| dummy_stratified | 0.1068 ± 0.0467 | 0.1195 ± 0.0515 |
+| # | Config | F1 macro | Accuracy | Bal. acc. |
+|---|---|---|---|---|
+| 1 | union_w1_2_c2_5__v2_placeholders__C100__cw-none | 0.8997 ± 0.0211 | 0.9006 ± 0.0205 | 0.9007 ± 0.0207 |
+| 2 | union_w1_2_c2_5__v2_placeholders__C300__cw-none | 0.8968 ± 0.0214 | 0.8975 ± 0.0214 | 0.8977 ± 0.0213 |
+| 3 | union_w1_2_c2_5__v2_placeholders__C300__cw-balanced | 0.8966 ± 0.0154 | 0.8975 ± 0.0148 | 0.8976 ± 0.0151 |
+| 4 | char_wb_2_4__v2_placeholders__C10__cw-balanced | 0.8960 ± 0.0224 | 0.8975 ± 0.0209 | 0.8977 ± 0.0208 |
+| 5 | char_wb_2_4__v2_placeholders__C10__cw-none | 0.8948 ± 0.0216 | 0.8964 ± 0.0200 | 0.8966 ± 0.0200 |
+| 6 | union_w1_2_c2_5__v2_placeholders__C100__cw-balanced | 0.8944 ± 0.0175 | 0.8953 ± 0.0169 | 0.8954 ± 0.0171 |
+| 7 | union_w1_2_c2_5__v2_placeholders__C30__cw-none | 0.8941 ± 0.0208 | 0.8953 ± 0.0196 | 0.8953 ± 0.0200 |
+| 8 | char_wb_2_4__v2_placeholders__C100__cw-balanced | 0.8933 ± 0.0157 | 0.8943 ± 0.0148 | 0.8946 ± 0.0146 |
+| 9 | char_wb_2_5__v2_placeholders__C30__cw-balanced | 0.8932 ± 0.0172 | 0.8943 ± 0.0166 | 0.8946 ± 0.0164 |
+| 10 | char_wb_2_4__v2_placeholders__C30__cw-balanced | 0.8932 ± 0.0209 | 0.8943 ± 0.0202 | 0.8946 ± 0.0201 |
+| 11 | union_w1_2_c2_5__v2_placeholders__C30__cw-balanced | 0.8931 ± 0.0209 | 0.8943 ± 0.0198 | 0.8942 ± 0.0202 |
+| 12 | char_wb_2_4__v2_placeholders__C300__cw-balanced | 0.8923 ± 0.0148 | 0.8932 ± 0.0143 | 0.8935 ± 0.0140 |
+| 13 | char_wb_2_4__v2_placeholders__C30__cw-none | 0.8922 ± 0.0173 | 0.8933 ± 0.0164 | 0.8936 ± 0.0163 |
+| 14 | char_wb_2_5__v2_placeholders__C30__cw-none | 0.8912 ± 0.0162 | 0.8922 ± 0.0154 | 0.8925 ± 0.0152 |
+| 15 | union_w1_2_c3_5__v2_placeholders__C30__cw-none | 0.8911 ± 0.0191 | 0.8922 ± 0.0190 | 0.8923 ± 0.0193 |
+| 16 | char_wb_2_4__v2_placeholders__C100__cw-none | 0.8910 ± 0.0177 | 0.8922 ± 0.0167 | 0.8925 ± 0.0165 |
+| 17 | union_w1_2_c2_5__v2_placeholders__C10__cw-balanced | 0.8910 ± 0.0200 | 0.8922 ± 0.0191 | 0.8922 ± 0.0195 |
+| 18 | char_wb_2_4__v2_placeholders__C3__cw-none | 0.8905 ± 0.0175 | 0.8922 ± 0.0157 | 0.8923 ± 0.0157 |
+| 19 | union_w1_2_c3_5__v2_placeholders__C10__cw-none | 0.8900 ± 0.0200 | 0.8911 ± 0.0198 | 0.8912 ± 0.0202 |
+| 20 | union_w1_2_c2_5__v2_placeholders__C10__cw-none | 0.8900 ± 0.0192 | 0.8911 ± 0.0182 | 0.8911 ± 0.0186 |
+
+La lista completa está en el JSON (`cv_results`).
 
 ### Mejor modelo por pliegue
 
 | Métrica | Pliegue 0 | Pliegue 1 | Pliegue 2 | Pliegue 3 | Pliegue 4 |
 |---|---|---|---|---|---|
-| accuracy | 0.5263 | 0.6389 | 0.5250 | 0.4737 | 0.4250 |
-| balanced_accuracy | 0.5250 | 0.5750 | 0.5250 | 0.4500 | 0.4250 |
-| precision_macro | 0.5562 | 0.6244 | 0.5743 | 0.4733 | 0.4319 |
-| recall_macro | 0.5250 | 0.5750 | 0.5250 | 0.4500 | 0.4250 |
-| f1_macro | 0.4730 | 0.5542 | 0.5072 | 0.4302 | 0.4183 |
-| precision_weighted | 0.5679 | 0.6938 | 0.5743 | 0.4982 | 0.4319 |
-| recall_weighted | 0.5263 | 0.6389 | 0.5250 | 0.4737 | 0.4250 |
-| f1_weighted | 0.4768 | 0.6158 | 0.5072 | 0.4528 | 0.4183 |
+| accuracy | 0.9000 | 0.8624 | 0.9048 | 0.9153 | 0.9206 |
+| balanced_accuracy | 0.9000 | 0.8621 | 0.9047 | 0.9158 | 0.9211 |
+| precision_macro | 0.9055 | 0.8736 | 0.9104 | 0.9215 | 0.9265 |
+| recall_macro | 0.9000 | 0.8621 | 0.9047 | 0.9158 | 0.9211 |
+| f1_macro | 0.9006 | 0.8600 | 0.9040 | 0.9140 | 0.9201 |
+| precision_weighted | 0.9055 | 0.8725 | 0.9099 | 0.9210 | 0.9269 |
+| recall_weighted | 0.9000 | 0.8624 | 0.9048 | 0.9153 | 0.9206 |
+| f1_weighted | 0.9006 | 0.8597 | 0.9038 | 0.9135 | 0.9200 |
 
-## Test (evaluación única)
+## Pares críticos (real a→b / b→a)
+
+- OOF train, clasificador: crear_directorio / cambiar_directorio: 8 / 9; mover_archivo / copiar_archivo: 8 / 5; listar_archivos / leer_archivo: 4 / 4; eliminar_archivo / mover_archivo: 4 / 0
+- OOF train, aceptadas: crear_directorio / cambiar_directorio: 3 / 5; mover_archivo / copiar_archivo: 5 / 3; listar_archivos / leer_archivo: 1 / 2; eliminar_archivo / mover_archivo: 2 / 0
+- Test v2, clasificador: crear_directorio / cambiar_directorio: 1 / 0; mover_archivo / copiar_archivo: 0 / 0; listar_archivos / leer_archivo: 0 / 0; eliminar_archivo / mover_archivo: 0 / 0
+- Test v2, aceptadas: crear_directorio / cambiar_directorio: 0 / 0; mover_archivo / copiar_archivo: 0 / 0; listar_archivos / leer_archivo: 0 / 0; eliminar_archivo / mover_archivo: 0 / 0
+
+### Matriz de confusión OOF (filas = real, columnas = predicho)
+
+| real \ pred | cambiar_di | consultar_ | copiar_arc | crear_arch | crear_dire | eliminar_a | leer_archi | limpiar_te | listar_arc | mover_arch |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cambiar_directorio | 78 | 0 | 0 | 1 | 9 | 0 | 0 | 1 | 5 | 0 |
+| consultar_ubicacion | 2 | 87 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 0 |
+| copiar_archivo | 0 | 0 | 84 | 1 | 0 | 4 | 0 | 0 | 1 | 5 |
+| crear_archivo | 0 | 0 | 0 | 91 | 0 | 3 | 1 | 0 | 0 | 0 |
+| crear_directorio | 8 | 0 | 0 | 1 | 86 | 0 | 0 | 0 | 1 | 0 |
+| eliminar_archivo | 0 | 0 | 0 | 2 | 0 | 78 | 6 | 3 | 1 | 4 |
+| leer_archivo | 0 | 0 | 0 | 0 | 0 | 0 | 92 | 0 | 4 | 0 |
+| limpiar_terminal | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 92 | 0 | 0 |
+| listar_archivos | 2 | 1 | 0 | 2 | 1 | 0 | 4 | 0 | 85 | 0 |
+| mover_archivo | 1 | 2 | 8 | 0 | 0 | 0 | 1 | 0 | 3 | 79 |
+
+## Test v2 (evaluación única)
 
 | Métrica | Modelo | dummy_most_frequent | dummy_stratified |
 |---|---|---|---|
-| accuracy | 0.4792 | 0.0833 | 0.0417 |
-| balanced_accuracy | 0.5083 | 0.1000 | 0.0500 |
-| precision_macro | 0.4884 | 0.0083 | 0.0400 |
-| recall_macro | 0.5083 | 0.1000 | 0.0500 |
-| f1_macro | 0.4532 | 0.0154 | 0.0444 |
-| precision_weighted | 0.4903 | 0.0069 | 0.0333 |
-| recall_weighted | 0.4792 | 0.0833 | 0.0417 |
-| f1_weighted | 0.4423 | 0.0128 | 0.0370 |
+| accuracy | 0.9542 | 0.1000 | 0.1042 |
+| balanced_accuracy | 0.9542 | 0.1000 | 0.1042 |
+| precision_macro | 0.9551 | 0.0100 | 0.1074 |
+| recall_macro | 0.9542 | 0.1000 | 0.1042 |
+| f1_macro | 0.9541 | 0.0182 | 0.1050 |
+| precision_weighted | 0.9551 | 0.0100 | 0.1074 |
+| recall_weighted | 0.9542 | 0.1000 | 0.1042 |
+| f1_weighted | 0.9541 | 0.0182 | 0.1050 |
 
-### Por clase
+| Intent | F1 clasif. | Precision tras abst. | Recall tras abst. | F1 tras abst. | Abstenciones |
+|---|---|---|---|---|---|
+| cambiar_directorio | 0.9167 | 1.0000 | 0.7083 | 0.8293 | 7 |
+| consultar_ubicacion | 0.9796 | 1.0000 | 0.9583 | 0.9787 | 1 |
+| copiar_archivo | 0.9600 | 1.0000 | 0.8333 | 0.9091 | 4 |
+| crear_archivo | 0.9167 | 0.9444 | 0.7083 | 0.8095 | 5 |
+| crear_directorio | 0.9583 | 1.0000 | 0.8750 | 0.9333 | 3 |
+| eliminar_archivo | 0.9565 | 1.0000 | 0.8333 | 0.9091 | 4 |
+| leer_archivo | 0.9167 | 0.9167 | 0.9167 | 0.9167 | 1 |
+| limpiar_terminal | 0.9796 | 1.0000 | 0.9583 | 0.9787 | 1 |
+| listar_archivos | 1.0000 | 1.0000 | 0.7917 | 0.8837 | 5 |
+| mover_archivo | 0.9565 | 1.0000 | 0.8333 | 0.9091 | 4 |
 
-| Intent | Precision | Recall | F1 | Soporte |
-|---|---|---|---|---|
-| cambiar_directorio | 0.0000 | 0.0000 | 0.0000 | 6 |
-| consultar_ubicacion | 1.0000 | 0.5000 | 0.6667 | 4 |
-| copiar_archivo | 1.0000 | 0.6667 | 0.8000 | 6 |
-| crear_archivo | 0.5000 | 0.5000 | 0.5000 | 4 |
-| crear_directorio | 0.2727 | 0.7500 | 0.4000 | 4 |
-| eliminar_archivo | 0.4444 | 1.0000 | 0.6154 | 4 |
-| leer_archivo | 0.5000 | 0.1667 | 0.2500 | 6 |
-| limpiar_terminal | 0.6667 | 1.0000 | 0.8000 | 4 |
-| listar_archivos | 0.5000 | 0.5000 | 0.5000 | 6 |
-| mover_archivo | 0.0000 | 0.0000 | 0.0000 | 4 |
+### Matriz de confusión test v2
 
-### Matriz de confusión (filas = real, columnas = predicho)
-
-| real \ pred | cambiar_dire | consultar_ub | copiar_archi | crear_archiv | crear_direct | eliminar_arc | leer_archivo | limpiar_term | listar_archi | mover_archiv |
+| real \ pred | cambiar_di | consultar_ | copiar_arc | crear_arch | crear_dire | eliminar_a | leer_archi | limpiar_te | listar_arc | mover_arch |
 |---|---|---|---|---|---|---|---|---|---|---|
-| cambiar_directorio | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 2 |
-| consultar_ubicacion | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
-| copiar_archivo | 0 | 0 | 4 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| crear_archivo | 0 | 0 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| crear_directorio | 0 | 0 | 0 | 1 | 3 | 0 | 0 | 0 | 0 | 0 |
-| eliminar_archivo | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 | 0 |
-| leer_archivo | 0 | 0 | 0 | 0 | 0 | 2 | 1 | 0 | 3 | 0 |
-| limpiar_terminal | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 |
-| listar_archivos | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 3 | 0 |
-| mover_archivo | 1 | 0 | 0 | 1 | 0 | 2 | 0 | 0 | 0 | 0 |
+| cambiar_directorio | 22 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| consultar_ubicacion | 0 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| copiar_archivo | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| crear_archivo | 0 | 0 | 0 | 22 | 0 | 0 | 2 | 0 | 0 | 0 |
+| crear_directorio | 1 | 0 | 0 | 0 | 23 | 0 | 0 | 0 | 0 | 0 |
+| eliminar_archivo | 0 | 0 | 2 | 0 | 0 | 22 | 0 | 0 | 0 | 0 |
+| leer_archivo | 0 | 0 | 0 | 2 | 0 | 0 | 22 | 0 | 0 | 0 |
+| limpiar_terminal | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 0 | 0 |
+| listar_archivos | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 | 0 |
+| mover_archivo | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 22 |
 
-### Pares más confundidos
+Pares más confundidos (clasificador):
+- `crear_archivo` → `leer_archivo` (2): «añade el archivo README.md sin contenido»; «añade el archvo readme.md sin contenido»
+- `eliminar_archivo` → `copiar_archivo` (2): «Quiero eliminar la copia que hice de notas.txt»; «quiero eliminar la copia q hice de notas.txt xfa»
+- `leer_archivo` → `crear_archivo` (2): «¿Cómo leo un fichero de texto sin abrir un editor?»; «profe, como leo un fichero de texto sin abrir un editor?»
+- `cambiar_directorio` → `consultar_ubicacion` (1): «sal de esta carpeta»
+- `cambiar_directorio` → `limpiar_terminal` (1): «haz que la terminal esté en la carpeta entregas»
 
-- `cambiar_directorio` → `crear_directorio` (4): «Vaya al directorio documentos.» (p_pred=0.2136, p_real=0.0779); «¿Cómo entro en una carpeta?» (p_pred=0.5351, p_real=0.0599); «como entro en una carpta?» (p_pred=0.344, p_real=0.0811); «¿Cómo regreso a mi carpeta personal?» (p_pred=0.3025, p_real=0.089)
-- `leer_archivo` → `listar_archivos` (3): «Muestre el contenido del archivo notas.txt.» (p_pred=0.3799, p_real=0.2126); «Muestre el contenido del archvo notas.txt.» (p_pred=0.4007, p_real=0.1929); «¿Qué comando muestra lo que hay dentro de un archivo?» (p_pred=0.2103, p_real=0.1597)
-- `cambiar_directorio` → `mover_archivo` (2): «Vaya al drectorio documentos.» (p_pred=0.1395, p_real=0.0668); «como regreso a mi carpta personal?» (p_pred=0.197, p_real=0.1145)
-- `consultar_ubicacion` → `limpiar_terminal` (2): «Dime la ubicación actual en la terminal» (p_pred=0.4197, p_real=0.3469); «dime la ubicacion actul en la terminal» (p_pred=0.5638, p_real=0.1641)
-- `crear_archivo` → `crear_directorio` (2): «Crea dos archivos: a.txt y b.txt» (p_pred=0.2525, p_real=0.0594); «Crea dos archvos: a.txt y b.txt» (p_pred=0.2658, p_real=0.065)
-
-## Abstención
+## Abstención v2
 
 > La probabilidad de LogisticRegression no garantiza que la entrada esté en el dominio.
 
-Umbrales: `{'min_coverage': 0.4, 'min_margin': 0.01, 'min_confidence': 0.175}`.
-
-Criterio: Rejilla de 1800 combinaciones. Se maximiza la tasa de aceptación correcta en dominio (aceptada y bien clasificada) sobre probabilidades fuera de muestra de train (cross_val_predict, mismos 5 pliegues por grupos), sujeta a rechazar >= 85 % del conjunto de calibración OOD (ood_calibration.csv). Desempate: mayor rechazo OOD y umbrales más bajos. Se compararon los objetivos 0.80/0.85/0.90/0.95: con 0.90 la aceptación en dominio OOF cae de 0.81 a 0.51 para rechazar solo 2 frases OOD más (48/53 frente a 46/53), por eso se fijó 0.85. test.csv NO se usa.
+Criterio: Rejilla de 4620 combinaciones (cobertura x margen x confianza). Datos: probabilidades fuera de pliegue de train (cross_val_predict, mismos 5 pliegues por grupos; la cobertura usa el vocabulario de cada pliegue) + ood_calibration_v2.csv. Se minimiza coste = aceptadas incorrectas en dominio / n + aceptadas OOD / n OOD, sujeto a aceptación OOF en dominio >= 0.8 (objetivo del contrato >= 0,70; margen de seguridad). Desempate: mayor aceptación y umbrales más bajos. Umbral por clase: solo si en validación cruzada interna (pliegues pares/impares) reduce el coste. Ni test ni la evaluación independiente se usan.
 
 Orden de reglas: empty_input → invalid_input → out_of_scope → ambiguous → low_confidence
 
-Cobertura: Media, sobre las palabras de contenido (solo letras, fuera de STOPWORDS; rutas y nombres de archivo excluidos), de: 1 si la palabra está en el vocabulario de palabras del TF-IDF; si no, fracción de sus n-gramas char_wb de longitud >= 3 presentes en el vocabulario (si el vectorizador tiene parte de caracteres). Sin palabras de contenido = 0.
+- Punto elegido (OOF + calibración): aceptación en dominio 0.8023, accuracy de aceptadas 0.9605, aceptadas incorrectas 0.0317, aceptación OOD de calibración 0.0472
+- Solo reglas (sin umbrales): aceptación 0.9989, accuracy de aceptadas 0.9005, aceptación OOD 0.3858
 
-- Punto elegido (calibración): aceptación correcta en dominio OOF 0.4427, aceptación en dominio 0.8125, rechazo OOD calibración 0.8679 (objetivo 0.85, cumplido: True)
-- Solo reglas sin umbral: aceptación correcta 0.5104, rechazo OOD 0.4717
+### Reglas léxicas (falsas abstenciones en train vs. aciertos en calibración)
 
-### Objetivos de rechazo OOD probados
+| Regla | Train (en dominio) disparadas | Calibración OOD disparadas | Por categoría |
+|---|---|---|---|
+| negation | 1 (0.0011) | 20 | {'ambiguous': 0, 'invalid': 0, 'multi_intent': 0, 'negative': 20, 'out_of_domain': 0, 'unsupported': 0} |
+| multi | 1 (0.0011) | 20 | {'ambiguous': 0, 'invalid': 0, 'multi_intent': 20, 'negative': 0, 'out_of_domain': 0, 'unsupported': 0} |
+| unsupported | 0 (0.0000) | 27 | {'ambiguous': 0, 'invalid': 0, 'multi_intent': 0, 'negative': 1, 'out_of_domain': 2, 'unsupported': 24} |
 
-| Objetivo | Cumplido | min_coverage | min_margin | min_confidence | Aceptación correcta (OOF) | Aceptación (OOF) | Rechazo OOD calibración |
-|---|---|---|---|---|---|---|---|
-| 0.80 | True | 0.4 | 0.0 | 0.175 | 0.4635 | 0.8646 | 0.8491 |
-| 0.85 | True | 0.4 | 0.01 | 0.175 | 0.4427 | 0.8125 | 0.8679 |
-| 0.90 | True | 0.4 | 0.01 | 0.275 | 0.3021 | 0.5104 | 0.9057 |
-| 0.95 | True | 0.6 | 0.02 | 0.0 | 0.2656 | 0.5208 | 0.9623 |
+### Restricciones de aceptación probadas
+
+| Aceptación mínima | Cumplida | cobertura | margen | confianza | Aceptación OOF | Acc. aceptadas OOF | Incorrectas OOF | Aceptación OOD |
+|---|---|---|---|---|---|---|---|---|
+| 0.70 | True | 0.7 | 0.6 | 0.75 | 0.7019 | 0.9819 | 0.0127 | 0.0315 |
+| 0.75 | True | 0.7 | 0.0 | 0.7 | 0.7558 | 0.9720 | 0.0211 | 0.0394 |
+| 0.80 | True | 0.7 | 0.4 | 0.6 | 0.8023 | 0.9605 | 0.0317 | 0.0472 |
+| 0.85 | True | 0.7 | 0.25 | 0.5 | 0.8552 | 0.9456 | 0.0465 | 0.0551 |
+| 0.90 | True | 0.7 | 0.02 | 0.45 | 0.9027 | 0.9297 | 0.0634 | 0.0709 |
 
 ### Curva de min_confidence (otros umbrales fijos)
 
-| min_confidence | Aceptación correcta (OOF) | Aceptación (OOF) | Rechazo OOD calibración |
+| min_confidence | Aceptación OOF | Acc. aceptadas OOF | Incorrectas OOF | Aceptación OOD |
+|---|---|---|---|---|
+| 0.0 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.025 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.05 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.075 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.1 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.125 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.15 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.175 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.2 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.225 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.25 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.275 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.3 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.325 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.35 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.375 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.4 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.425 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.45 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.475 | 0.8097 | 0.9543 | 0.0370 | 0.0551 |
+| 0.5 | 0.8097 | 0.9543 | 0.0370 | 0.0472 |
+| 0.525 | 0.8097 | 0.9543 | 0.0370 | 0.0472 |
+| 0.55 | 0.8087 | 0.9556 | 0.0359 | 0.0472 |
+| 0.575 | 0.8076 | 0.9568 | 0.0349 | 0.0472 |
+| 0.6 | 0.8023 | 0.9605 | 0.0317 | 0.0472 |
+| 0.625 | 0.7970 | 0.9629 | 0.0296 | 0.0472 |
+| 0.65 | 0.7865 | 0.9637 | 0.0285 | 0.0472 |
+| 0.675 | 0.7706 | 0.9698 | 0.0233 | 0.0472 |
+| 0.7 | 0.7558 | 0.9720 | 0.0211 | 0.0394 |
+| 0.725 | 0.7336 | 0.9741 | 0.0190 | 0.0315 |
+| 0.75 | 0.7104 | 0.9777 | 0.0159 | 0.0315 |
+| 0.775 | 0.6860 | 0.9815 | 0.0127 | 0.0315 |
+| 0.8 | 0.6607 | 0.9824 | 0.0116 | 0.0315 |
+
+### Umbral de confianza por clase
+
+Validación cruzada interna (mitades de pliegues OOF): coste medio global 0.0843 vs por clase 0.0751; aceptación media 0.8023 vs 0.7424. Adoptado: **no**. Candidatos: {'cambiar_directorio': 0.7, 'consultar_ubicacion': 0.6, 'copiar_archivo': 0.675, 'crear_archivo': 0.6, 'crear_directorio': 0.675, 'eliminar_archivo': 0.6, 'leer_archivo': 0.6, 'limpiar_terminal': 0.6, 'listar_archivos': 0.675, 'mover_archivo': 1.0}
+
+### Conjunto de calibración con el modelo final (usado para elegir: descriptivo)
+
+| Categoría | n | Abstención | Razón correcta |
 |---|---|---|---|
-| 0.0 | 0.4427 | 0.8229 | 0.8491 |
-| 0.025 | 0.4427 | 0.8229 | 0.8491 |
-| 0.05 | 0.4427 | 0.8229 | 0.8491 |
-| 0.075 | 0.4427 | 0.8229 | 0.8491 |
-| 0.1 | 0.4427 | 0.8229 | 0.8491 |
-| 0.125 | 0.4427 | 0.8229 | 0.8491 |
-| 0.15 | 0.4427 | 0.8229 | 0.8491 |
-| 0.175 | 0.4427 | 0.8125 | 0.8679 |
-| 0.2 | 0.4062 | 0.7448 | 0.8868 |
-| 0.225 | 0.3802 | 0.6823 | 0.8868 |
-| 0.25 | 0.3438 | 0.6146 | 0.8868 |
-| 0.275 | 0.3021 | 0.5104 | 0.9057 |
-| 0.3 | 0.2760 | 0.4531 | 0.9434 |
-| 0.325 | 0.2448 | 0.3854 | 0.9623 |
-| 0.35 | 0.2135 | 0.3385 | 0.9623 |
-| 0.375 | 0.1875 | 0.2917 | 0.9811 |
-| 0.4 | 0.1875 | 0.2865 | 0.9811 |
-| 0.425 | 0.1771 | 0.2708 | 0.9811 |
-| 0.45 | 0.1719 | 0.2500 | 0.9811 |
-| 0.475 | 0.1458 | 0.2135 | 0.9811 |
-| 0.5 | 0.1198 | 0.1771 | 0.9811 |
-| 0.525 | 0.1094 | 0.1667 | 0.9811 |
-| 0.55 | 0.0990 | 0.1458 | 0.9811 |
-| 0.575 | 0.0990 | 0.1302 | 0.9811 |
-| 0.6 | 0.0885 | 0.1146 | 0.9811 |
-
-### Curva de min_coverage (otros umbrales fijos)
-
-| min_coverage | Aceptación correcta (OOF) | Aceptación (OOF) | Rechazo OOD calibración |
-|---|---|---|---|
-| 0.0 | 0.4896 | 0.9010 | 0.5660 |
-| 0.1 | 0.4792 | 0.8802 | 0.7358 |
-| 0.2 | 0.4792 | 0.8802 | 0.7358 |
-| 0.3 | 0.4583 | 0.8490 | 0.7736 |
-| 0.4 | 0.4427 | 0.8125 | 0.8679 |
-| 0.5 | 0.4323 | 0.7969 | 0.8679 |
-| 0.6 | 0.2708 | 0.5365 | 0.9434 |
-| 0.7 | 0.1719 | 0.3490 | 0.9623 |
-
-### Evaluación OOD (ood_evaluation.csv, no usado para elegir)
-
-- n=30, tasa de abstención 0.9000, razón esperada 0.8333, negaciones que recomiendan `rm`: 0
-
-| Categoría | n | Abstención | Razón esperada |
-|---|---|---|---|
-| garbage | 3 | 1.0000 | 1.0000 |
-| linux_other_command | 3 | 1.0000 | 1.0000 |
-| multi_action | 6 | 1.0000 | 0.8333 |
-| negation | 6 | 1.0000 | 1.0000 |
-| out_of_domain | 9 | 0.8889 | 0.8889 |
-| vague | 3 | 0.3333 | 0.0000 |
-
-Aceptadas por error: «¿Cómo cambio el fondo de pantalla?» → `mv` (0.2984); «necesito ayuda con un fichero» → `touch` (0.2842); «¿y ahora qué?» → `pwd` (0.2602)
+| ambiguous | 20 | 0.8000 | 0.8000 |
+| invalid | 12 | 1.0000 | 1.0000 |
+| multi_intent | 20 | 1.0000 | 1.0000 |
+| negative | 20 | 1.0000 | 1.0000 |
+| out_of_domain | 30 | 0.9667 | 0.9667 |
+| unsupported | 25 | 0.9600 | 0.9600 |
 
 ### Ejemplos del enunciado (salida real)
 
-| Texto | accepted | abstention_reason | command | confidence | top candidato |
-|---|---|---|---|---|---|
-| «¿Cómo hago una pizza?» | False | out_of_scope | None | 0.4641 | crear_directorio |
-| «Reinicia mi computadora» | False | out_of_scope | None | 0.2149 | consultar_ubicacion |
-| «Quiero crear y eliminar una carpeta» | False | ambiguous | None | 0.6569 | crear_directorio |
-| «No quiero borrar este archivo» | False | out_of_scope | None | 0.6582 | eliminar_archivo |
-| «» | False | empty_input | None | None | None |
-| «asdkj!!@#» | False | invalid_input | None | None | None |
-
-Test (descriptivo, no usado para elegir umbrales): aceptación 0.8542, aceptadas y correctas 0.4375, accuracy entre aceptadas 0.5122. Razones: {'accepted': 41, 'ambiguous': 2, 'out_of_scope': 5}
+| Texto | accepted | abstention_reason | command | confidence |
+|---|---|---|---|---|
+| «¿Cómo hago una pizza?» | False | out_of_scope | None | 0.5926 |
+| «Reinicia mi computadora» | False | out_of_scope | None | 0.7085 |
+| «Quiero crear y eliminar una carpeta» | False | ambiguous | None | 0.9457 |
+| «No quiero borrar este archivo» | False | out_of_scope | None | 0.9969 |
+| «» | False | empty_input | None | None |
+| «asdkj!!@#» | False | invalid_input | None | None |
 
 ## Limitaciones
 
-- Dataset reducido: 240 frases (tras deduplicar) y 10 intents; todas redactadas para el proyecto, la mitad variantes sintéticas.
-- Test pequeño (48 frases, 4-6 por clase) y ya inspeccionado parcialmente en la Fase 2: sus métricas tienen mucha varianza y son algo optimistas.
+- Dataset v2 (1.200 frases, 666 bases) redactado por el desarrollador con ayuda de IA para el proyecto: NO son instrucciones de estudiantes reales; el rendimiento con texto real puede ser menor.
+- La evaluación independiente la redactó el mismo tipo de autor (IA, a ciegas del dataset): puede compartir su sesgo de estilo y sus métricas pueden ser optimistas.
+- El test v1 (48 frases) se inspeccionó parcialmente en la Fase 2: es solo un conjunto de regresión histórico.
 - El modelo solo identifica el comando base: no extrae parámetros (nombres de archivo, rutas, opciones).
-- La probabilidad de LogisticRegression no garantiza que la entrada pertenezca al dominio: siempre reparte probabilidad entre las 10 clases. La abstención combina reglas léxicas y una cobertura de vocabulario heurística.
-- Los conjuntos OOD de calibración y evaluación son pequeños, sintéticos y redactados a mano; sus métricas no representan el tráfico real de estudiantes.
-- Las reglas de negación y multiacción son léxicas (español) y pueden fallar con formulaciones no previstas.
-- Frases sintéticas: el rendimiento con texto real de estudiantes puede ser menor.
+- La probabilidad de LogisticRegression no garantiza que la entrada pertenezca al dominio: siempre reparte probabilidad entre las 10 clases. La abstención combina reglas léxicas, cobertura de vocabulario y umbrales.
+- Las reglas de negación, multiacción y tareas no soportadas son léxicas (español) y pueden fallar con formulaciones no previstas.
+- Los conjuntos OOD (calibración 127 frases) son pequeños y redactados a mano.
+
+## Evaluación final (evaluate.py)
+
+| Conjunto | n | Accuracy clasif. | F1 macro clasif. | Aceptación | Abstención | Accuracy aceptadas | Aceptadas incorrectas / total | F1 macro tras abstención |
+|---|---|---|---|---|---|---|---|---|
+| test_v2 | 240 | 0.9542 | 0.9541 | 0.8542 | 0.1458 | 0.9854 | 0.0125 | 0.9057 |
+| independent_eval | 300 | 0.9667 | 0.9667 | 0.9500 | 0.0500 | 0.9860 | 0.0133 | 0.9604 |
+| test_v1 | 48 | 0.9583 | 0.9548 | 0.9583 | 0.0417 | 1.0000 | 0.0000 | 0.9766 |
+
+- ood_eval: abstención 0.9179, razón correcta 0.9104
+- ood_v1_evaluation: abstención 0.9000, razón correcta 0.8667
+
+Detalle: `educational_evaluation_report.md`.

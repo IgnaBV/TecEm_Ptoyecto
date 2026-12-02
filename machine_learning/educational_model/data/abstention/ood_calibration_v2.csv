@@ -1,0 +1,128 @@
+id,text,expected_reason,category,source
+ood2_cal_001,¿Va a llover este fin de semana en Sevilla?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_002,Hazme un resumen de la Revolución Francesa,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_003,¿Cuántos días tiene un año bisiesto?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_004,dime una receta de macarrones con tomate,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_005,¿Quién escribió el Quijote?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_006,¿Cuánto es el doce por ciento de 250?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_007,ponme una canción de reguetón,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_008,¿Cómo se dice ordenador en francés?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_009,Recomiéndame un libro para el verano,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_010,¿A qué hora abre la biblioteca?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_011,quiero pedir una pizza a domicilio,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_012,¿Qué equipo ganó la liga el año pasado?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_013,Escríbeme una carta de amor,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_014,¿Cómo aprendo a tocar la guitarra?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_015,dame consejos para dormir mejor,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_016,¿Cuál es el río más largo del mundo?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_017,Mándale un whatsapp a mi compañero de prácticas,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_018,¿Cuánto cuesta un billete de tren a Valencia?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_019,Baja el brillo del monitor,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_020,¿Me explicas la fotosíntesis?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_021,hazme los deberes de matemáticas,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_022,¿Cómo cambio la foto de perfil de Instagram?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_023,Busca en Google cómo hacer un currículum,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_024,¿Qué quiere decir la palabra resiliencia?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_025,Reserva una mesa para cuatro en un restaurante,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_026,¿Cuántos goles lleva Messi?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_027,Organízame el horario de estudio de la semana,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_028,¿Es mejor un portátil o un ordenador de sobremesa?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_029,cuéntame algo interesante sobre los pulpos,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_030,¿Qué película dan hoy en la tele?,out_of_scope,out_of_domain,authored_ood_v2
+ood2_cal_031,Instala el paquete git con apt,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_032,¿Cómo doy permisos de ejecución a un script?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_033,Busca dentro de los ficheros la palabra error,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_034,descomprime el archivo proyecto.zip,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_035,¿Cómo mato un proceso que se ha colgado?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_036,Cambia el propietario del fichero a root,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_037,¿Cuánto espacio libre queda en el disco?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_038,muéstrame la memoria RAM que se está usando,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_039,Conéctate por ssh al servidor de la universidad,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_040,¿Cómo creo un usuario nuevo en Linux?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_041,Actualiza todos los paquetes del sistema,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_042,haz ping a google.com,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_043,¿Qué versión del kernel tengo?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_044,Cuenta las líneas que tiene el fichero datos.csv,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_045,¿Cómo edito un archivo con nano?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_046,Crea un enlace simbólico a la carpeta datos,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_047,ordena alfabéticamente las líneas de nombres.txt,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_048,Busca en qué carpeta está el archivo config.yaml,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_049,¿Cómo veo el historial de comandos que he escrito?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_050,Programa una tarea con cron cada hora,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_051,Compara dos ficheros y dime las diferencias,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_052,Descarga la página web con wget,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_053,¿Cómo cambio mi contraseña de usuario?,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_054,muestra solo las diez primeras líneas del log,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_055,Reinicia el servicio de apache,out_of_scope,unsupported,authored_ood_v2
+ood2_cal_056,No quiero que borres el archivo notas.txt,out_of_scope,negative,authored_ood_v2
+ood2_cal_057,no crees ninguna carpeta nueva,out_of_scope,negative,authored_ood_v2
+ood2_cal_058,Nunca muevas mis fotos de sitio,out_of_scope,negative,authored_ood_v2
+ood2_cal_059,no necesito listar nada ahora,out_of_scope,negative,authored_ood_v2
+ood2_cal_060,No copies el informe todavía,out_of_scope,negative,authored_ood_v2
+ood2_cal_061,no quiero limpiar la consola,out_of_scope,negative,authored_ood_v2
+ood2_cal_062,No me muestres el contenido de ese fichero,out_of_scope,negative,authored_ood_v2
+ood2_cal_063,jamás elimines la carpeta de trabajos,out_of_scope,negative,authored_ood_v2
+ood2_cal_064,No quiero cambiar de carpeta,out_of_scope,negative,authored_ood_v2
+ood2_cal_065,no hace falta que crees el archivo,out_of_scope,negative,authored_ood_v2
+ood2_cal_066,No deseo borrar la pantalla,out_of_scope,negative,authored_ood_v2
+ood2_cal_067,tampoco quiero mover el documento,out_of_scope,negative,authored_ood_v2
+ood2_cal_068,No leas el archivo de contraseñas,out_of_scope,negative,authored_ood_v2
+ood2_cal_069,no entres en la carpeta privada,out_of_scope,negative,authored_ood_v2
+ood2_cal_070,No voy a crear ningún directorio,out_of_scope,negative,authored_ood_v2
+ood2_cal_071,nunca borres los ficheros de configuración,out_of_scope,negative,authored_ood_v2
+ood2_cal_072,No quiero duplicar ese archivo,out_of_scope,negative,authored_ood_v2
+ood2_cal_073,no elimines nada de la carpeta descargas,out_of_scope,negative,authored_ood_v2
+ood2_cal_074,No pienso renombrar el fichero,out_of_scope,negative,authored_ood_v2
+ood2_cal_075,no quiero ver los archivos ocultos,out_of_scope,negative,authored_ood_v2
+ood2_cal_076,Crea la carpeta datos y después copia el informe dentro,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_077,borra el archivo viejo y luego limpia la pantalla,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_078,lista los archivos y después entra en la carpeta src,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_079,Mueve el log a la carpeta logs y crea un archivo nuevo,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_080,lee el fichero notas.txt y luego bórralo,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_081,copia el archivo o muévelo a la carpeta backup,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_082,entra en proyectos y lista lo que hay,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_083,Crea un archivo vacío y después elimínalo,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_084,limpia la terminal y además crea una carpeta,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_085,renombra el fichero y también cópialo al escritorio,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_086,quiero crear una carpeta y entrar en ella,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_087,duplica la foto y luego borra la original,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_088,Lista la carpeta y lee el primer archivo,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_089,haz un fichero nuevo y muévelo a documentos,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_090,elimina la copia y limpia la consola,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_091,copia notas.txt y luego lee su contenido,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_092,crea el directorio web o borra el antiguo,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_093,Lee el informe y después muévelo a la carpeta leídos,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_094,navega a la carpeta fotos y elimina las repetidas,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_095,borra el log y también crea uno vacío,ambiguous,multi_intent,authored_ood_v2
+ood2_cal_096,haz algo con esta carpeta,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_097,necesito ayuda con un archivo,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_098,¿y ahora qué hago?,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_099,lo de antes otra vez,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_100,no me funciona,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_101,arregla esto,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_102,el fichero ese,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_103,¿qué hago con la terminal?,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_104,cosas de carpetas,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_105,tengo un lío con los documentos,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_106,ayúdame,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_107,¿qué pongo aquí?,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_108,gestiona mis archivos,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_109,el ejercicio 4 de la práctica,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_110,no entiendo nada de Linux,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_111,haz lo que tengas que hacer,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_112,algo con la carpeta de fotos,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_113,¿Esto cómo va?,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_114,el comando ese que dijo el profe,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_115,prepara todo para la práctica,low_confidence,ambiguous,authored_ood_v2
+ood2_cal_116,?!?!?!,invalid_input,invalid,authored_ood_v2
+ood2_cal_117,1234567 890,invalid_input,invalid,authored_ood_v2
+ood2_cal_118,bcdfg hjklm,invalid_input,invalid,authored_ood_v2
+ood2_cal_119,$$$ %%% &&&,invalid_input,invalid,authored_ood_v2
+ood2_cal_120,zzzzzzzzzz,invalid_input,invalid,authored_ood_v2
+ood2_cal_121,~~~ ^^^ ~~~,invalid_input,invalid,authored_ood_v2
+ood2_cal_122,:-) :-) :-),invalid_input,invalid,authored_ood_v2
+ood2_cal_123,qwrtp xcvbn,invalid_input,invalid,authored_ood_v2
+ood2_cal_124,#@!/*-+,invalid_input,invalid,authored_ood_v2
+ood2_cal_125,8888 9999 0000,invalid_input,invalid,authored_ood_v2
+ood2_cal_126,wwwww sssss,invalid_input,invalid,authored_ood_v2
+ood2_cal_127,----____----,invalid_input,invalid,authored_ood_v2

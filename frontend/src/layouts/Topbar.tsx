@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react'
 import { Link } from 'react-router'
 import { BrandLogo } from '../components/BrandLogo.tsx'
+import { AccountMenu } from '../components/AccountMenu.tsx'
 import { HeaderBackendStatus } from '../components/HeaderBackendStatus.tsx'
 
 interface TopbarProps {
@@ -26,8 +27,9 @@ export function Topbar({ controlsId, menuOpen, onOpenMenu }: TopbarProps) {
       <Link to="/" className="rounded-md" aria-label="RootQuest, ir a Inicio">
         <BrandLogo />
       </Link>
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-3">
         <HeaderBackendStatus />
+        <AccountMenu />
       </div>
     </header>
   )

@@ -1,15 +1,16 @@
 {
   "data_source": "synthetic",
   "generator": "machine_learning.adaptive_model.generate_dataset",
+  "generator_version": "2.0.0",
   "seed": 42,
-  "students": 80,
+  "students": 340,
   "sessions_per_student": [
-    6,
+    7,
     14
   ],
   "warmup_missions": [
     1,
-    4
+    8
   ],
   "total_missions": 40,
   "exercises_per_mission": 5,
@@ -19,33 +20,73 @@
     "avanzado": 0.25
   },
   "profile_skill_mean": {
-    "principiante": -1.0,
+    "principiante": -0.9,
     "intermedio": 0.0,
     "avanzado": 1.0
   },
-  "skill_sd": 0.35,
-  "success_logit": {
-    "b0": -1.0,
-    "b_skill": 1.2,
-    "b_difficulty": 0.9
-  },
+  "skill_sd": 0.45,
   "learning_curve": {
     "formula": "skill_t = skill_0 + lr_student * log1p(missions_completed)",
     "profile_learning_rate": {
-      "principiante": 0.75,
-      "intermedio": 0.55,
-      "avanzado": 0.35
+      "principiante": 0.7,
+      "intermedio": 0.5,
+      "avanzado": 0.3
     },
-    "learning_rate_sd": 0.12,
-    "learning_rate_min": 0.05
+    "learning_rate_sd": 0.1,
+    "learning_rate_min": 0.02
+  },
+  "needs_support": {
+    "probability_by_profile": {
+      "principiante": 0.3,
+      "intermedio": 0.1,
+      "avanzado": 0.02
+    },
+    "skill_shift": -1.0,
+    "learning_rate_factor": 0.5
+  },
+  "erratic": {
+    "probability": 0.15,
+    "dispersion_normal": [
+      4.0,
+      8.0
+    ],
+    "dispersion_erratic": [
+      1.0,
+      1.8
+    ],
+    "form_sd_normal": 0.3,
+    "form_sd_erratic": 0.6
+  },
+  "form_ar1": {
+    "rho": 0.6,
+    "formula": "form_t = rho * form_{t-1} + Normal(0, form_sd)"
+  },
+  "attempts_model": {
+    "formula": "y = min(1 + NegBin(r, mean = mu - 1), 10); mu - 1 = exp(c0 + c_diff*(difficulty-3) - c_skill*(skill_t + form_t))",
+    "c0": 0.55,
+    "c_diff": 0.5,
+    "c_skill": 0.8
+  },
+  "accuracy_model": {
+    "a0": 0.5,
+    "a_skill": 0.9,
+    "a_diff": 0.35
+  },
+  "time_model": {
+    "base_seconds": 150.0,
+    "difficulty": 0.2,
+    "skill": 0.2,
+    "attempts": 0.1,
+    "noise_sd": 0.3,
+    "pace_sd": 0.25
   },
   "difficulty_assignment": {
-    "base": 2.7,
-    "skill": 0.45,
-    "progress": 0.04,
-    "noise_sd": 0.8
+    "base": 3.0,
+    "skill": 0.25,
+    "progress": 0.02,
+    "noise_sd": 1.0
   },
-  "attempts_distribution": "geometric(p_success) clipped to [1, 10]",
+  "attempts_distribution": "1 + NegBin(r_student, mean) clipped to [1, 10] (10 = '10 o más')",
   "ranking_noise_sd": 0.3,
-  "rows": 767
+  "rows": 3581
 }

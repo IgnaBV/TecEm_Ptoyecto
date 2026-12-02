@@ -1,0 +1,411 @@
+{
+  "engine": "adaptive",
+  "versions": {
+    "v1": {
+      "version": "1.0.0",
+      "algorithm_id": "gradient_boosting_regressor",
+      "hyperparameters": {
+        "learning_rate": 0.1,
+        "loss": "huber",
+        "max_depth": 2,
+        "min_samples_leaf": 20,
+        "n_estimators": 100,
+        "random_state": 42
+      },
+      "features": [
+        "missions_completed",
+        "accuracy",
+        "average_attempts",
+        "average_time_seconds",
+        "current_streak",
+        "difficulty",
+        "progress_rate"
+      ],
+      "sample_weighting": "uniform (v1)",
+      "sha256": "92ef58e12974040e7adae1e48dc115c5fc126dd2efde11958f4c7f6ebad19a2a"
+    },
+    "v2": {
+      "version": "2.0.0",
+      "algorithm_id": "gradient_boosting_regressor",
+      "hyperparameters": {
+        "learning_rate": 0.03,
+        "max_depth": 2,
+        "min_samples_leaf": 40,
+        "n_estimators": 200,
+        "subsample": 0.8,
+        "loss": "squared_error",
+        "random_state": 42
+      },
+      "features": [
+        "missions_completed",
+        "accuracy",
+        "average_attempts",
+        "average_time_seconds",
+        "current_streak",
+        "difficulty",
+        "progress_rate"
+      ],
+      "sample_weighting": "uniform",
+      "sha256": "d00e2e7f61ae0252eec82d5af5a0555f025bf60c496bd7bc410bac7db6b2a220"
+    }
+  },
+  "warnings": [
+    "DATOS SINTÉTICOS: ambas versiones se entrenaron y evalúan con simulaciones, no con estudiantes reales.",
+    "La v1 se entrenó con la distribución del generador v1 (767 filas, 80 estudiantes, objetivo geométrico). El test v2 no existía para la v1 y sigue la distribución del generador v2.",
+    "La v2 se entrenó con el generador v2: el test v1 también está fuera de su distribución de entrenamiento.",
+    "Los student_id se repiten entre generadores, pero son estudiantes simulados distintos: ningún estudiante del test v1 está en el train v2 ni viceversa.",
+    "La CV de cada versión procede de su propio reporte y se calculó sobre SU train (distinto en v1 y v2): no es comparable directamente. La v1 seleccionó por MAE con predicción cruda; la v2 por RMSE con predicción recortada."
+  ],
+  "evaluation": "Predicción recortada a [1, 10], sin ponderar. Error = predicho − real.",
+  "sets": {
+    "test_v1": {
+      "file": "v1/processed/test.csv",
+      "sha256": "121728c4029a3b605eba12a0e48a59feb5b78c22fef40de7a3a1e95477fe49af",
+      "n_rows": 147,
+      "n_students": 16,
+      "v1": {
+        "metrics": {
+          "rmse": 1.920063,
+          "mae": 1.202458,
+          "r2": 0.26164,
+          "medae": 0.712418,
+          "bias": -0.283744
+        },
+        "segments": {
+          "1-2": {
+            "n": 113,
+            "mae": 0.654055,
+            "rmse": 0.79081,
+            "bias": 0.53098,
+            "share_underestimated": 0.159292,
+            "mean_true": 1.327434,
+            "mean_pred": 1.858414
+          },
+          "3-5": {
+            "n": 20,
+            "mae": 1.449347,
+            "rmse": 1.664356,
+            "bias": -1.392249,
+            "share_underestimated": 0.95,
+            "mean_true": 3.7,
+            "mean_pred": 2.307751
+          },
+          "6-10": {
+            "n": 14,
+            "mae": 5.276156,
+            "rmse": 5.450206,
+            "bias": -5.276156,
+            "share_underestimated": 1.0,
+            "mean_true": 8.357143,
+            "mean_pred": 3.080987
+          }
+        }
+      },
+      "v2": {
+        "metrics": {
+          "rmse": 1.914622,
+          "mae": 1.235721,
+          "r2": 0.265819,
+          "medae": 0.78529,
+          "bias": -0.18397
+        },
+        "segments": {
+          "1-2": {
+            "n": 113,
+            "mae": 0.729191,
+            "rmse": 0.896255,
+            "bias": 0.61196,
+            "share_underestimated": 0.159292,
+            "mean_true": 1.327434,
+            "mean_pred": 1.939393
+          },
+          "3-5": {
+            "n": 20,
+            "mae": 1.381609,
+            "rmse": 1.664416,
+            "bias": -1.228741,
+            "share_underestimated": 0.9,
+            "mean_true": 3.7,
+            "mean_pred": 2.471259
+          },
+          "6-10": {
+            "n": 14,
+            "mae": 5.115731,
+            "rmse": 5.296183,
+            "bias": -5.115731,
+            "share_underestimated": 1.0,
+            "mean_true": 8.357143,
+            "mean_pred": 3.241412
+          }
+        }
+      }
+    },
+    "test_v2": {
+      "file": "data/processed/test.csv",
+      "sha256": "aedebf2627cb4c8e9a6afa8560120ed8acbfcda4d1d948ad9429cb92b0c73a8e",
+      "n_rows": 715,
+      "n_students": 68,
+      "v1": {
+        "metrics": {
+          "rmse": 1.63555,
+          "mae": 1.104969,
+          "r2": 0.167568,
+          "medae": 0.774863,
+          "bias": -0.134501
+        },
+        "segments": {
+          "1-2": {
+            "n": 512,
+            "mae": 0.756863,
+            "rmse": 0.959697,
+            "bias": 0.565706,
+            "share_underestimated": 0.197266,
+            "mean_true": 1.359375,
+            "mean_pred": 1.925081
+          },
+          "3-5": {
+            "n": 157,
+            "mae": 1.21743,
+            "rmse": 1.455099,
+            "bias": -1.110875,
+            "share_underestimated": 0.898089,
+            "mean_true": 3.579618,
+            "mean_pred": 2.468742
+          },
+          "6-10": {
+            "n": 46,
+            "mae": 4.595706,
+            "rmse": 4.909314,
+            "bias": -4.595706,
+            "share_underestimated": 1.0,
+            "mean_true": 7.521739,
+            "mean_pred": 2.926033
+          }
+        }
+      },
+      "v2": {
+        "metrics": {
+          "rmse": 1.421894,
+          "mae": 1.016425,
+          "r2": 0.370848,
+          "medae": 0.757467,
+          "bias": 0.035437
+        },
+        "segments": {
+          "1-2": {
+            "n": 512,
+            "mae": 0.743197,
+            "rmse": 0.922152,
+            "bias": 0.625911,
+            "share_underestimated": 0.158203,
+            "mean_true": 1.359375,
+            "mean_pred": 1.985286
+          },
+          "3-5": {
+            "n": 157,
+            "mae": 1.192936,
+            "rmse": 1.402988,
+            "bias": -0.872814,
+            "share_underestimated": 0.828025,
+            "mean_true": 3.579618,
+            "mean_pred": 2.706804
+          },
+          "6-10": {
+            "n": 46,
+            "mae": 3.455135,
+            "rmse": 3.904156,
+            "bias": -3.436896,
+            "share_underestimated": 0.978261,
+            "mean_true": 7.521739,
+            "mean_pred": 4.084844
+          }
+        }
+      }
+    }
+  },
+  "cv_from_reports": {
+    "v1": {
+      "available": true,
+      "source": "reports/versions/adaptive/1.0.0",
+      "prediction": "cruda",
+      "selection_metric": "mae",
+      "rmse": {
+        "mean": 1.658576,
+        "std": 0.199365
+      },
+      "mae": {
+        "mean": 1.10872,
+        "std": 0.078019
+      },
+      "r2": {
+        "mean": 0.124658,
+        "std": 0.023904
+      },
+      "segments_oof": null,
+      "baselines": {
+        "dummy_median": {
+          "mae": {
+            "mean": 1.109067,
+            "std": 0.106284
+          }
+        }
+      }
+    },
+    "v2": {
+      "available": true,
+      "source": "reports/versions/adaptive/2.0.0",
+      "prediction": "recortada",
+      "selection_metric": "rmse",
+      "rmse": {
+        "mean": 1.555993,
+        "std": 0.116699
+      },
+      "mae": {
+        "mean": 1.091351,
+        "std": 0.080266
+      },
+      "r2": {
+        "mean": 0.281035,
+        "std": 0.033236
+      },
+      "segments_oof": {
+        "1-2": {
+          "n": 2007,
+          "mae": 0.781527,
+          "rmse": 1.033549,
+          "bias": 0.672224,
+          "share_underestimated": 0.158944,
+          "mean_true": 1.372197,
+          "mean_pred": 2.044421
+        },
+        "3-5": {
+          "n": 665,
+          "mae": 1.201989,
+          "rmse": 1.420353,
+          "bias": -0.913262,
+          "share_underestimated": 0.833083,
+          "mean_true": 3.57594,
+          "mean_pred": 2.662678
+        },
+        "6-10": {
+          "n": 194,
+          "mae": 3.915318,
+          "rmse": 4.237843,
+          "bias": -3.915318,
+          "share_underestimated": 1.0,
+          "mean_true": 7.685567,
+          "mean_pred": 3.770249
+        }
+      },
+      "baselines": {
+        "dummy_median": {
+          "rmse": {
+            "mean": 1.865982,
+            "std": 0.168841
+          },
+          "mae": {
+            "mean": 1.190301,
+            "std": 0.079864
+          },
+          "r2": {
+            "mean": -0.030958,
+            "std": 0.019814
+          }
+        },
+        "dummy_mean": {
+          "rmse": {
+            "mean": 1.843711,
+            "std": 0.146844
+          },
+          "mae": {
+            "mean": 1.316539,
+            "std": 0.051721
+          },
+          "r2": {
+            "mean": -0.007987,
+            "std": 0.011747
+          }
+        },
+        "linear_regression": {
+          "rmse": {
+            "mean": 1.558814,
+            "std": 0.11237
+          },
+          "mae": {
+            "mean": 1.090821,
+            "std": 0.081839
+          },
+          "r2": {
+            "mean": 0.278033,
+            "std": 0.037002
+          }
+        }
+      }
+    }
+  },
+  "v1_config_retrained_on_v2_train_cv": {
+    "algorithm_id": "gradient_boosting_regressor",
+    "params": {
+      "learning_rate": 0.1,
+      "loss": "huber",
+      "max_depth": 2,
+      "min_samples_leaf": 20,
+      "n_estimators": 100
+    },
+    "rmse": {
+      "mean": 1.587012,
+      "std": 0.113056
+    },
+    "mae": {
+      "mean": 1.074604,
+      "std": 0.07993
+    },
+    "r2": {
+      "mean": 0.252004,
+      "std": 0.028468
+    },
+    "segments_oof": {
+      "1-2": {
+        "n": 2007,
+        "mae": 0.692716,
+        "rmse": 0.918712,
+        "bias": 0.551866,
+        "share_underestimated": 0.186846,
+        "mean_true": 1.372197,
+        "mean_pred": 1.924063
+      },
+      "3-5": {
+        "n": 665,
+        "mae": 1.295936,
+        "rmse": 1.515134,
+        "bias": -1.099876,
+        "share_underestimated": 0.887218,
+        "mean_true": 3.57594,
+        "mean_pred": 2.476064
+      },
+      "6-10": {
+        "n": 194,
+        "mae": 4.264133,
+        "rmse": 4.555547,
+        "bias": -4.262614,
+        "share_underestimated": 0.994845,
+        "mean_true": 7.685567,
+        "mean_pred": 3.422954
+      }
+    }
+  },
+  "promotion_check": {
+    "rule": "Contrato §5: RMSE de CV de v2 < todos los baselines; RMSE de v2 < v1 en los conjuntos comunes; menor subestimación en 6-10 (sesgo menos negativo y % subestimado no mayor) en ambos; y el MAE 1-2 de v2 no supera en más de un 25% al de v1 en ambos.",
+    "criteria": {
+      "cv_rmse_beats_all_baselines": true,
+      "rmse_improves_on_test_v1": true,
+      "reduces_6_10_underestimation_on_test_v1": true,
+      "seg_1_2_not_degraded_on_test_v1": true,
+      "rmse_improves_on_test_v2": true,
+      "reduces_6_10_underestimation_on_test_v2": true,
+      "seg_1_2_not_degraded_on_test_v2": true
+    },
+    "meets_all": true,
+    "decision": "La decisión de promover la toma el responsable de la fase; este script NO promueve."
+  }
+}

@@ -24,7 +24,9 @@ import numpy as np
 import pandas as pd
 
 from machine_learning.adaptive_model import generate_dataset as gen
-from machine_learning.common.paths import ADAPTIVE_PROCESSED_DIR, ADAPTIVE_RAW, REPORTS_DIR
+from machine_learning.adaptive_model import separability as sep
+from machine_learning.common.model_versions import report_dir
+from machine_learning.common.paths import ADAPTIVE_PROCESSED_DIR, ADAPTIVE_RAW
 from machine_learning.common.reporting import (
     describe_numeric,
     markdown_table,
@@ -42,6 +44,26 @@ from machine_learning.common.splitting import (
 )
 
 DType = Literal["str", "int", "float", "bool"]
+
+DATASET_VERSION = "2.0.0"
+# Fase 3.1: el reporte del dataset va a la carpeta de su versión, nunca a la raíz de reports/.
+DEFAULT_REPORTS_DIR = report_dir("adaptive", DATASET_VERSION)
+
+GENERATOR_CHANGES_V2: list[str] = [
+    "Tamaño: 340 estudiantes (v1: 80) con 7-14 sesiones registradas (v1: 6-14) y 1-8 misiones de calentamiento "
+    "(v1: 1-4).",
+    "Objetivo: 1 + NegBin(r, media = mu - 1) recortado a [1, 10] (v1: geométrica, que es el caso r = 1, el más "
+    "ruidoso). mu - 1 = exp(0.55 + 0.50*(difficulty-3) - 0.80*(habilidad_t + forma_t)).",
+    "Efectos aleatorios por estudiante: habilidad inicial (sd 0.45), velocidad de aprendizaje, ritmo propio en el "
+    "tiempo (sd 0.25 en log, independiente de la habilidad) y dispersión propia r.",
+    "Estudiantes que requieren más apoyo (latente, 30 % / 10 % / 2 % por perfil): habilidad inicial -1.0 y "
+    "aprendizaje x0.5. No se fuerzan intentos: solo cambia el parámetro latente y su historial lo refleja.",
+    "Estudiantes erráticos (latente, 15 %): r ~ U(1, 1.8) (frente a U(4, 8)) y forma diaria más variable.",
+    "Rachas: forma latente AR(1) por estudiante (rho 0.6), no observable; current_streak la refleja en parte.",
+    "Dificultad: round(N(3.0 + 0.25*habilidad_0 + 0.02*(misiones - 10), 1.0)) en [1, 5]: distribución más ancha "
+    "y menos adaptada a la habilidad que en la v1.",
+    "Mismo esquema de columnas, is_synthetic = True y semilla fija (42).",
+]
 
 
 @dataclass(frozen=True)
@@ -312,14 +334,63 @@ def _load_provenance(input_path: Path) -> dict[str, Any]:
     return {"data_source": "synthetic", "note": f"No se encontró {meta_path.name}; parámetros desconocidos."}
 
 
-def build_report(df: pd.DataFrame, train: pd.DataFrame, test: pd.DataFrame, input_path: Path) -> dict[str, Any]:
+SEGMENT_BINS: list[tuple[str, int, int]] = [("1-2", 1, 2), ("3-5", 3, 5), ("6-10", 6, 10)]
+
+
+def target_segments(df: pd.DataFrame, train: pd.DataFrame, test: pd.DataFrame) -> dict[str, Any]:
+    """Filas por segmento del objetivo (1-2, 3-5, 6-10) en total, train y test, y estudiantes con 6-10."""
+    out: dict[str, Any] = {}
+    for name, part in (("all", df), ("train", train), ("test", test)):
+        y = part[TARGET_COLUMN]
+        out[name] = {
+            seg: {"n": int(((y >= lo) & (y <= hi)).sum()), "share": float(((y >= lo) & (y <= hi)).mean())}
+            for seg, lo, hi in SEGMENT_BINS
+        }
+    hard_students = df.loc[df[TARGET_COLUMN] >= 6, "student_id"]
+    out["students_with_any_6_10"] = int(hard_students.nunique())
+    out["students_with_ge2_6_10"] = int((hard_students.value_counts() >= 2).sum())
+    out["skewness"] = float(df[TARGET_COLUMN].skew())
+    out["mean"] = float(df[TARGET_COLUMN].mean())
+    out["median"] = float(df[TARGET_COLUMN].median())
+    return out
+
+
+def separability_from_generator(
+    df: pd.DataFrame, train: pd.DataFrame, test: pd.DataFrame, provenance: dict[str, Any]
+) -> dict[str, Any]:
+    """Regenera el estado latente con la semilla de la procedencia y analiza la separabilidad.
+
+    Solo se hace si el CSV coincide (tras el redondeo del CSV) con lo que produce el
+    generador con esa semilla; si no, el análisis no está disponible.
+    """
+    if provenance.get("generator_version") != gen.GENERATOR_VERSION or "seed" not in provenance:
+        return {"available": False, "reason": "procedencia sin generator_version 2.0.0 o sin semilla"}
+    regen, latent = gen.generate_with_latent(int(provenance["seed"]), int(provenance["students"]))
+    same = (
+        len(regen) == len(df)
+        and (regen["session_id"].to_numpy() == df["session_id"].to_numpy()).all()
+        and np.allclose(regen[FEATURE_COLUMNS].to_numpy(float), df[FEATURE_COLUMNS].to_numpy(float), atol=1e-6)
+        and (regen[TARGET_COLUMN].to_numpy() == df[TARGET_COLUMN].to_numpy()).all()
+    )
+    if not same:
+        return {"available": False, "reason": "el CSV no coincide con el generador para esa semilla"}
+    return {"available": True, **sep.analyze(df, latent, set(train["student_id"]), set(test["student_id"]))}
+
+
+def build_report(
+    df: pd.DataFrame, train: pd.DataFrame, test: pd.DataFrame, input_path: Path, with_separability: bool = True
+) -> dict[str, Any]:
     validations = run_validations(df)
+    provenance = _load_provenance(input_path)
     return {
         "dataset": "adaptive_model / student_performance",
+        "dataset_version": provenance.get("generator_version", "1.0.0"),
         "data_source": "SYNTHETIC",
         "warning": "DATOS SINTÉTICOS generados por simulación; no proceden de estudiantes reales.",
-        "provenance": _load_provenance(input_path),
+        "provenance": provenance,
+        "generator_changes_v2": GENERATOR_CHANGES_V2,
         "summary": describe(df),
+        "target_segments": target_segments(df, train, test),
         "split": {
             "method": "GroupShuffleSplit por student_id (machine_learning.common.splitting.group_split)",
             "seed": DEFAULT_SEED,
@@ -339,6 +410,8 @@ def build_report(df: pd.DataFrame, train: pd.DataFrame, test: pd.DataFrame, inpu
         "missing_values": missing_values(df),
         "duplicates": validations["duplicates"],
         "validations": validations,
+        "separability": separability_from_generator(df, train, test, provenance) if with_separability
+        else {"available": False, "reason": "desactivado"},
     }
 
 
@@ -355,16 +428,22 @@ def render_markdown(report: dict[str, Any]) -> str:
         "# Reporte del dataset adaptativo (student_performance)",
         "",
         "> **DATOS SINTÉTICOS.** Generados por simulación; no proceden de estudiantes reales. "
-        "Este reporte describe el dataset: no contiene métricas de ningún modelo (el entrenamiento es la Fase 3).",
+        "Este reporte describe el dataset: no contiene métricas de ningún modelo entrenado.",
         "",
         "## Procedencia",
         "",
+        f"- Versión del dataset: `{report.get('dataset_version', '?')}`",
         f"- Origen: `{prov.get('data_source')}` · generador `{prov.get('generator', '?')}`",
         f"- Semilla: `{prov.get('seed', '?')}` · estudiantes: `{prov.get('students', '?')}` · "
         f"sesiones por estudiante: `{prov.get('sessions_per_student', '?')}` · misiones del temario: "
         f"`{prov.get('total_missions', '?')}`",
         f"- Proporciones de perfil: `{prov.get('profile_proportions', '?')}`",
-        f"- Objetivo simulado: `{prov.get('attempts_distribution', '?')}`; logit de éxito `{prov.get('success_logit', '?')}`",
+        f"- Objetivo simulado: `{prov.get('attempts_distribution', '?')}`",
+        f"- Modelo de intentos: `{prov.get('attempts_model', prov.get('success_logit', '?'))}`",
+        "",
+        "## Cambios del generador v2 (frente a la v1 congelada en `data/v1/`)",
+        "",
+        *[f"- {c}" for c in report.get("generator_changes_v2", [])],
         "",
         "## Tamaño",
         "",
@@ -484,13 +563,100 @@ def render_markdown(report: dict[str, Any]) -> str:
             ],
         ),
     ]
+    lines += _render_segments(report) + _render_separability(report.get("separability", {}))
     return "\n".join(lines)
+
+
+def _render_segments(report: dict[str, Any]) -> list[str]:
+    ts = report.get("target_segments")
+    if not ts:
+        return []
+    rows = [[seg, *(f"{ts[p][seg]['n']} ({ts[p][seg]['share']:.1%})" for p in ("all", "train", "test"))]
+            for seg, _, _ in SEGMENT_BINS]
+    return [
+        "",
+        "## Segmentos del objetivo",
+        "",
+        markdown_table(["Segmento", "Total", "Train", "Test"], rows),
+        "",
+        f"Media {ts['mean']:.3f}, mediana {ts['median']:.1f}, asimetría {ts['skewness']:.3f}. Estudiantes con al menos "
+        f"una sesión de 6-10 intentos: {ts['students_with_any_6_10']}; con dos o más: {ts['students_with_ge2_6_10']}.",
+    ]
+
+
+def _render_separability(s: dict[str, Any]) -> list[str]:
+    out = ["", "## Separabilidad de los casos difíciles y techo de Bayes", ""]
+    if not s.get("available"):
+        return out + [f"No disponible: {s.get('reason', '?')}."]
+    o = s["oracle_bayes_ceiling"]
+    fc = s["feature_ceiling_train_cv"]
+    out += [
+        s["note"],
+        "",
+        "### Techo de error",
+        "",
+        markdown_table(
+            ["Predictor", "Conjunto", "RMSE", "MAE", "R²", "AUC y≥6", "Sesgo 6-10"],
+            [
+                ["Oráculo E[y | latente] (techo absoluto)", k, _fmt(o[k]["rmse"]), _fmt(o[k]["mae"]), _fmt(o[k]["r2"]),
+                 _fmt(o[k]["auc_ge6"]), _fmt(o[k]["segments"]["6-10"].get("bias"))]
+                for k in ("all", "train", "test")
+            ] + [
+                ["GBR(7 features) ajustado a E[y|latente], CV", "train", _fmt(fc["rmse"]), _fmt(fc["mae"]),
+                 _fmt(fc["r2"]), _fmt(fc["auc_ge6"]), _fmt(fc["segments"]["6-10"].get("bias"))],
+            ],
+        ),
+        "",
+        f"- Varianza de y: {_fmt(o['all']['var_y'])}; varianza condicional media Var[y | latente]: "
+        f"{_fmt(o['all']['mean_conditional_variance'])} → {o['all']['irreducible_share_of_variance']:.1%} de la "
+        "varianza es ruido irreducible del generador (ningún modelo puede explicarla).",
+        f"- Las 7 features recuperan un R² de {_fmt(fc['r2_vs_latent_expectation'])} de la esperanza latente "
+        "(el resto depende de la forma diaria AR(1) y de parámetros no observables).",
+        "- Incluso el oráculo subestima en media el segmento 6-10: es un efecto de regresión a la media, porque esos "
+        "valores incluyen ruido positivo que no es predecible.",
+        f"- {fc['method']}",
+        "",
+        "### Features frente a casos difíciles (y ≥ 6)",
+        "",
+        markdown_table(
+            ["Feature", "Pearson y", "Spearman y", "Pearson 1[y≥6]", "AUC y≥6", "Media 1-2", "Media 3-5", "Media 6-10"],
+            [
+                [f, _fmt(r["pearson_y"]), _fmt(r["spearman_y"]), _fmt(r["pearson_ge6"]), _fmt(r["auc_ge6"]),
+                 *(_fmt(s["feature_separability"]["means_by_segment"][seg][f]) for seg in ("1-2", "3-5", "6-10"))]
+                for f, r in s["feature_separability"]["per_feature"].items()
+            ],
+        ),
+        "",
+        "### Composición latente por segmento",
+        "",
+        markdown_table(
+            ["Segmento", "n", "% requiere apoyo", "% errático", "Por perfil"],
+            [
+                [seg, c["n"], f"{c['share_needs_support']:.1%}", f"{c['share_erratic']:.1%}", c["by_profile"]]
+                for seg, c in s["latent_composition"].items() if seg != "students"
+            ],
+        ),
+        "",
+        f"Estudiantes: {s['latent_composition']['students']['total']}; requieren apoyo "
+        f"{s['latent_composition']['students']['needs_support']}; erráticos "
+        f"{s['latent_composition']['students']['erratic']}.",
+        "",
+        "### Ausencia de relación determinista",
+        "",
+    ]
+    nd = s["near_duplicate_variability"]
+    out.append(
+        f"Agrupando filas con features casi idénticas ({nd['binning']}): {nd['groups_ge2']} grupos con ≥ 2 filas "
+        f"({nd['rows_in_groups_ge2']} filas); en el {nd['share_groups_with_varying_y']:.1%} de ellos el objetivo "
+        f"varía (desviación media dentro del grupo {_fmt(nd['mean_within_group_std'])})."
+    )
+    return out
 
 
 def run_pipeline(
     input_path: Path = ADAPTIVE_RAW,
     processed_dir: Path = ADAPTIVE_PROCESSED_DIR,
-    reports_dir: Path = REPORTS_DIR,
+    reports_dir: Path = DEFAULT_REPORTS_DIR,
 ) -> dict[str, Any]:
     """Carga, valida, divide y escribe train/test y los reportes. Devuelve el reporte."""
     df = pd.read_csv(input_path)
@@ -511,7 +677,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Preprocesa el dataset SINTÉTICO del motor adaptativo.")
     parser.add_argument("--input", type=Path, default=ADAPTIVE_RAW)
     parser.add_argument("--processed-dir", type=Path, default=ADAPTIVE_PROCESSED_DIR)
-    parser.add_argument("--reports-dir", type=Path, default=REPORTS_DIR)
+    parser.add_argument("--reports-dir", type=Path, default=DEFAULT_REPORTS_DIR)
     args = parser.parse_args(argv)
     report = run_pipeline(args.input, args.processed_dir, args.reports_dir)
     sp = report["split"]

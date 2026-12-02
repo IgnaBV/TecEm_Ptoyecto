@@ -38,6 +38,8 @@ def test_group_kfold_folds_are_clean_and_representative(train: pd.DataFrame) -> 
         # Cada validación contiene casos con dificultades y casos fáciles.
         assert (val[pp.TARGET_COLUMN] >= STRUGGLE_THRESHOLD).sum() >= 10
         assert (val[pp.TARGET_COLUMN] == 1).sum() >= 10
+        # v2: cada validación tiene casos 6-10 suficientes para medir el sesgo de ese segmento.
+        assert (val[pp.TARGET_COLUMN] >= 6).sum() >= 15
 
 
 def test_struggling_examples_are_represented() -> None:

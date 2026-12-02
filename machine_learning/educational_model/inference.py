@@ -16,9 +16,12 @@ from sklearn.pipeline import Pipeline
 from machine_learning.common.artifacts import ArtifactError, load_artifact
 from machine_learning.common.paths import EDUCATIONAL_METADATA_FILE, EDUCATIONAL_MODEL_FILE
 from machine_learning.educational_model.abstention import (
-    MESSAGES,
+    MESSAGES_V1,
+    RULES_V1,
+    RULES_VERSIONS,
     AbstentionThresholds,
     VocabularyView,
+    abstention_message,
     decide,
     text_signals,
 )
@@ -44,6 +47,22 @@ class EducationalPredictor:
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise ArtifactError("metadata_invalid") from exc
+        # Fase 3.1: parámetros nuevos opcionales. Si faltan (artefacto v1) se usa el
+        # comportamiento de la v1: reglas léxicas v1, sin umbrales por clase y mensajes v1.
+        abst = metadata["abstention"]
+        self.rules_version: str = str(abst.get("rules_version", RULES_V1))
+        self.messages_version: str = str(abst.get("messages_version", MESSAGES_V1))
+        per_class = abst.get("min_confidence_by_class") or None
+        if self.rules_version not in RULES_VERSIONS:
+            raise ArtifactError("metadata_invalid")
+        try:
+            self.min_confidence_by_class: dict[str, float] | None = (
+                {str(k): float(v) for k, v in per_class.items()} if per_class else None
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ArtifactError("metadata_invalid") from exc
+        if self.min_confidence_by_class and not set(self.min_confidence_by_class) <= set(classes):
+            raise ArtifactError("metadata_invalid")
         self.pipeline = pipeline
         self.metadata = metadata
         self.version: str = str(metadata.get("version", ""))
@@ -64,7 +83,7 @@ class EducationalPredictor:
 
     def predict(self, text: str) -> dict[str, Any]:
         original = "" if text is None else str(text)
-        signals = text_signals(original, self._vocab)
+        signals = text_signals(original, self._vocab, self.rules_version)
         proba: np.ndarray | None = None
         candidates: list[dict[str, Any]] = []
         if signals.pre_reason is None:
@@ -78,7 +97,7 @@ class EducationalPredictor:
                 }
                 for i in order
             ]
-        reason = decide(signals, proba, self.thresholds)
+        reason = decide(signals, proba, self.thresholds, self.min_confidence_by_class, self.classes)
         confidence = None if proba is None else round(float(proba.max()), 4)
         if reason is not None:
             return {
@@ -91,7 +110,12 @@ class EducationalPredictor:
                 "explanation": None,
                 "syntax": None,
                 "example": None,
-                "message": MESSAGES[reason],
+                "message": abstention_message(
+                    reason,
+                    signals,
+                    [CATALOG[c["intent"]]["description"] for c in candidates],
+                    self.messages_version,
+                ),
                 "candidates": candidates,
             }
         intent = candidates[0]["intent"]

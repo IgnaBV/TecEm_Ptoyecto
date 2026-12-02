@@ -23,3 +23,13 @@ ADAPTIVE_MODEL_FILE = TRAINED_MODELS_DIR / "adaptive_model.joblib"
 ADAPTIVE_METADATA_FILE = TRAINED_MODELS_DIR / "adaptive_metadata.json"
 EDUCATIONAL_TRAINING_REPORT = REPORTS_DIR / "educational_training_report"  # + .json / .md
 ADAPTIVE_TRAINING_REPORT = REPORTS_DIR / "adaptive_training_report"  # + .json / .md
+
+# Fase 3.1: versiones (ver common/model_versions.py y docs/CONTRACT_PHASE3_1.md)
+MODEL_VERSIONS_DIR = TRAINED_MODELS_DIR / "versions"  # versions/<engine>/<X.Y.Z>/
+REPORT_VERSIONS_DIR = REPORTS_DIR / "versions"  # versions/<engine>/<X.Y.Z>/
+COMPARISONS_DIR = REPORTS_DIR / "comparisons"  # <engine>_v1_vs_v2.{json,md}
+EDUCATIONAL_V1_DATA_DIR = EDUCATIONAL_DIR / "data" / "v1"  # copia congelada de la Fase 3
+ADAPTIVE_V1_DATA_DIR = ADAPTIVE_DIR / "data" / "v1"  # copia congelada de la Fase 3
+EDUCATIONAL_ABSTENTION_DIR = EDUCATIONAL_DIR / "data" / "abstention"
+# Evaluación independiente: NUNCA se lee en entrenamiento, selección ni calibración.
+EDUCATIONAL_EVALUATION_DIR = EDUCATIONAL_DIR / "data" / "evaluation"

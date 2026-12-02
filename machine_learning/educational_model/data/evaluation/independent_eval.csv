@@ -1,0 +1,301 @@
+id,text,intent,command,source,group_id
+eval_0001,Crea una carpeta llamada proyectos,crear_directorio,mkdir,authored_eval_blind,eval_g001
+eval_0002,necesito un directorio nuevo que se llame fotos_viaje,crear_directorio,mkdir,authored_eval_blind,eval_g002
+eval_0003,¿Cómo hago una carpeta nueva en la terminal?,crear_directorio,mkdir,authored_eval_blind,eval_g003
+eval_0004,"oye, hazme un directorio para las prácticas de redes",crear_directorio,mkdir,authored_eval_blind,eval_g004
+eval_0005,Quiero generar una carpeta vacía con el nombre backup2024,crear_directorio,mkdir,authored_eval_blind,eval_g005
+eval_0006,"a ver, cómo se crea un directorio desde consola",crear_directorio,mkdir,authored_eval_blind,eval_g006
+eval_0007,"Por favor, cree usted una nueva carpeta denominada informes",crear_directorio,mkdir,authored_eval_blind,eval_g007
+eval_0008,Ayúdame a crear una carpeta nueva para el laboratorio,crear_directorio,mkdir,authored_eval_blind,eval_g008
+eval_0009,nesecito crear una carpta que se llame tareas,crear_directorio,mkdir,authored_eval_blind,eval_g009
+eval_0010,Me gustaría tener un nuevo directorio para guardar mis apuntes,crear_directorio,mkdir,authored_eval_blind,eval_g010
+eval_0011,haz un directorio llamado musica,crear_directorio,mkdir,authored_eval_blind,eval_g011
+eval_0012,¿Qué comando sirve para crear carpetas?,crear_directorio,mkdir,authored_eval_blind,eval_g012
+eval_0013,porfa crea un folder llamado clientes,crear_directorio,mkdir,authored_eval_blind,eval_g013
+eval_0014,Genera los directorios intermedios de la ruta datos/2025/enero si faltan,crear_directorio,mkdir,authored_eval_blind,eval_g014
+eval_0015,crear directorio videos,crear_directorio,mkdir,authored_eval_blind,eval_g015
+eval_0016,Quisiera organizar mis cosas: hazme una carpeta que se llame documentos_viejos,crear_directorio,mkdir,authored_eval_blind,eval_g016
+eval_0017,dime cómo creo una carpeta en linux,crear_directorio,mkdir,authored_eval_blind,eval_g017
+eval_0018,cra un directorio llamado logs,crear_directorio,mkdir,authored_eval_blind,eval_g018
+eval_0019,"Necesito una carpeta nueva aquí mismo, se va a llamar pruebas",crear_directorio,mkdir,authored_eval_blind,eval_g019
+eval_0020,¿Puedes crear el directorio /home/ana/scripts?,crear_directorio,mkdir,authored_eval_blind,eval_g020
+eval_0021,hazme una carpeta para el proyecto final porfa,crear_directorio,mkdir,authored_eval_blind,eval_g021
+eval_0022,"Antes de empezar quiero tener una carpeta llamada entregas, créala",crear_directorio,mkdir,authored_eval_blind,eval_g022
+eval_0023,directorio nuevo: assets,crear_directorio,mkdir,authored_eval_blind,eval_g023
+eval_0024,"¿Cómo podría crear una carpeta con espacios en el nombre, tipo ""mis fotos""?",crear_directorio,mkdir,authored_eval_blind,eval_g024
+eval_0025,ocupo una carpeta nueva que se llame tmp_trabajo,crear_directorio,mkdir,authored_eval_blind,eval_g025
+eval_0026,Añade un directorio que se llame config en la carpeta actual,crear_directorio,mkdir,authored_eval_blind,eval_g026
+eval_0027,"Crea una carpeta nueva llamada api, todavía no existe",crear_directorio,mkdir,authored_eval_blind,eval_g027
+eval_0028,creame una carpeta q se llame examenes,crear_directorio,mkdir,authored_eval_blind,eval_g028
+eval_0029,Haz el favor de crear un directorio de nombre release,crear_directorio,mkdir,authored_eval_blind,eval_g029
+eval_0030,quiero fabricar una carpeta donde meter las capturas de pantalla,crear_directorio,mkdir,authored_eval_blind,eval_g030
+eval_0031,Crea un archivo vacío llamado notas.txt,crear_archivo,touch,authored_eval_blind,eval_g031
+eval_0032,necesito un fichero nuevo que se llame index.html,crear_archivo,touch,authored_eval_blind,eval_g032
+eval_0033,¿Cómo creo un archivo en la terminal?,crear_archivo,touch,authored_eval_blind,eval_g033
+eval_0034,"oye, hazme un archivo llamado main.py",crear_archivo,touch,authored_eval_blind,eval_g034
+eval_0035,genera un archivo en blanco con el nombre datos.csv,crear_archivo,touch,authored_eval_blind,eval_g035
+eval_0036,"Por favor, cree el archivo informe.md",crear_archivo,touch,authored_eval_blind,eval_g036
+eval_0037,"quiero un archivo nuevo para escribir mis apuntes, se llamará apuntes.txt",crear_archivo,touch,authored_eval_blind,eval_g037
+eval_0038,a ver cómo se hace un fichero vacío,crear_archivo,touch,authored_eval_blind,eval_g038
+eval_0039,crear archivo README.md,crear_archivo,touch,authored_eval_blind,eval_g039
+eval_0040,¿Qué comando sirve para crear archivos vacíos?,crear_archivo,touch,authored_eval_blind,eval_g040
+eval_0041,haz un fichero llamado .env en esta carpeta,crear_archivo,touch,authored_eval_blind,eval_g041
+eval_0042,creame un archivo que se llame tareas.txt,crear_archivo,touch,authored_eval_blind,eval_g042
+eval_0043,Añade un archivo nuevo llamado script.sh,crear_archivo,touch,authored_eval_blind,eval_g043
+eval_0044,"crea un archivo, no una carpeta, llamado prueba.txt",crear_archivo,touch,authored_eval_blind,eval_g044
+eval_0045,necesito generar el archivo vacío log.txt para que el programa escriba ahí,crear_archivo,touch,authored_eval_blind,eval_g045
+eval_0046,crea el fichero style.css,crear_archivo,touch,authored_eval_blind,eval_g046
+eval_0047,porfa haz un archivo de texto nuevo,crear_archivo,touch,authored_eval_blind,eval_g047
+eval_0048,¿Puedes crear un archivo llamado lista_compras.txt?,crear_archivo,touch,authored_eval_blind,eval_g048
+eval_0049,quisiera tener un archivo vacío que se llame config.json,crear_archivo,touch,authored_eval_blind,eval_g049
+eval_0050,crea un archvo nuevo llamado test.py,crear_archivo,touch,authored_eval_blind,eval_g050
+eval_0051,Genera un fichero que se llame resumen.txt en el directorio actual,crear_archivo,touch,authored_eval_blind,eval_g051
+eval_0052,¿Cómo hago un archivo nuevo sin abrir ningún editor?,crear_archivo,touch,authored_eval_blind,eval_g052
+eval_0053,hazme un documento vacío llamado carta.txt,crear_archivo,touch,authored_eval_blind,eval_g053
+eval_0054,créame el archivo vacío .gitignore,crear_archivo,touch,authored_eval_blind,eval_g054
+eval_0055,nuevo archivo: app.js,crear_archivo,touch,authored_eval_blind,eval_g055
+eval_0056,quiero crear un fichero llamado contactos.csv,crear_archivo,touch,authored_eval_blind,eval_g056
+eval_0057,dime como creo un fichero vacio,crear_archivo,touch,authored_eval_blind,eval_g057
+eval_0058,Haga el favor de generar un archivo de texto con nombre bitacora.txt,crear_archivo,touch,authored_eval_blind,eval_g058
+eval_0059,ocupo un archivo nuevo que se llame borrador.md,crear_archivo,touch,authored_eval_blind,eval_g059
+eval_0060,"Crea registro.log vacío o, si ya existe, actualiza su fecha de modificación",crear_archivo,touch,authored_eval_blind,eval_g060
+eval_0061,Lista los archivos de esta carpeta,listar_archivos,ls,authored_eval_blind,eval_g061
+eval_0062,¿Qué hay en este directorio?,listar_archivos,ls,authored_eval_blind,eval_g062
+eval_0063,muéstrame el contenido de la carpeta descargas,listar_archivos,ls,authored_eval_blind,eval_g063
+eval_0064,"quiero ver todos los archivos, incluidos los ocultos",listar_archivos,ls,authored_eval_blind,eval_g064
+eval_0065,"oye, ¿cómo veo qué archivos tengo aquí?",listar_archivos,ls,authored_eval_blind,eval_g065
+eval_0066,enumera los ficheros del directorio actual,listar_archivos,ls,authored_eval_blind,eval_g066
+eval_0067,dime qué carpetas y archivos hay en /home/ana,listar_archivos,ls,authored_eval_blind,eval_g067
+eval_0068,"Por favor, muestre los archivos con sus permisos y tamaños",listar_archivos,ls,authored_eval_blind,eval_g068
+eval_0069,a ver qué hay dentro de proyectos,listar_archivos,ls,authored_eval_blind,eval_g069
+eval_0070,ver archivos,listar_archivos,ls,authored_eval_blind,eval_g070
+eval_0071,¿Qué comando lista el contenido de una carpeta?,listar_archivos,ls,authored_eval_blind,eval_g071
+eval_0072,lista con detalle los archivos de /var/log,listar_archivos,ls,authored_eval_blind,eval_g072
+eval_0073,necesito ver la lista de documentos que hay en esta carpeta,listar_archivos,ls,authored_eval_blind,eval_g073
+eval_0074,muestra los nombres de los archivos que hay aqui,listar_archivos,ls,authored_eval_blind,eval_g074
+eval_0075,¿Cómo saco un listado de lo que contiene un directorio?,listar_archivos,ls,authored_eval_blind,eval_g075
+eval_0076,listame los archivos porfa,listar_archivos,ls,authored_eval_blind,eval_g076
+eval_0077,Quiero comprobar si notas.txt aparece entre los archivos de esta carpeta,listar_archivos,ls,authored_eval_blind,eval_g077
+eval_0078,enseñame que archivos hay en src,listar_archivos,ls,authored_eval_blind,eval_g078
+eval_0079,dame un listado de la carpeta actual,listar_archivos,ls,authored_eval_blind,eval_g079
+eval_0080,¿Qué ficheros hay en el escritorio?,listar_archivos,ls,authored_eval_blind,eval_g080
+eval_0081,"revisa qué contiene la carpeta fotos, solo los nombres",listar_archivos,ls,authored_eval_blind,eval_g081
+eval_0082,lsita los archivos ocultos,listar_archivos,ls,authored_eval_blind,eval_g082
+eval_0083,"Necesito ver el contenido del directorio, no el de un archivo",listar_archivos,ls,authored_eval_blind,eval_g083
+eval_0084,muestra todo lo que hay en la carpeta backup,listar_archivos,ls,authored_eval_blind,eval_g084
+eval_0085,¿Cómo listo las carpetas que hay dentro de otra?,listar_archivos,ls,authored_eval_blind,eval_g085
+eval_0086,quiero ver qué archivos hay antes de ponerme a trabajar,listar_archivos,ls,authored_eval_blind,eval_g086
+eval_0087,lista el directorio /etc,listar_archivos,ls,authored_eval_blind,eval_g087
+eval_0088,"enséñame todos los elementos de esta carpeta, también los que empiezan por punto",listar_archivos,ls,authored_eval_blind,eval_g088
+eval_0089,que archivos tengo en mi carpeta personal,listar_archivos,ls,authored_eval_blind,eval_g089
+eval_0090,Haz un listado detallado del directorio actual,listar_archivos,ls,authored_eval_blind,eval_g090
+eval_0091,Entra en la carpeta proyectos,cambiar_directorio,cd,authored_eval_blind,eval_g091
+eval_0092,¿Cómo me muevo a otro directorio?,cambiar_directorio,cd,authored_eval_blind,eval_g092
+eval_0093,quiero ir a la carpeta descargas,cambiar_directorio,cd,authored_eval_blind,eval_g093
+eval_0094,Cámbiame al directorio /var/log,cambiar_directorio,cd,authored_eval_blind,eval_g094
+eval_0095,oye cómo vuelvo a la carpeta anterior,cambiar_directorio,cd,authored_eval_blind,eval_g095
+eval_0096,sube un nivel en el árbol de directorios,cambiar_directorio,cd,authored_eval_blind,eval_g096
+eval_0097,Necesito situarme dentro de la carpeta src para trabajar ahí,cambiar_directorio,cd,authored_eval_blind,eval_g097
+eval_0098,"a ver, ¿cómo regreso a mi directorio personal?",cambiar_directorio,cd,authored_eval_blind,eval_g098
+eval_0099,accede a la carpeta documentos,cambiar_directorio,cd,authored_eval_blind,eval_g099
+eval_0100,ve a la carpeta de escritorio porfa,cambiar_directorio,cd,authored_eval_blind,eval_g100
+eval_0101,entra al directorio fotos_viaje que ya existe,cambiar_directorio,cd,authored_eval_blind,eval_g101
+eval_0102,"Por favor, sitúese en el directorio /etc",cambiar_directorio,cd,authored_eval_blind,eval_g102
+eval_0103,¿Qué comando uso para navegar entre carpetas?,cambiar_directorio,cd,authored_eval_blind,eval_g103
+eval_0104,quiero meterme en la carpeta tareas,cambiar_directorio,cd,authored_eval_blind,eval_g104
+eval_0105,cambia de directorio a musica,cambiar_directorio,cd,authored_eval_blind,eval_g105
+eval_0106,ir a home,cambiar_directorio,cd,authored_eval_blind,eval_g106
+eval_0107,Llévame a la carpeta raíz del sistema,cambiar_directorio,cd,authored_eval_blind,eval_g107
+eval_0108,nesesito entrar a la carpta de proyectos,cambiar_directorio,cd,authored_eval_blind,eval_g108
+eval_0109,¿Cómo hago para pasar de una carpeta a otra en la terminal?,cambiar_directorio,cd,authored_eval_blind,eval_g109
+eval_0110,cambiar al directorio padre,cambiar_directorio,cd,authored_eval_blind,eval_g110
+eval_0111,ve a ~/Descargas/pdfs,cambiar_directorio,cd,authored_eval_blind,eval_g111
+eval_0112,Desde aquí quiero desplazarme hasta la carpeta backup,cambiar_directorio,cd,authored_eval_blind,eval_g112
+eval_0113,¿Me puedes decir cómo entro en una carpeta que ya creé?,cambiar_directorio,cd,authored_eval_blind,eval_g113
+eval_0114,abre la carpeta clientes para trabajar dentro de ella,cambiar_directorio,cd,authored_eval_blind,eval_g114
+eval_0115,vamos a la carpeta del proyecto final,cambiar_directorio,cd,authored_eval_blind,eval_g115
+eval_0116,muevete a la carpeta logs,cambiar_directorio,cd,authored_eval_blind,eval_g116
+eval_0117,Quiero posicionarme en /tmp,cambiar_directorio,cd,authored_eval_blind,eval_g117
+eval_0118,cambia el directorio de trabajo a /usr/local,cambiar_directorio,cd,authored_eval_blind,eval_g118
+eval_0119,entra en informes y quédate ahí,cambiar_directorio,cd,authored_eval_blind,eval_g119
+eval_0120,dime como cambio de carpeta en linux,cambiar_directorio,cd,authored_eval_blind,eval_g120
+eval_0121,¿En qué carpeta estoy?,consultar_ubicacion,pwd,authored_eval_blind,eval_g121
+eval_0122,dime en qué directorio me encuentro ahora mismo,consultar_ubicacion,pwd,authored_eval_blind,eval_g122
+eval_0123,¿Cuál es la ruta actual?,consultar_ubicacion,pwd,authored_eval_blind,eval_g123
+eval_0124,necesito saber dónde estoy en el sistema de archivos,consultar_ubicacion,pwd,authored_eval_blind,eval_g124
+eval_0125,"oye, ¿cómo sé en qué directorio estoy trabajando?",consultar_ubicacion,pwd,authored_eval_blind,eval_g125
+eval_0126,muéstrame la ruta completa del directorio actual,consultar_ubicacion,pwd,authored_eval_blind,eval_g126
+eval_0127,¿Dónde me encuentro dentro de la terminal?,consultar_ubicacion,pwd,authored_eval_blind,eval_g127
+eval_0128,"a ver, ¿en qué parte del sistema estoy?",consultar_ubicacion,pwd,authored_eval_blind,eval_g128
+eval_0129,"Por favor, indíqueme el directorio de trabajo actual",consultar_ubicacion,pwd,authored_eval_blind,eval_g129
+eval_0130,en q carpeta estoy,consultar_ubicacion,pwd,authored_eval_blind,eval_g130
+eval_0131,"me perdí, ¿dónde estoy?",consultar_ubicacion,pwd,authored_eval_blind,eval_g131
+eval_0132,ver ubicación actual,consultar_ubicacion,pwd,authored_eval_blind,eval_g132
+eval_0133,quiero conocer la ruta absoluta de donde estoy,consultar_ubicacion,pwd,authored_eval_blind,eval_g133
+eval_0134,¿Qué comando me dice la carpeta en la que estoy?,consultar_ubicacion,pwd,authored_eval_blind,eval_g134
+eval_0135,imprime el directorio actual,consultar_ubicacion,pwd,authored_eval_blind,eval_g135
+eval_0136,donde estoy ubicado ahora,consultar_ubicacion,pwd,authored_eval_blind,eval_g136
+eval_0137,¿Cómo averiguo mi ubicación en la consola?,consultar_ubicacion,pwd,authored_eval_blind,eval_g137
+eval_0138,enséñame el path de la carpeta en la que me encuentro,consultar_ubicacion,pwd,authored_eval_blind,eval_g138
+eval_0139,muestra mi posición actual en el árbol de directorios,consultar_ubicacion,pwd,authored_eval_blind,eval_g139
+eval_0140,¿Estoy en home o en otro sitio? Quiero comprobarlo,consultar_ubicacion,pwd,authored_eval_blind,eval_g140
+eval_0141,porfa dime la ruta de trabajo,consultar_ubicacion,pwd,authored_eval_blind,eval_g141
+eval_0142,Antes de seguir quiero confirmar en qué carpeta estoy,consultar_ubicacion,pwd,authored_eval_blind,eval_g142
+eval_0143,consulta la ubicación actual,consultar_ubicacion,pwd,authored_eval_blind,eval_g143
+eval_0144,necesito saber el nombre completo de la carpeta actual con su ruta,consultar_ubicacion,pwd,authored_eval_blind,eval_g144
+eval_0145,¿me dices en qué directorio estoy parado?,consultar_ubicacion,pwd,authored_eval_blind,eval_g145
+eval_0146,cual es mi directorio actual,consultar_ubicacion,pwd,authored_eval_blind,eval_g146
+eval_0147,Quisiera saber desde qué carpeta estoy ejecutando los comandos,consultar_ubicacion,pwd,authored_eval_blind,eval_g147
+eval_0148,dime la ruta en la que estoy situado,consultar_ubicacion,pwd,authored_eval_blind,eval_g148
+eval_0149,ubicacion actual porfa,consultar_ubicacion,pwd,authored_eval_blind,eval_g149
+eval_0150,¿Cómo puedo ver en qué ruta me encuentro?,consultar_ubicacion,pwd,authored_eval_blind,eval_g150
+eval_0151,Borra el archivo prueba.txt,eliminar_archivo,rm,authored_eval_blind,eval_g151
+eval_0152,elimina el fichero viejo.log,eliminar_archivo,rm,authored_eval_blind,eval_g152
+eval_0153,¿Cómo borro un archivo en Linux?,eliminar_archivo,rm,authored_eval_blind,eval_g153
+eval_0154,"oye, quita el archivo temporal.tmp",eliminar_archivo,rm,authored_eval_blind,eval_g154
+eval_0155,"Por favor, elimine el archivo datos_antiguos.csv",eliminar_archivo,rm,authored_eval_blind,eval_g155
+eval_0156,quiero borrar notas_viejas.txt para siempre,eliminar_archivo,rm,authored_eval_blind,eval_g156
+eval_0157,a ver cómo se elimina un fichero,eliminar_archivo,rm,authored_eval_blind,eval_g157
+eval_0158,suprime el archivo copia.bak,eliminar_archivo,rm,authored_eval_blind,eval_g158
+eval_0159,borrar archivo error.log,eliminar_archivo,rm,authored_eval_blind,eval_g159
+eval_0160,¿Qué comando sirve para eliminar archivos?,eliminar_archivo,rm,authored_eval_blind,eval_g160
+eval_0161,necesito deshacerme del archivo basura.txt,eliminar_archivo,rm,authored_eval_blind,eval_g161
+eval_0162,elimina main_old.py que ya no lo uso,eliminar_archivo,rm,authored_eval_blind,eval_g162
+eval_0163,borra todos los archivos .tmp de esta carpeta,eliminar_archivo,rm,authored_eval_blind,eval_g163
+eval_0164,porfa borra el documento borrador.md,eliminar_archivo,rm,authored_eval_blind,eval_g164
+eval_0165,hay que eliminar el fichero config.yaml.bak,eliminar_archivo,rm,authored_eval_blind,eval_g165
+eval_0166,quita de en medio el archivo descarga.zip,eliminar_archivo,rm,authored_eval_blind,eval_g166
+eval_0167,borrame el archivo test.py,eliminar_archivo,rm,authored_eval_blind,eval_g167
+eval_0168,¿Cómo elimino un archivo pidiendo confirmación antes?,eliminar_archivo,rm,authored_eval_blind,eval_g168
+eval_0169,elimina permanentemente el fichero secreto.txt,eliminar_archivo,rm,authored_eval_blind,eval_g169
+eval_0170,eliminar el archivo /tmp/salida.txt,eliminar_archivo,rm,authored_eval_blind,eval_g170
+eval_0171,Quisiera borrar el archivo duplicado.jpg,eliminar_archivo,rm,authored_eval_blind,eval_g171
+eval_0172,"Mi carpeta tiene un archivo que sobra, imagen2.png, bórralo",eliminar_archivo,rm,authored_eval_blind,eval_g172
+eval_0173,¿Me ayudas a borrar el fichero informe_final_v1.docx?,eliminar_archivo,rm,authored_eval_blind,eval_g173
+eval_0174,"borra prueba2.txt del todo, sin guardarlo en otro sitio",eliminar_archivo,rm,authored_eval_blind,eval_g174
+eval_0175,elimna el archivo log2.txt,eliminar_archivo,rm,authored_eval_blind,eval_g175
+eval_0176,quiero que desaparezca el archivo apuntes_copia.txt,eliminar_archivo,rm,authored_eval_blind,eval_g176
+eval_0177,"borra el fichero vacío que creé antes, vacio.txt",eliminar_archivo,rm,authored_eval_blind,eval_g177
+eval_0178,Haz el favor de eliminar el archivo index_viejo.html,eliminar_archivo,rm,authored_eval_blind,eval_g178
+eval_0179,tengo que borar el archivo cache.dat,eliminar_archivo,rm,authored_eval_blind,eval_g179
+eval_0180,deshazte del fichero antiguo.txt,eliminar_archivo,rm,authored_eval_blind,eval_g180
+eval_0181,Copia el archivo notas.txt a la carpeta backup,copiar_archivo,cp,authored_eval_blind,eval_g181
+eval_0182,haz una copia de config.yaml llamada config.yaml.bak,copiar_archivo,cp,authored_eval_blind,eval_g182
+eval_0183,¿Cómo copio un archivo a otra carpeta?,copiar_archivo,cp,authored_eval_blind,eval_g183
+eval_0184,duplica el fichero informe.pdf,copiar_archivo,cp,authored_eval_blind,eval_g184
+eval_0185,"oye, copia main.py en /tmp",copiar_archivo,cp,authored_eval_blind,eval_g185
+eval_0186,"Por favor, haga una copia del archivo datos.csv en el escritorio",copiar_archivo,cp,authored_eval_blind,eval_g186
+eval_0187,"quiero duplicar foto.jpg con otro nombre, foto2.jpg",copiar_archivo,cp,authored_eval_blind,eval_g187
+eval_0188,a ver cómo se copia un fichero,copiar_archivo,cp,authored_eval_blind,eval_g188
+eval_0189,copiar archivo index.html a public/,copiar_archivo,cp,authored_eval_blind,eval_g189
+eval_0190,¿Qué comando sirve para copiar archivos?,copiar_archivo,cp,authored_eval_blind,eval_g190
+eval_0191,"copia el archivo, pero deja el original donde está",copiar_archivo,cp,authored_eval_blind,eval_g191
+eval_0192,necesito una copia de seguridad del archivo tesis.docx,copiar_archivo,cp,authored_eval_blind,eval_g192
+eval_0193,copia toda la carpeta proyecto a otra ubicación,copiar_archivo,cp,authored_eval_blind,eval_g193
+eval_0194,haz un duplicado de script.sh en la carpeta scripts,copiar_archivo,cp,authored_eval_blind,eval_g194
+eval_0195,copiame el archivo apuntes.txt a la carpeta compartida,copiar_archivo,cp,authored_eval_blind,eval_g195
+eval_0196,quiero tener el mismo archivo en dos carpetas distintas,copiar_archivo,cp,authored_eval_blind,eval_g196
+eval_0197,¿Puedes copiar el fichero .bashrc a .bashrc_respaldo?,copiar_archivo,cp,authored_eval_blind,eval_g197
+eval_0198,respalda el archivo base.db copiándolo a backup/,copiar_archivo,cp,authored_eval_blind,eval_g198
+eval_0199,cpia el archivo lista.txt a documentos,copiar_archivo,cp,authored_eval_blind,eval_g199
+eval_0200,clona el fichero plantilla.md con el nombre semana1.md,copiar_archivo,cp,authored_eval_blind,eval_g200
+eval_0201,"Copie el archivo contrato.pdf a la carpeta clientes, por favor",copiar_archivo,cp,authored_eval_blind,eval_g201
+eval_0202,necesito copiar varios archivos a otra carpeta,copiar_archivo,cp,authored_eval_blind,eval_g202
+eval_0203,pasa una copia de musica.mp3 a la carpeta descargas,copiar_archivo,cp,authored_eval_blind,eval_g203
+eval_0204,¿Cómo duplico un archivo sin perder el original?,copiar_archivo,cp,authored_eval_blind,eval_g204
+eval_0205,guarda una copia de estilos.css en la carpeta old,copiar_archivo,cp,authored_eval_blind,eval_g205
+eval_0206,copia el archivo de configuración a mi carpeta personal,copiar_archivo,cp,authored_eval_blind,eval_g206
+eval_0207,quiero copiar ejercicio1.py para hacer ejercicio2.py a partir de él,copiar_archivo,cp,authored_eval_blind,eval_g207
+eval_0208,porfa copia todos los .txt a la carpeta textos,copiar_archivo,cp,authored_eval_blind,eval_g208
+eval_0209,dame una copia del archivo presupuesto.xlsx en el pendrive,copiar_archivo,cp,authored_eval_blind,eval_g209
+eval_0210,copiar notas.txt como notas_copia.txt,copiar_archivo,cp,authored_eval_blind,eval_g210
+eval_0211,Mueve el archivo notas.txt a la carpeta documentos,mover_archivo,mv,authored_eval_blind,eval_g211
+eval_0212,renombra informe.txt a informe_final.txt,mover_archivo,mv,authored_eval_blind,eval_g212
+eval_0213,¿Cómo muevo un archivo a otro directorio?,mover_archivo,mv,authored_eval_blind,eval_g213
+eval_0214,cambia el nombre del fichero foto.jpg por vacaciones.jpg,mover_archivo,mv,authored_eval_blind,eval_g214
+eval_0215,"oye, pasa main.py a la carpeta src",mover_archivo,mv,authored_eval_blind,eval_g215
+eval_0216,"Por favor, traslade el archivo datos.csv al escritorio",mover_archivo,mv,authored_eval_blind,eval_g216
+eval_0217,quiero mover script.sh a ~/bin,mover_archivo,mv,authored_eval_blind,eval_g217
+eval_0218,a ver cómo se renombra un archivo,mover_archivo,mv,authored_eval_blind,eval_g218
+eval_0219,mover archivo index.html a public/,mover_archivo,mv,authored_eval_blind,eval_g219
+eval_0220,¿Qué comando sirve para renombrar ficheros?,mover_archivo,mv,authored_eval_blind,eval_g220
+eval_0221,"lleva el archivo tarea.pdf a la carpeta entregas, sin dejar copia",mover_archivo,mv,authored_eval_blind,eval_g221
+eval_0222,necesito cambiarle el nombre a borrador.md,mover_archivo,mv,authored_eval_blind,eval_g222
+eval_0223,mueve todas las fotos .png a la carpeta imagenes,mover_archivo,mv,authored_eval_blind,eval_g223
+eval_0224,"muevelo a backup, me refiero a config.yaml",mover_archivo,mv,authored_eval_blind,eval_g224
+eval_0225,reubica el archivo log.txt en /var/tmp,mover_archivo,mv,authored_eval_blind,eval_g225
+eval_0226,renombra la carpeta fotos a fotos_2024,mover_archivo,mv,authored_eval_blind,eval_g226
+eval_0227,quiero que el archivo apuntes.txt pase a llamarse apuntes_tema1.txt,mover_archivo,mv,authored_eval_blind,eval_g227
+eval_0228,cambia de sitio el fichero musica.mp3 a la carpeta musica,mover_archivo,mv,authored_eval_blind,eval_g228
+eval_0229,mueve el archivo a otra carpeta para que ya no esté aquí,mover_archivo,mv,authored_eval_blind,eval_g229
+eval_0230,¿Cómo le pongo otro nombre a un archivo?,mover_archivo,mv,authored_eval_blind,eval_g230
+eval_0231,muebe el archivo reporte.docx a informes,mover_archivo,mv,authored_eval_blind,eval_g231
+eval_0232,renonbra el archvo prueba.py a test.py,mover_archivo,mv,authored_eval_blind,eval_g232
+eval_0233,Traslada el fichero contrato.pdf a la carpeta clientes,mover_archivo,mv,authored_eval_blind,eval_g233
+eval_0234,¿Me ayudas a mover un fichero de descargas a documentos?,mover_archivo,mv,authored_eval_blind,eval_g234
+eval_0235,pon el archivo resumen.txt dentro de la carpeta tema2,mover_archivo,mv,authored_eval_blind,eval_g235
+eval_0236,quiero recolocar el archivo index.js en la carpeta src,mover_archivo,mv,authored_eval_blind,eval_g236
+eval_0237,porfa cambia el nombre de viejo.txt a nuevo.txt,mover_archivo,mv,authored_eval_blind,eval_g237
+eval_0238,mover la carpeta proyecto dentro de trabajos,mover_archivo,mv,authored_eval_blind,eval_g238
+eval_0239,lleva plantilla.md a la carpeta plantillas desde la terminal,mover_archivo,mv,authored_eval_blind,eval_g239
+eval_0240,dime como muevo un archivo sin copiarlo,mover_archivo,mv,authored_eval_blind,eval_g240
+eval_0241,Muestra el contenido del archivo notas.txt,leer_archivo,cat,authored_eval_blind,eval_g241
+eval_0242,quiero leer lo que pone en config.yaml,leer_archivo,cat,authored_eval_blind,eval_g242
+eval_0243,¿Cómo veo lo que hay dentro de un archivo?,leer_archivo,cat,authored_eval_blind,eval_g243
+eval_0244,lee el fichero README.md,leer_archivo,cat,authored_eval_blind,eval_g244
+eval_0245,"oye, enséñame qué tiene escrito tareas.txt",leer_archivo,cat,authored_eval_blind,eval_g245
+eval_0246,"Por favor, imprima en pantalla el archivo informe.csv",leer_archivo,cat,authored_eval_blind,eval_g246
+eval_0247,abre el archivo log.txt para verlo en la terminal,leer_archivo,cat,authored_eval_blind,eval_g247
+eval_0248,¿Qué dice el archivo instrucciones.txt?,leer_archivo,cat,authored_eval_blind,eval_g248
+eval_0249,a ver el contenido de main.py,leer_archivo,cat,authored_eval_blind,eval_g249
+eval_0250,necesito revisar el texto de mi archivo apuntes.md,leer_archivo,cat,authored_eval_blind,eval_g250
+eval_0251,ver archivo datos.json,leer_archivo,cat,authored_eval_blind,eval_g251
+eval_0252,¿Qué comando muestra el contenido de un fichero?,leer_archivo,cat,authored_eval_blind,eval_g252
+eval_0253,muestrame lo que contiene index.html,leer_archivo,cat,authored_eval_blind,eval_g253
+eval_0254,lee el archivo /etc/hosts,leer_archivo,cat,authored_eval_blind,eval_g254
+eval_0255,dime qué hay escrito dentro de mensaje.txt,leer_archivo,cat,authored_eval_blind,eval_g255
+eval_0256,quiero ver el código del script backup.sh sin editarlo,leer_archivo,cat,authored_eval_blind,eval_g256
+eval_0257,imprime el contenido de lista_compras.txt,leer_archivo,cat,authored_eval_blind,eval_g257
+eval_0258,¿Cómo leo un archivo de texto desde la consola?,leer_archivo,cat,authored_eval_blind,eval_g258
+eval_0259,enseña lo que tiene el fichero .bashrc,leer_archivo,cat,authored_eval_blind,eval_g259
+eval_0260,leeme el archivo notas_clase.txt porfa,leer_archivo,cat,authored_eval_blind,eval_g260
+eval_0261,muestra en la terminal el texto del archivo poema.txt,leer_archivo,cat,authored_eval_blind,eval_g261
+eval_0262,"Necesito ver lo que está escrito dentro del archivo tema3.txt, en vez de qué hay en la carpeta",leer_archivo,cat,authored_eval_blind,eval_g262
+eval_0263,quiero echar un vistazo a lo que pone en requirements.txt,leer_archivo,cat,authored_eval_blind,eval_g263
+eval_0264,mostrar contenido de errores.log,leer_archivo,cat,authored_eval_blind,eval_g264
+eval_0265,muestra seguidos los contenidos de parte1.txt y parte2.txt,leer_archivo,cat,authored_eval_blind,eval_g265
+eval_0266,muestra el archivo de configuración settings.ini,leer_archivo,cat,authored_eval_blind,eval_g266
+eval_0267,¿me enseñas qué hay dentro de resumen.txt?,leer_archivo,cat,authored_eval_blind,eval_g267
+eval_0268,abre y lee el archvo contactos.csv,leer_archivo,cat,authored_eval_blind,eval_g268
+eval_0269,ver el contenido de un fichero de texto,leer_archivo,cat,authored_eval_blind,eval_g269
+eval_0270,Quisiera consultar lo que está escrito en el archivo diario.txt,leer_archivo,cat,authored_eval_blind,eval_g270
+eval_0271,Limpia la terminal,limpiar_terminal,clear,authored_eval_blind,eval_g271
+eval_0272,borra todo lo que hay en la pantalla,limpiar_terminal,clear,authored_eval_blind,eval_g272
+eval_0273,¿Cómo limpio la consola?,limpiar_terminal,clear,authored_eval_blind,eval_g273
+eval_0274,"oye, deja la pantalla de la terminal en blanco",limpiar_terminal,clear,authored_eval_blind,eval_g274
+eval_0275,"Por favor, limpie la pantalla",limpiar_terminal,clear,authored_eval_blind,eval_g275
+eval_0276,"quiero despejar la terminal, hay demasiado texto",limpiar_terminal,clear,authored_eval_blind,eval_g276
+eval_0277,a ver cómo se limpia la pantalla en linux,limpiar_terminal,clear,authored_eval_blind,eval_g277
+eval_0278,limpiar pantalla,limpiar_terminal,clear,authored_eval_blind,eval_g278
+eval_0279,¿Qué comando sirve para limpiar la terminal?,limpiar_terminal,clear,authored_eval_blind,eval_g279
+eval_0280,"tengo la consola llena de mensajes, déjala vacía",limpiar_terminal,clear,authored_eval_blind,eval_g280
+eval_0281,limpia la consola porfa,limpiar_terminal,clear,authored_eval_blind,eval_g281
+eval_0282,"borra la salida de la terminal, no los archivos",limpiar_terminal,clear,authored_eval_blind,eval_g282
+eval_0283,necesito una pantalla limpia para empezar de nuevo,limpiar_terminal,clear,authored_eval_blind,eval_g283
+eval_0284,limpa la terminal,limpiar_terminal,clear,authored_eval_blind,eval_g284
+eval_0285,haz que desaparezca todo el texto de la consola,limpiar_terminal,clear,authored_eval_blind,eval_g285
+eval_0286,¿Puedes dejar la terminal como recién abierta?,limpiar_terminal,clear,authored_eval_blind,eval_g286
+eval_0287,quita todo lo que se ve en la pantalla de la terminal,limpiar_terminal,clear,authored_eval_blind,eval_g287
+eval_0288,"resetea la vista de la terminal, está muy cargada",limpiar_terminal,clear,authored_eval_blind,eval_g288
+eval_0289,limpiame la pantalla,limpiar_terminal,clear,authored_eval_blind,eval_g289
+eval_0290,¿Cómo borro lo que aparece en la consola sin cerrarla?,limpiar_terminal,clear,authored_eval_blind,eval_g290
+eval_0291,"hay mucho desorden en la terminal, límpiala",limpiar_terminal,clear,authored_eval_blind,eval_g291
+eval_0292,deja limpia la ventana de comandos,limpiar_terminal,clear,authored_eval_blind,eval_g292
+eval_0293,quiero que la consola quede vacía,limpiar_terminal,clear,authored_eval_blind,eval_g293
+eval_0294,despeja la pantalla,limpiar_terminal,clear,authored_eval_blind,eval_g294
+eval_0295,¿Hay forma de limpiar todo lo que salió en la terminal?,limpiar_terminal,clear,authored_eval_blind,eval_g295
+eval_0296,limpia la pantlla de la consola,limpiar_terminal,clear,authored_eval_blind,eval_g296
+eval_0297,Haga el favor de limpiar la consola,limpiar_terminal,clear,authored_eval_blind,eval_g297
+eval_0298,sube todo el texto y deja la terminal limpia,limpiar_terminal,clear,authored_eval_blind,eval_g298
+eval_0299,elimina el texto que se ve en la terminal,limpiar_terminal,clear,authored_eval_blind,eval_g299
+eval_0300,necesito limpiar la terminal antes de la presentación,limpiar_terminal,clear,authored_eval_blind,eval_g300

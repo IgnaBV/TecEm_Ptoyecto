@@ -1,5 +1,98 @@
 # Roadmap de RootQuest
 
+## Resumen del proyecto
+
+### Qué es RootQuest
+
+RootQuest es una plataforma educativa gamificada para aprender Sistemas Operativos, centrada en los comandos de Linux. El estudiante practica en una terminal virtual, resuelve misiones prácticas y recibe ayuda de inteligencia artificial.
+
+El proyecto incorpora dos modelos de IA:
+
+| Modelo | Técnica | Para qué sirve |
+|---|---|---|
+| Motor educativo | NLP con TF-IDF y Logistic Regression | Interpreta instrucciones en lenguaje natural y da asistencia educativa mediante un tutor inteligente. |
+| Motor adaptativo | Gradient Boosting Regressor | Predice las dificultades de aprendizaje del estudiante para personalizar las recompensas y equilibrar la competencia, incentivando a quienes están en posiciones inferiores del ranking. Está entrenado, pero se integrará con las recompensas en la Fase 7. |
+
+### Fases completadas
+
+| Fase | Contenido |
+|---|---|
+| 1. Arquitectura | Configuración del proyecto: frontend, backend y base de datos. |
+| 2. Datasets | Generación, limpieza y preprocesamiento de los datos de ambos modelos. |
+| 3. Machine Learning | Entrenamiento, evaluación e integración de los modelos. |
+| 3.1. Optimización | Ampliación de los datasets y mejora del rendimiento de los modelos. |
+| 4. Laboratorio virtual | Terminal Linux simulada, sistema de archivos, explorador e historial de comandos. |
+| 5. Tutor inteligente | Integración del modelo NLP con el laboratorio para interpretar instrucciones, explicar comandos y diagnosticar errores. |
+| 5.1. Autenticación | Registro, inicio de sesión, perfiles, laboratorios personales, seguridad y migraciones. |
+| 6. Gamificación | Misiones, experiencia, niveles, logros, validación automática y seguimiento del rendimiento. |
+
+### Qué tenemos actualmente
+
+- **Estudiantes:** registro y autenticación.
+- **Laboratorio:**
+  - Terminal Linux virtual con 11 comandos: `mkdir`, `touch`, `ls`, `cd`, `pwd`, `rm`, `cp`, `mv`, `cat`, `clear` y `help`.
+  - Sistema de archivos virtual persistente.
+  - Explorador de archivos interactivo.
+- **Inteligencia artificial:**
+  - Tutor inteligente contextual.
+  - Dos modelos entrenados.
+- **Gamificación:**
+  - 12 misiones educativas de dificultad progresiva, en 3 capítulos.
+  - 2.000 XP base disponibles.
+  - 6 niveles de aprendizaje.
+  - 6 logros desbloqueables.
+- **Seguimiento:**
+  - Registro de intentos, errores, tiempos y solicitudes de ayuda.
+  - Progreso individual de cada estudiante.
+- **Calidad y rendimiento:**
+  - 1.547 pruebas automatizadas aprobadas: backend 892, Machine Learning 223 y frontend 432. Hay además 1 fallo esperado y documentado del clasificador.
+  - Motor educativo (sobre el conjunto de prueba independiente de 240 frases):
+    - Exactitud del 95,4 %.
+    - Exactitud del 98,5 % en las predicciones que el tutor acepta (el 85,4 %; en el resto se abstiene y pide aclaración).
+
+    Fuente: `machine_learning/reports/educational_training_report.md`.
+
+### Tecnologías utilizadas
+
+| Área | Tecnologías |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Lucide y Xterm.js |
+| Backend | Python, FastAPI y Pydantic |
+| Base de datos | SQLite, SQLAlchemy y Alembic |
+| Inteligencia artificial | Scikit-learn, Pandas, NumPy y Joblib |
+| Algoritmos | Logistic Regression y Gradient Boosting Regressor |
+| Procesamiento de lenguaje natural | TF-IDF |
+| Seguridad | Argon2id, cookies HttpOnly y protección CSRF |
+
+### Qué falta
+
+- **Fase 7. Ranking y gamificación adaptativa:**
+  - Ranking competitivo.
+  - Integración de Gradient Boosting para personalizar las bonificaciones según el rendimiento, las dificultades estimadas y la posición del estudiante.
+- **Fase 8. Dashboard, analítica y Laboratorio IA:**
+  - Gráficas, estadísticas e indicadores de rendimiento.
+  - Visualización de datasets, métricas de los modelos y demostraciones de la IA.
+- **Fase 9. Pruebas y optimización final:**
+  - Pruebas integrales y corrección de errores.
+  - Optimización y verificación de la seguridad.
+  - Documentación y demostración final.
+
+El detalle de cada fase está más abajo.
+
+### Funcionamiento final esperado
+
+El estudiante:
+1. Inicia sesión y selecciona una misión.
+2. Practica comandos de Linux en la terminal virtual, con la orientación del tutor inteligente.
+3. Completa los objetivos y obtiene experiencia y bonificaciones adaptativas.
+4. Mejora su posición en el ranking y consulta su progreso académico.
+
+Hoy ya funciona todo este recorrido salvo las bonificaciones adaptativas y el ranking, que corresponden a la Fase 7.
+
+---
+
+## Detalle por fases
+
 Leyenda:
 - **[COMPLETADA]**: fase terminada y verificada.
 - **[ACTUAL]**: fase en curso.
@@ -24,7 +117,7 @@ Leyenda:
 
 ---
 
-## Fase 2: Datasets y preprocesamiento **[ACTUAL]**
+## Fase 2: Datasets y preprocesamiento **[COMPLETADA]**
 
 **Objetivos**
 - Dependencias de ML registradas: scikit-learn, pandas, numpy y joblib.
@@ -42,35 +135,110 @@ Leyenda:
 
 ---
 
-## Fase 3: Entrenamiento y evaluación de modelos **[PROPUESTA]**
+## Fase 3: Entrenamiento, evaluación e integración de modelos **[COMPLETADA]**
 
 **Objetivos**
-- **Motor educativo:** ajustar TF-IDF solo con train y entrenar Logistic Regression, comparando las configuraciones candidatas con validación cruzada por grupos.
-- **Motor adaptativo:** entrenar Gradient Boosting Regressor.
-- Serializar los modelos en `trained_models/` con joblib.
+- **Motor educativo:** TF-IDF ajustado solo con train + Logistic Regression, elegido entre 24 configuraciones con `StratifiedGroupKFold(5)` por `group_id`; reglas de abstención (vacío, inválido, fuera de alcance, ambiguo, baja confianza) y catálogo de comandos.
+- **Motor adaptativo:** Gradient Boosting Regressor elegido con `GroupKFold(5)` por `student_id`, con comparación A/B con y sin `ranking_percentile` (se excluye).
+- Artefactos joblib en `trained_models/` con metadatos y verificación SHA-256.
+- Backend: `GET /api/v1/ai/status`, `POST /api/v1/ai/educational/predict`, `POST /api/v1/ai/adaptive/predict`, `GET /api/v1/ai/metrics`. Contrato en [CONTRACT_PHASE3.md](CONTRACT_PHASE3.md).
+- Script `scripts/train-models.ps1`.
 
-**Criterios de aceptación**
-- **Motor educativo:** reporta accuracy y F1 macro, más una matriz de confusión.
-- **Motor adaptativo:** reporta MAE, RMSE y R², comparados con un baseline simple.
-- **Ambos:** las métricas se calculan sobre test, que no se usa para elegir hiperparámetros.
+**Criterios de aceptación (cumplidos)**
+- **Motor educativo:** accuracy, F1 macro/ponderado y matriz de confusión sobre test, frente a baselines Dummy.
+- **Motor adaptativo:** MAE, RMSE y R² frente a un DummyRegressor (mediana).
+- **Ambos:** test no se usa para elegir hiperparámetros ni umbrales.
+- Tests en verde: ML 140, backend 65, frontend 28. Reentrenar produce predicciones idénticas.
 
-## Fase 4: Terminal y sistema de archivos virtual **[PROPUESTA]**
+**Limitaciones conocidas:** el motor educativo tiene rendimiento modesto (F1 macro 0,45 en test) por el tamaño del dataset; el adaptativo se entrenó con datos **sintéticos** y empata con el baseline en MAE de validación cruzada. Ninguno tiene eficacia pedagógica demostrada.
 
-**Objetivos**: terminal en el navegador con Xterm.js e intérprete simulado de comandos básicos sobre un sistema de archivos virtual, con un explorador sincronizado.
+## Fase 3.1: Optimización de los modelos **[COMPLETADA]**
 
-**Criterios de aceptación**: ningún comando se ejecuta en el SO real (verificado por pruebas) y los comandos no soportados devuelven un error claro.
+**Objetivos**: dataset educativo v2 (1.200 frases, 666 bases), evaluación independiente congelada (300 + 134 OOD), abstención recalibrada, generador adaptativo v2 (3.581 filas, 340 estudiantes), selección adaptativa por RMSE, versionado de modelos con recuperación de la v1. Contrato: [CONTRACT_PHASE3_1.md](CONTRACT_PHASE3_1.md).
 
-## Fase 5: Tutor IA y misiones **[PROPUESTA]**
+**Resultado**: ambos motores v2 cumplen los criterios de promoción y están activos; la v1 se recupera con `.\scripts\promote-model.ps1 -Model <motor> -Version 1.0.0`. Informe: [informe-fase-3-1.md](informe-fase-3-1.md).
 
-**Objetivos**: un endpoint de recomendación de comandos con el motor educativo y un catálogo de misiones con condiciones verificables sobre el sistema de archivos virtual.
+## Fase 4: Laboratorio y terminal virtual **[COMPLETADA]**
 
-## Fase 6: Gamificación, recompensas adaptativas y ranking **[PROPUESTA]**
+**Objetivos**: terminal Xterm.js con editor de línea propio, motor de simulación de 11 comandos (`mkdir`, `touch`, `ls`, `cd`, `pwd`, `rm`, `cp`, `mv`, `cat`, `clear`, `help`), sistema de archivos virtual por sesión en SQLite, sesiones anónimas con token, historial estructurado, explorador sincronizado y API `/api/v1/lab/*`. Contrato: [CONTRACT_PHASE4.md](CONTRACT_PHASE4.md). Informe: [informe-fase-4.md](informe-fase-4.md).
+
+**Criterios de aceptación (cumplidos)**: ningún comando se ejecuta en el SO real (test con análisis `ast` del código), las construcciones no soportadas devuelven mensajes educativos, el estado persiste tras recargar y tras reiniciar el backend, y la demostración de 15 comandos se verificó en el navegador.
+
+## Fase 5: Tutor inteligente contextual **[COMPLETADA]**
 
 **Objetivos**:
-- Puntos, XP, niveles y logros.
-- Un servicio de recompensas del backend que use la predicción de dificultad del motor adaptativo. La política de recompensas es independiente del modelo y tiene un respaldo por reglas.
-- Ranking entre estudiantes.
+- Un tutor integrado en el laboratorio que clasifica con el motor educativo 2.0.0 y respeta su abstención.
+- Extracción conservadora de parámetros, validación contra el VFS y diagnóstico de errores a partir del historial real.
+- Ayuda rápida, inserción de comandos en la terminal sin ejecutarlos y API `/api/v1/lab/sessions/{id}/tutor/*`.
 
-## Fase 7: Laboratorio IA **[PROPUESTA]**
+Contrato: [CONTRACT_PHASE5.md](CONTRACT_PHASE5.md). Informe: [informe-fase-5.md](informe-fase-5.md).
 
-**Objetivos**: la página `/laboratorio-ia` muestra, con Recharts, los reportes de datasets (`machine_learning/reports/`) y las métricas reales de entrenamiento.
+**Criterios de aceptación (cumplidos)**:
+- El tutor no ejecuta ni modifica nada; un test comprueba que el VFS, el historial y el directorio actual quedan idénticos.
+- No hay acceso cruzado entre sesiones.
+- Se cubren las 10 intenciones con el modelo real.
+- La demostración de 16 escenarios se verificó en el navegador.
+
+Las misiones se implementarán en la Fase 6.
+
+## Fase 5.1: Autenticación, estudiantes y migraciones **[COMPLETADA]**
+
+**Objetivos**:
+- Cuentas de estudiante con contraseñas Argon2id y sesiones de servidor en una cookie HttpOnly, con protección CSRF.
+- Migraciones versionadas con Alembic.
+- Un laboratorio personal por estudiante, con la opción de vincular el laboratorio de invitado.
+- Páginas de acceso, registro y perfil.
+
+Contrato: [CONTRACT_PHASE5_1.md](CONTRACT_PHASE5_1.md). Informe: [informe-fase-5-1.md](informe-fase-5-1.md).
+
+**Criterios de aceptación (cumplidos)**:
+- La base existente se migra sin perder datos (contenido idéntico antes y después).
+- Aislamiento entre estudiantes: otro usuario recibe 404 en el laboratorio, el historial, los archivos y el tutor.
+- El modo invitado sigue intacto.
+- La demostración de 16 pasos se verificó con el backend y el frontend reales.
+
+## Fase 6: Misiones educativas, XP, niveles y progreso **[COMPLETADA]**
+
+**Objetivos**:
+- Catálogo de 12 misiones en tres capítulos, con condiciones declarativas que se verifican sobre el sistema de archivos virtual y el historial del entorno.
+- Un entorno de misión independiente por intento, distinto del laboratorio personal.
+- Intentos, pistas, reinicios, abandono y expiración, con contadores de comandos, errores y ayudas.
+- XP, niveles y logros calculados en el servidor y asociados a `users.id`.
+- Progreso del estudiante y métricas por intento, sin ejecutar el modelo adaptativo (Fase 7).
+- Tutor en modo misión, decidido por el backend: explica sin escribir la orden completa.
+
+Contrato: [CONTRACT_PHASE6.md](CONTRACT_PHASE6.md). Informe: [informe-fase-6.md](informe-fase-6.md).
+
+**Criterios de aceptación (cumplidos)**:
+- El catálogo de 12 misiones se resuelve de punta a punta en tests.
+- El XP no se duplica: unicidad en base de datos y actualización condicional, verificados con peticiones simultáneas.
+- Los entornos de misión son independientes del laboratorio personal.
+- El tutor en modo misión se decide en el backend.
+- La demostración de 22 pasos se verificó con el backend y el frontend reales.
+
+## Fase 7: Ranking y gamificación adaptativa **[PROPUESTA]**
+
+**Objetivos**:
+- Ranking competitivo entre estudiantes.
+- Integración de Gradient Boosting para personalizar las bonificaciones según el rendimiento, las dificultades estimadas y la posición del estudiante, incentivando a quienes están en posiciones inferiores.
+- Las bonificaciones se suman a la XP base mediante una política independiente del modelo. El libro de XP ya reserva el motivo `adaptive_bonus`.
+
+**Paso previo**: verificar la compatibilidad entre los datos reales y los sintéticos con los que se entrenó el modelo. La Fase 6 ya calcula las características con datos reales e informa de las discrepancias:
+- `accuracy` y `average_time_seconds` son aproximaciones.
+- `progress_rate` usa otra escala: 12 misiones frente a 40.
+- Falta definir la política para estudiantes sin historial.
+
+Ver [informe-fase-6.md](informe-fase-6.md) §15.
+
+## Fase 8: Dashboard, analítica y Laboratorio IA **[PROPUESTA]**
+
+**Objetivos**:
+- Dashboard del estudiante con gráficas, estadísticas e indicadores de rendimiento.
+- Página `/laboratorio-ia` con la visualización de los datasets, las métricas reales de los modelos y demostraciones del funcionamiento de la inteligencia artificial.
+
+## Fase 9: Pruebas y optimización final **[PROPUESTA]**
+
+**Objetivos**:
+- Pruebas integrales de extremo a extremo y corrección de los errores pendientes.
+- Optimización del rendimiento y verificación de la seguridad.
+- Documentación y demostración final.

@@ -94,7 +94,30 @@ def test_pipeline_writes_outputs(tmp_path, df: pd.DataFrame) -> None:
     assert report["validations"]["passed"] is True
     assert report["split"]["shared_students"] == []
     assert set(report["summary"]["correlations_with_target"]) == set(pp.FEATURE_COLUMNS)
-    assert "DATOS SINTÉTICOS" in (reports / "adaptive_dataset_report.md").read_text(encoding="utf-8")
+    assert report["dataset_version"] == "2.0.0"
+    assert report["target_segments"]["all"]["6-10"]["n"] >= 150
+    sep = report["separability"]
+    assert sep["available"] is True
+    assert 0 < sep["oracle_bayes_ceiling"]["all"]["r2"] < 1
+    # el techo con features observables no supera al oráculo latente
+    assert sep["feature_ceiling_train_cv"]["r2"] <= sep["oracle_bayes_ceiling"]["train"]["r2"]
+    md = (reports / "adaptive_dataset_report.md").read_text(encoding="utf-8")
+    assert "DATOS SINTÉTICOS" in md and "techo de Bayes" in md and "Cambios del generador v2" in md
+
+
+def test_default_report_dir_is_versioned() -> None:
+    """El reporte del dataset v2 va a reports/versions/adaptive/2.0.0/, nunca a la raíz de reports/."""
+    from machine_learning.common.paths import REPORTS_DIR
+
+    assert pp.DEFAULT_REPORTS_DIR == REPORTS_DIR / "versions" / "adaptive" / "2.0.0"
+
+
+def test_separability_unavailable_if_csv_differs(df: pd.DataFrame) -> None:
+    train, test = pp.split_dataset(df)
+    tampered = df.copy()
+    tampered.loc[0, pp.TARGET_COLUMN] = 10 if tampered.loc[0, pp.TARGET_COLUMN] != 10 else 1
+    prov = {"generator_version": "2.0.0", "seed": 42, "students": gen.DEFAULT_STUDENTS}
+    assert pp.separability_from_generator(tampered, train, test, prov)["available"] is False
 
 
 def test_pipeline_rejects_invalid_data(tmp_path, df: pd.DataFrame) -> None:

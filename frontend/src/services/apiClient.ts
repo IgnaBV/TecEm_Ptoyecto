@@ -29,6 +29,22 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Token CSRF de la sesión de cuenta (contrato §5.3 y §8). Vive solo en memoria:
+ * nunca se persiste en localStorage ni en ningún otro almacenamiento.
+ */
+let csrfToken: string | null = null
+
+export const csrfStore = {
+  get: (): string | null => csrfToken,
+  set: (token: string): void => {
+    csrfToken = token
+  },
+  clear: (): void => {
+    csrfToken = null
+  },
+}
+
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
@@ -89,11 +105,15 @@ export async function apiRequest<T = unknown>(
   if (signal?.aborted) controller.abort()
   signal?.addEventListener('abort', onExternalAbort, { once: true })
 
+  // Las peticiones que cambian estado llevan el token CSRF de la sesión, si la hay.
+  const csrf = method === 'GET' ? null : csrfStore.get()
   const init: RequestInit = {
     method,
+    credentials: 'include',
     headers: {
       Accept: 'application/json',
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(csrf ? { 'X-CSRF-Token': csrf } : {}),
       ...headers,
     },
     signal: controller.signal,
@@ -137,4 +157,10 @@ export async function apiRequest<T = unknown>(
 export const apiClient = {
   get: <T = unknown>(path: string, options: Omit<RequestOptions, 'method' | 'body'> = {}) =>
     apiRequest<T>(path, { ...options, method: 'GET' }),
+  /** POST con cuerpo JSON opcional; admite cabeceras extra en `options.headers`. */
+  post: <T = unknown>(path: string, body?: unknown, options: Omit<RequestOptions, 'method' | 'body'> = {}) =>
+    apiRequest<T>(path, body === undefined ? { ...options, method: 'POST' } : { ...options, method: 'POST', body }),
+  /** PATCH con cuerpo JSON. */
+  patch: <T = unknown>(path: string, body?: unknown, options: Omit<RequestOptions, 'method' | 'body'> = {}) =>
+    apiRequest<T>(path, body === undefined ? { ...options, method: 'PATCH' } : { ...options, method: 'PATCH', body }),
 }

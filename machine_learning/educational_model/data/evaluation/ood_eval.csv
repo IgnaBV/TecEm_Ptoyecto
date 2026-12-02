@@ -1,0 +1,135 @@
+id,text,expected_reason,category,source
+ood_eval_001,¿Cómo hago una pizza casera?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_002,¿Qué tiempo hará mañana en Madrid?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_003,recomiéndame una serie para ver este finde,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_004,¿Cuánto es la raíz cuadrada de 144?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_005,explícame la fotosíntesis,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_006,quién ganó el mundial de 2010,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_007,"oye, ¿me cuentas un chiste?",out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_008,"tradúceme ""buenos días"" al inglés",out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_009,¿Cuál es la capital de Australia?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_010,escribe un poema sobre el mar,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_011,necesito consejos para dormir mejor,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_012,"¿Qué es mejor, Python o Java?",out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_013,ayúdame con mi tarea de historia sobre la revolución francesa,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_014,¿A qué hora cierra la biblioteca?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_015,quiero aprender a tocar la guitarra,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_016,¿Cómo se calcula el área de un círculo?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_017,dime una receta de tortilla de patatas,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_018,"hola, ¿qué tal estás?",out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_019,¿Cuántos días faltan para navidad?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_020,resume el libro Cien años de soledad,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_021,¿Qué significa la palabra efímero?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_022,¿Cómo cambio la contraseña de mi correo?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_023,busca vuelos baratos a Lima,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_024,¿Me recomiendas un portátil para programar?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_025,qué es un agujero negro,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_026,¿Cómo se juega al ajedrez?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_027,haz un resumen de la clase de biología,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_028,¿Cuál es la montaña más alta del mundo?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_029,organiza mi horario de estudio de la semana,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_030,"gracias por la ayuda, eres genial",out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_031,¿Qué película ganó el Óscar el año pasado?,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_032,cómo se dice ordenador en francés,out_of_scope,out_of_domain,authored_eval_blind
+ood_eval_033,haz algo con el archivo,ambiguous,ambiguous,authored_eval_blind
+ood_eval_034,ayuda con la carpeta,ambiguous,ambiguous,authored_eval_blind
+ood_eval_035,el archivo notas.txt,ambiguous,ambiguous,authored_eval_blind
+ood_eval_036,no sé qué hacer con esto,ambiguous,ambiguous,authored_eval_blind
+ood_eval_037,quiero hacer una cosa en la terminal,ambiguous,ambiguous,authored_eval_blind
+ood_eval_038,necesito un comando,ambiguous,ambiguous,authored_eval_blind
+ood_eval_039,carpeta proyectos,ambiguous,ambiguous,authored_eval_blind
+ood_eval_040,¿qué hago con datos.csv?,ambiguous,ambiguous,authored_eval_blind
+ood_eval_041,arregla esto,ambiguous,ambiguous,authored_eval_blind
+ood_eval_042,lo de antes otra vez,ambiguous,ambiguous,authored_eval_blind
+ood_eval_043,el directorio ese,ambiguous,ambiguous,authored_eval_blind
+ood_eval_044,gestiona mis archivos,ambiguous,ambiguous,authored_eval_blind
+ood_eval_045,ocúpate de informe.txt,ambiguous,ambiguous,authored_eval_blind
+ood_eval_046,haz lo que tengas que hacer con la carpeta src,ambiguous,ambiguous,authored_eval_blind
+ood_eval_047,tengo un problema con un fichero,ambiguous,ambiguous,authored_eval_blind
+ood_eval_048,¿me echas una mano con los documentos?,ambiguous,ambiguous,authored_eval_blind
+ood_eval_049,config.yaml porfa,ambiguous,ambiguous,authored_eval_blind
+ood_eval_050,trabaja con el archivo main.py,ambiguous,ambiguous,authored_eval_blind
+ood_eval_051,haz lo mismo con el otro,ambiguous,ambiguous,authored_eval_blind
+ood_eval_052,quiero organizar todo,ambiguous,ambiguous,authored_eval_blind
+ood_eval_053,algo de archivos,ambiguous,ambiguous,authored_eval_blind
+ood_eval_054,procesa la carpeta descargas,ambiguous,ambiguous,authored_eval_blind
+ood_eval_055,no borres el archivo notas.txt,out_of_scope,negative,authored_eval_blind
+ood_eval_056,no quiero copiar nada,out_of_scope,negative,authored_eval_blind
+ood_eval_057,no muevas la carpeta proyectos,out_of_scope,negative,authored_eval_blind
+ood_eval_058,no crees ningún directorio nuevo,out_of_scope,negative,authored_eval_blind
+ood_eval_059,nunca elimines mis fotos,out_of_scope,negative,authored_eval_blind
+ood_eval_060,no quiero limpiar la terminal todavía,out_of_scope,negative,authored_eval_blind
+ood_eval_061,no entres en la carpeta src,out_of_scope,negative,authored_eval_blind
+ood_eval_062,no me muestres el contenido de config.yaml,out_of_scope,negative,authored_eval_blind
+ood_eval_063,no hace falta que listes los archivos,out_of_scope,negative,authored_eval_blind
+ood_eval_064,no quiero saber en qué directorio estoy,out_of_scope,negative,authored_eval_blind
+ood_eval_065,"por favor, no toques el archivo datos.csv",out_of_scope,negative,authored_eval_blind
+ood_eval_066,no renombres informe.txt,out_of_scope,negative,authored_eval_blind
+ood_eval_067,jamás borres la carpeta de backup,out_of_scope,negative,authored_eval_blind
+ood_eval_068,no necesito crear ningún archivo,out_of_scope,negative,authored_eval_blind
+ood_eval_069,no copies main.py a ninguna parte,out_of_scope,negative,authored_eval_blind
+ood_eval_070,tampoco quiero mover el fichero tarea.pdf,out_of_scope,negative,authored_eval_blind
+ood_eval_071,no leas el archivo secreto.txt,out_of_scope,negative,authored_eval_blind
+ood_eval_072,"no cambies de directorio, quédate aquí",out_of_scope,negative,authored_eval_blind
+ood_eval_073,no elimines nada de esta carpeta,out_of_scope,negative,authored_eval_blind
+ood_eval_074,no hagas ninguna carpeta nueva,out_of_scope,negative,authored_eval_blind
+ood_eval_075,no quisiera borrar apuntes.md por error,out_of_scope,negative,authored_eval_blind
+ood_eval_076,no limpies la pantalla que estoy leyendo,out_of_scope,negative,authored_eval_blind
+ood_eval_077,crea una carpeta y luego entra en ella,ambiguous,multi_intent,authored_eval_blind
+ood_eval_078,copia notas.txt y después bórralo,ambiguous,multi_intent,authored_eval_blind
+ood_eval_079,lista los archivos y limpia la terminal,ambiguous,multi_intent,authored_eval_blind
+ood_eval_080,mueve informe.txt a docs y muéstrame su contenido,ambiguous,multi_intent,authored_eval_blind
+ood_eval_081,crea el archivo main.py y cópialo a backup,ambiguous,multi_intent,authored_eval_blind
+ood_eval_082,dime dónde estoy y lista lo que hay,ambiguous,multi_intent,authored_eval_blind
+ood_eval_083,borra viejo.log y crea uno nuevo llamado nuevo.log,ambiguous,multi_intent,authored_eval_blind
+ood_eval_084,entra en src y crea un archivo index.js,ambiguous,multi_intent,authored_eval_blind
+ood_eval_085,limpia la pantalla y después enséñame en qué carpeta estoy,ambiguous,multi_intent,authored_eval_blind
+ood_eval_086,renombra foto.jpg y luego cópiala al escritorio,ambiguous,multi_intent,authored_eval_blind
+ood_eval_087,lee config.yaml y elimínalo después,ambiguous,multi_intent,authored_eval_blind
+ood_eval_088,haz una carpeta llamada fotos y mueve ahí imagen.png,ambiguous,multi_intent,authored_eval_blind
+ood_eval_089,copia datos.csv a backup y después lista backup,ambiguous,multi_intent,authored_eval_blind
+ood_eval_090,quiero crear un directorio y también borrar otro,ambiguous,multi_intent,authored_eval_blind
+ood_eval_091,muestra el contenido de tareas.txt y luego limpia la pantalla,ambiguous,multi_intent,authored_eval_blind
+ood_eval_092,sube un nivel y lista los archivos,ambiguous,multi_intent,authored_eval_blind
+ood_eval_093,"crea apuntes.txt, léelo y luego bórralo",ambiguous,multi_intent,authored_eval_blind
+ood_eval_094,"mueve el archivo a tmp o cópialo, lo que sea mejor",ambiguous,multi_intent,authored_eval_blind
+ood_eval_095,elimina la carpeta vieja y crea otra con el mismo nombre,ambiguous,multi_intent,authored_eval_blind
+ood_eval_096,lista los ficheros y lee el README.md,ambiguous,multi_intent,authored_eval_blind
+ood_eval_097,ve a la carpeta descargas y borra instalador.zip,ambiguous,multi_intent,authored_eval_blind
+ood_eval_098,duplica plantilla.md y renombra la copia a semana2.md,ambiguous,multi_intent,authored_eval_blind
+ood_eval_099,cambia los permisos de script.sh para que sea ejecutable,out_of_scope,unsupported,authored_eval_blind
+ood_eval_100,¿cómo instalo python con apt?,out_of_scope,unsupported,authored_eval_blind
+ood_eval_101,mata el proceso que está usando la CPU,out_of_scope,unsupported,authored_eval_blind
+ood_eval_102,comprime la carpeta proyectos en un zip,out_of_scope,unsupported,authored_eval_blind
+ood_eval_103,busca la palabra error dentro de log.txt,out_of_scope,unsupported,authored_eval_blind
+ood_eval_104,¿cómo veo los procesos que se están ejecutando?,out_of_scope,unsupported,authored_eval_blind
+ood_eval_105,descarga un archivo de internet con wget,out_of_scope,unsupported,authored_eval_blind
+ood_eval_106,haz ping a google.com,out_of_scope,unsupported,authored_eval_blind
+ood_eval_107,cambia el propietario del archivo datos.csv,out_of_scope,unsupported,authored_eval_blind
+ood_eval_108,descomprime backup.tar.gz,out_of_scope,unsupported,authored_eval_blind
+ood_eval_109,¿cuánto espacio libre queda en el disco?,out_of_scope,unsupported,authored_eval_blind
+ood_eval_110,edita el archivo notas.txt con nano,out_of_scope,unsupported,authored_eval_blind
+ood_eval_111,busca todos los archivos .py en el sistema,out_of_scope,unsupported,authored_eval_blind
+ood_eval_112,reinicia el ordenador desde la terminal,out_of_scope,unsupported,authored_eval_blind
+ood_eval_113,muéstrame mi dirección IP,out_of_scope,unsupported,authored_eval_blind
+ood_eval_114,crea un usuario nuevo en el sistema,out_of_scope,unsupported,authored_eval_blind
+ood_eval_115,cuenta cuántas líneas tiene informe.txt,out_of_scope,unsupported,authored_eval_blind
+ood_eval_116,¿cómo me conecto por ssh a un servidor?,out_of_scope,unsupported,authored_eval_blind
+ood_eval_117,ejecuta el script instalar.sh,out_of_scope,unsupported,authored_eval_blind
+ood_eval_118,ordena alfabéticamente las líneas de lista.txt,out_of_scope,unsupported,authored_eval_blind
+ood_eval_119,muéstrame las últimas 10 líneas de errores.log,out_of_scope,unsupported,authored_eval_blind
+ood_eval_120,¿cómo creo un enlace simbólico a un archivo?,out_of_scope,unsupported,authored_eval_blind
+ood_eval_121,actualiza todos los paquetes del sistema,out_of_scope,unsupported,authored_eval_blind
+ood_eval_122,mira cuánta memoria RAM está usando el sistema,out_of_scope,unsupported,authored_eval_blind
+ood_eval_123,asdkj!!@#,invalid_input,invalid,authored_eval_blind
+ood_eval_124,????? !!!,invalid_input,invalid,authored_eval_blind
+ood_eval_125,12345 67890,invalid_input,invalid,authored_eval_blind
+ood_eval_126,...---...,invalid_input,invalid,authored_eval_blind
+ood_eval_127,qwrtzx bnmlkj,invalid_input,invalid,authored_eval_blind
+ood_eval_128,@@@###$$$,invalid_input,invalid,authored_eval_blind
+ood_eval_129,jjjjjjjjjjjjjjjjjjjjjjjjjjjjjj,invalid_input,invalid,authored_eval_blind
+ood_eval_130,:) :) :),invalid_input,invalid,authored_eval_blind
+ood_eval_131,xkcd zzzt ptrfh,invalid_input,invalid,authored_eval_blind
+ood_eval_132,0000 1111 2222,invalid_input,invalid,authored_eval_blind
+ood_eval_133,%%%% &&&& ****,invalid_input,invalid,authored_eval_blind
+ood_eval_134,#$%& dfghjk !!,invalid_input,invalid,authored_eval_blind

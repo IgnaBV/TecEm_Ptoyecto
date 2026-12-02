@@ -8,8 +8,16 @@ raíz del repo):
 3. Elimina duplicados tras normalizar (conserva el primero).
 4. Añade ``text_normalized`` (se conserva ``text`` original).
 5. Divide train/test ≈ 80/20 por ``group_id`` estratificado por ``intent``.
-6. Escribe ``data/processed/train.csv`` y ``test.csv`` y los reportes
-   ``reports/educational_dataset_report.{json,md}``.
+6. Escribe ``data/processed/train.csv`` y ``test.csv`` y los reportes del
+   dataset v2 en ``reports/versions/educational/2.0.0/educational_dataset_report.{json,md}``
+   (la raíz de ``reports/`` corresponde al modelo activo; contrato Fase 3.1 §1).
+7. Opcional (``--exclude-eval``): elimina de train los casi-duplicados de la
+   evaluación independiente congelada (``data/evaluation/``). Por defecto no se
+   lee la evaluación.
+
+Fase 3.1: ``near_duplicate_pairs`` (igualdad tras normalizar o coseno TF-IDF de
+caracteres 3-5 >= 0,90) es el criterio común de casi-duplicados. ``normalize_text``
+no cambia: la referencian los pickles v1.
 
 Aquí NO se entrena ningún clasificador. ``build_vectorizer`` devuelve
 vectorizadores sin ajustar y ``evaluate_vectorizer_candidates`` solo calcula
@@ -90,7 +98,14 @@ INTENT_TO_COMMAND: dict[str, str] = {
     "limpiar_terminal": "clear",
 }
 VALID_INTENTS: frozenset[str] = frozenset(INTENT_TO_COMMAND)
-VALID_SOURCES: frozenset[str] = frozenset({"manual", "synthetic_variation"})
+# v1: manual / synthetic_variation. v2 (Fase 3.1): authored_base / authored_variant.
+SOURCES_V1: frozenset[str] = frozenset({"manual", "synthetic_variation"})
+SOURCES_V2: frozenset[str] = frozenset({"authored_base", "authored_variant"})
+VALID_SOURCES: frozenset[str] = SOURCES_V1 | SOURCES_V2
+# Columnas opcionales reconocidas (no generan advertencia). ``base_id`` es nueva en la v2.
+OPTIONAL_COLUMNS: tuple[str, ...] = ("base_id",)
+BASE_COLUMN = "base_id"
+DATASET_VERSION = "2.0.0"
 
 # ---------------------------------------------------------------------------
 # Normalización de texto
@@ -149,6 +164,37 @@ def make_normalizer(fold_accents: bool = True, keep_enye: bool = True) -> Callab
     return partial(normalize_text, fold_accents=fold_accents, keep_enye=keep_enye)
 
 
+# --- Fase 3.1 (v2): normalización con marcadores de nombres de archivo y rutas ---
+# Función NUEVA: ``normalize_text`` no cambia porque la referencian los pickles v1.
+# Los nombres concretos ("notas.txt", "~/docs/informe") no aportan nada a la
+# intención y el modelo v1 los memorizaba; se sustituyen por dos marcadores
+# neutros (sin n-gramas en común con palabras del español). Se conservan los
+# tokens formados solo por ``.``, ``/`` y ``~`` (``..``, ``~``, ``../``), que sí
+# indican intención (``cd ..``).
+FILE_PLACEHOLDER = "__f__"
+PATH_PLACEHOLDER = "__r__"
+_FILE_TOKEN = re.compile(r"^\.?[\w\-]+(?:\.[\w\-]+)*\.[a-z0-9]{1,5}$|^\.[a-z][\w\-]*$")
+_PATH_TOKEN = re.compile(r"[/~]")
+
+
+def normalize_text_v2(text: Any) -> str:
+    """``normalize_text`` + marcadores: archivo → ``__f__``, ruta → ``__r__`` (v2)."""
+    out = []
+    for tok in normalize_text(text).split():
+        if _ONLY_PATH_SYMBOLS.match(tok):
+            out.append(tok)
+        elif _PATH_TOKEN.search(tok):
+            out.append(PATH_PLACEHOLDER)
+        elif _FILE_TOKEN.match(tok):
+            out.append(FILE_PLACEHOLDER)
+        else:
+            out.append(tok)
+    return " ".join(out)
+
+
+NORMALIZERS: dict[str, Callable[[Any], str]] = {"v1": normalize_text, "v2_placeholders": normalize_text_v2}
+
+
 # ---------------------------------------------------------------------------
 # Validación y deduplicación
 # ---------------------------------------------------------------------------
@@ -183,7 +229,7 @@ def validate_dataset(df: pd.DataFrame, strict: bool = False) -> ValidationResult
     """
     result = ValidationResult()
     missing_cols = [c for c in REQUIRED_COLUMNS if c not in df.columns]
-    extra_cols = [c for c in df.columns if c not in REQUIRED_COLUMNS]
+    extra_cols = [c for c in df.columns if c not in REQUIRED_COLUMNS and c not in OPTIONAL_COLUMNS]
     result.stats["n_rows"] = int(len(df))
     if missing_cols:
         result.errors.append(f"Faltan columnas requeridas: {missing_cols}")
@@ -262,6 +308,168 @@ def remove_duplicates(df: pd.DataFrame, text_col: str = TEXT_COLUMN) -> tuple[pd
     keep = ~normalized.duplicated(keep="first")
     removed = int((~keep).sum())
     return df.loc[keep].reset_index(drop=True), removed
+
+
+# ---------------------------------------------------------------------------
+# Casi-duplicados (Fase 3.1, contrato §2.1 y §2.2)
+# ---------------------------------------------------------------------------
+
+# Criterio del contrato: igualdad tras normalizar o coseno TF-IDF de caracteres
+# (3-5) >= 0,90.
+NEAR_DUPLICATE_THRESHOLD = 0.90
+NEAR_DUPLICATE_NGRAMS: tuple[int, int] = (3, 5)
+
+
+def char_similarity_matrix(
+    texts_a: Iterable[Any],
+    texts_b: Iterable[Any] | None = None,
+    normalizer: Callable[[Any], str] = normalize_text,
+) -> np.ndarray:
+    """Matriz densa de cosenos TF-IDF de caracteres (3-5) entre ``texts_a`` y ``texts_b``.
+
+    Los textos se normalizan antes. El IDF se ajusta sobre la unión de ambos
+    conjuntos (es una medida de similitud, no un modelo). Dos textos idénticos
+    tras normalizar valen 1 aunque sean demasiado cortos para tener n-gramas.
+    """
+    a = [normalizer(t) for t in texts_a]
+    b = a if texts_b is None else [normalizer(t) for t in texts_b]
+    if not a or not b:
+        return np.zeros((len(a), len(b)))
+    vec = TfidfVectorizer(analyzer="char", ngram_range=NEAR_DUPLICATE_NGRAMS, lowercase=False)
+    corpus = a if texts_b is None else a + b
+    if not any(len(t) >= NEAR_DUPLICATE_NGRAMS[0] for t in corpus):
+        sim = np.zeros((len(a), len(b)))
+    else:
+        vec.fit(corpus)
+        sim = (vec.transform(a) @ vec.transform(b).T).toarray()
+    index_b: dict[str, list[int]] = {}
+    for j, t in enumerate(b):
+        index_b.setdefault(t, []).append(j)
+    for i, t in enumerate(a):
+        if t:
+            for j in index_b.get(t, []):
+                sim[i, j] = 1.0
+    return sim
+
+
+def near_duplicate_pairs(
+    texts_a: Iterable[Any],
+    texts_b: Iterable[Any] | None = None,
+    threshold: float = NEAR_DUPLICATE_THRESHOLD,
+    normalizer: Callable[[Any], str] = normalize_text,
+) -> list[tuple[int, int, float]]:
+    """Pares ``(i, j, similitud)`` casi-duplicados entre ``texts_a`` y ``texts_b``.
+
+    Casi-duplicado = iguales tras normalizar o coseno TF-IDF de caracteres 3-5
+    >= ``threshold``. Sin ``texts_b`` compara ``texts_a`` consigo mismo y solo
+    devuelve pares ``i < j``. Los índices son posiciones en las listas.
+    """
+    a = list(texts_a)
+    sim = char_similarity_matrix(a, None if texts_b is None else list(texts_b), normalizer)
+    if texts_b is None:
+        sim = np.triu(sim, k=1)
+    rows, cols = np.nonzero(sim >= threshold - 1e-12)
+    return [(int(i), int(j), round(float(sim[i, j]), 4)) for i, j in zip(rows, cols)]
+
+
+def drop_near_duplicates_of(
+    df: pd.DataFrame,
+    reference_texts: Iterable[Any],
+    threshold: float = NEAR_DUPLICATE_THRESHOLD,
+    text_col: str = TEXT_COLUMN,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Quita de ``df`` las filas casi-duplicadas de algún texto de referencia.
+
+    Devuelve ``(df_filtrado, filas_eliminadas)``. Nunca modifica la referencia.
+    """
+    df = df.reset_index(drop=True)
+    pairs = near_duplicate_pairs(df[text_col].tolist(), list(reference_texts), threshold)
+    drop = sorted({i for i, _, _ in pairs})
+    mask = np.ones(len(df), dtype=bool)
+    mask[drop] = False
+    return df.loc[mask].reset_index(drop=True), df.loc[~mask].reset_index(drop=True)
+
+
+def default_evaluation_paths() -> tuple[Path, Path]:
+    """Rutas de la evaluación independiente congelada (contrato §2.2)."""
+    from machine_learning.common.paths import EDUCATIONAL_EVALUATION_DIR
+
+    return EDUCATIONAL_EVALUATION_DIR / "independent_eval.csv", EDUCATIONAL_EVALUATION_DIR / "ood_eval.csv"
+
+
+def remove_evaluation_near_duplicates(
+    train_df: pd.DataFrame,
+    eval_paths: Iterable[Path] | None = None,
+    threshold: float = NEAR_DUPLICATE_THRESHOLD,
+    text_col: str = TEXT_COLUMN,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Elimina del ENTRENAMIENTO los casi-duplicados de la evaluación independiente.
+
+    Solo actúa si los archivos existen; la evaluación nunca se modifica. Por
+    diseño no devuelve ni imprime textos de la evaluación: solo conteos.
+    Lo invoca ``run_pipeline(exclude_eval=True)`` (``--exclude-eval``), después
+    de congelar la evaluación; no se ejecuta por defecto.
+    """
+    paths = [Path(p) for p in (eval_paths if eval_paths is not None else default_evaluation_paths())]
+    existing = [p for p in paths if p.is_file()]
+    info: dict[str, Any] = {
+        "applied": bool(existing),
+        "files": [p.name for p in existing],
+        "missing_files": [p.name for p in paths if not p.is_file()],
+        "threshold": threshold,
+        "eval_rows": 0,
+        "removed": 0,
+        "removed_by_intent": {},
+    }
+    if not existing:
+        return train_df.reset_index(drop=True), info
+    eval_texts: list[str] = []
+    for p in existing:
+        frame = pd.read_csv(p, encoding="utf-8", keep_default_na=False)
+        eval_texts += frame[text_col].astype(str).tolist()
+    info["eval_rows"] = len(eval_texts)
+    kept, dropped = drop_near_duplicates_of(train_df, eval_texts, threshold, text_col)
+    info["removed"] = int(len(dropped))
+    if TARGET_COLUMN in dropped.columns:
+        info["removed_by_intent"] = value_counts(dropped[TARGET_COLUMN]) if len(dropped) else {}
+    return kept, info
+
+
+# ---------------------------------------------------------------------------
+# Diversidad del dataset (reporte v2)
+# ---------------------------------------------------------------------------
+
+
+def diversity_metrics(df: pd.DataFrame, text_col: str = TEXT_COLUMN) -> dict[str, Any]:
+    """Métricas descriptivas de diversidad léxica y de similitud."""
+    norm = df[text_col].map(normalize_text).tolist()
+    tokens = [t.split() for t in norm]
+    unigrams = [w for ts in tokens for w in ts]
+    bigrams = [(ts[i], ts[i + 1]) for ts in tokens for i in range(len(ts) - 1)]
+    sim = char_similarity_matrix(norm, None, normalizer=lambda x: x)
+    intents = df[TARGET_COLUMN].to_numpy()
+    groups = df[GROUP_COLUMN].to_numpy()
+    intra: dict[str, float] = {}
+    max_cross_group: dict[str, float] = {}
+    for intent in sorted(set(intents)):
+        idx = np.where(intents == intent)[0]
+        sub = sim[np.ix_(idx, idx)]
+        iu = np.triu_indices(len(idx), k=1)
+        intra[intent] = round(float(sub[iu].mean()), 4) if len(iu[0]) else 0.0
+        diff = groups[idx][:, None] != groups[idx][None, :]
+        cross = sub[diff]
+        max_cross_group[intent] = round(float(cross.max()), 4) if cross.size else 0.0
+    inter_mask = intents[:, None] != intents[None, :]
+    return {
+        "distinct_unigram_ratio": round(len(set(unigrams)) / len(unigrams), 4) if unigrams else 0.0,
+        "distinct_bigram_ratio": round(len(set(bigrams)) / len(bigrams), 4) if bigrams else 0.0,
+        "vocabulary_size_words": len(set(unigrams)),
+        "mean_intra_intent_char_cosine": intra,
+        "mean_intra_intent_char_cosine_overall": round(float(np.mean(list(intra.values()))), 4) if intra else 0.0,
+        "mean_inter_intent_char_cosine": round(float(sim[inter_mask].mean()), 4) if inter_mask.any() else 0.0,
+        "max_cross_group_char_cosine_same_intent": max_cross_group,
+        "note": "Coseno TF-IDF de caracteres 3-5 sobre el texto normalizado. Menor similitud media intra-intent = más diversidad.",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -518,6 +726,18 @@ PROVENANCE_NOTE = (
     "Cada variante comparte group_id con su frase base."
 )
 
+PROVENANCE_NOTE_V2 = (
+    "Dataset v2 (Fase 3.1). Todas las frases están REDACTADAS PARA EL PROYECTO RootQuest por el desarrollador "
+    "asistido por IA; NO son instrucciones de estudiantes reales. source='authored_base': frases base "
+    "independientes escritas a mano en data/source/base_phrases_v2.txt (no son producto combinatorio de plantillas). "
+    "source='authored_variant': variante derivada de forma determinista (build_dataset.py, semilla 42) de UNA base, "
+    "con la que comparte group_id y base_id: errores ortográficos verosímiles (sin tildes, b/v, ll/y, c/s/z, h omitida, "
+    "letra omitida), registro coloquial (\"porfa\", \"q\", \"pa\", \"oye\") o, en una minoría, otro nombre de archivo. "
+    "Se excluyeron las frases iguales o casi-duplicadas (coseno TF-IDF de caracteres 3-5 >= 0,90) del test v1."
+)
+
+DEFAULT_REPORTS_DIR_V2 = REPORTS_DIR / "versions" / "educational" / DATASET_VERSION
+
 
 def _length_stats(series: pd.Series) -> dict[str, Any]:
     chars = series.astype(str).str.len()
@@ -538,8 +758,10 @@ def build_report(
     candidates: list[dict[str, Any]],
     raw_path: Path,
     test_oov_descriptive: list[dict[str, Any]] | None = None,
+    extra: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     leaked = shared_groups(train, test, GROUP_COLUMN)
+    is_v2 = bool(set(dedup["source"]) & SOURCES_V2)
     intents = sorted(VALID_INTENTS)
     by_intent = {
         intent: {
@@ -626,8 +848,13 @@ def build_report(
             "used_for_selection": False,
             "results": test_oov_descriptive or [],
         },
-        "provenance": PROVENANCE_NOTE,
-        "phase": "Fase 2: datos listos; entrenamiento en Fase 3",
+        "provenance": PROVENANCE_NOTE_V2 if is_v2 else PROVENANCE_NOTE,
+        "phase": (
+            f"Fase 3.1: dataset v{DATASET_VERSION} listo; entrenamiento v2 en un trabajo posterior"
+            if is_v2
+            else "Fase 2: datos listos; entrenamiento en Fase 3"
+        ),
+        **(extra or {}),
     }
 
 
@@ -749,7 +976,82 @@ def render_markdown(report: dict[str, Any]) -> str:
                 [[d["config"], d["test_oov_token_pct"], d["test_oov_type_pct"], d["test_docs_fully_oov"]] for d in desc["results"]],
             ),
         ]
+    lines += _render_v2_sections(report)
     return "\n".join(lines)
+
+
+def _render_v2_sections(report: dict[str, Any]) -> list[str]:
+    """Secciones propias del dataset v2 (bases, fugas con v1, diversidad, evaluación)."""
+    out: list[str] = []
+    bases = report.get("base_phrases")
+    if bases:
+        out += [
+            "",
+            "## Frases base y variantes (v2)",
+            "",
+            f"- Frases base independientes (`authored_base`): **{bases['total']}**; variantes (`authored_variant`): {bases['variants_total']}.",
+            f"- Tipos de variante: {bases.get('variant_kinds') or 'n/d'}",
+            "",
+            markdown_table(
+                ["Intent", "Bases", "Variantes", "Filas"],
+                [[i, c["bases"], c["variants"], c["rows"]] for i, c in bases["by_intent"].items()],
+            ),
+        ]
+    build = report.get("build")
+    if build:
+        v1 = build.get("v1_test_leakage", {})
+        out += [
+            "",
+            "## Prevención de fugas con el test v1",
+            "",
+            f"- Referencia: `{v1.get('reference')}` ({v1.get('reference_rows')} frases). Criterio: igualdad tras normalizar "
+            f"o coseno TF-IDF de caracteres 3-5 ≥ {v1.get('threshold')}.",
+            f"- Filas candidatas eliminadas por ser casi-duplicadas del test v1: **{v1.get('removed_total')}** "
+            f"(bases {v1.get('removed_bases')}, variantes {v1.get('removed_variants')}).",
+            f"- Variantes candidatas descartadas por ser casi-duplicadas de otro grupo del mismo dataset: "
+            f"{build.get('variants_dropped_cross_group')}; por duplicado normalizado: {build.get('variants_dropped_duplicate')}.",
+            f"- Comprobación final sobre el dataset: {report.get('v1_test_near_duplicates_final')} casi-duplicados con el test v1.",
+        ]
+    div = report.get("diversity")
+    if div:
+        out += [
+            "",
+            "## Diversidad",
+            "",
+            div["note"],
+            "",
+            f"- Proporción de unigramas distintos: {div['distinct_unigram_ratio']}; de bigramas distintos: {div['distinct_bigram_ratio']}; "
+            f"vocabulario (palabras): {div['vocabulary_size_words']}.",
+            f"- Similitud media intra-intent (todas las filas): {div['mean_intra_intent_char_cosine_overall']}; "
+            f"inter-intent: {div['mean_inter_intent_char_cosine']}.",
+        ]
+        bdiv = report.get("diversity_bases_only")
+        if bdiv:
+            out.append(
+                f"- Solo bases: unigramas distintos {bdiv['distinct_unigram_ratio']}, bigramas distintos {bdiv['distinct_bigram_ratio']}, "
+                f"similitud media intra-intent {bdiv['mean_intra_intent_char_cosine_overall']}."
+            )
+        out += [
+            "",
+            markdown_table(
+                ["Intent", "Coseno medio intra-intent", "Máx. coseno entre grupos distintos"],
+                [
+                    [i, v, div["max_cross_group_char_cosine_same_intent"].get(i)]
+                    for i, v in div["mean_intra_intent_char_cosine"].items()
+                ],
+            ),
+        ]
+    ev = report.get("evaluation_exclusion")
+    if ev is not None:
+        out += [
+            "",
+            "## Exclusión de casi-duplicados de la evaluación independiente",
+            "",
+            f"- Aplicada: {'sí' if ev.get('applied') else 'no'} (paso reservado: `--exclude-eval`; solo conteos, nunca textos).",
+            f"- Archivos: {ev.get('files') or 'ninguno'}; filas de evaluación: {ev.get('eval_rows')}; "
+            f"filas de train eliminadas: {ev.get('removed')} {ev.get('removed_by_intent') or ''}",
+        ]
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -757,14 +1059,57 @@ def render_markdown(report: dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------
 
 PROCESSED_COLUMNS = ["id", "text", "text_normalized", "intent", "command", "source", "group_id"]
+V1_TEST_FILE = EDUCATIONAL_PROCESSED_DIR.parent / "v1" / "processed" / "test.csv"
+
+
+def _v2_extra(dedup: pd.DataFrame, raw_path: Path) -> dict[str, Any]:
+    """Secciones del reporte propias del dataset v2 (bases, fugas v1, diversidad)."""
+    import json
+
+    extra: dict[str, Any] = {"dataset_version": DATASET_VERSION}
+    bases = dedup[dedup["source"] == "authored_base"]
+    variants = dedup[dedup["source"] == "authored_variant"]
+    stats_path = raw_path.with_name(raw_path.stem + "_build_stats.json")
+    build: dict[str, Any] = json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.is_file() else {}
+    extra["base_phrases"] = {
+        "total": int(len(bases)),
+        "variants_total": int(len(variants)),
+        "variant_kinds": build.get("variant_kinds", {}),
+        "by_intent": {
+            intent: {
+                "bases": int((bases[TARGET_COLUMN] == intent).sum()),
+                "variants": int((variants[TARGET_COLUMN] == intent).sum()),
+                "rows": int((dedup[TARGET_COLUMN] == intent).sum()),
+            }
+            for intent in sorted(VALID_INTENTS)
+        },
+    }
+    if build:
+        extra["build"] = build
+    if V1_TEST_FILE.is_file():
+        v1_test = pd.read_csv(V1_TEST_FILE, encoding="utf-8")
+        extra["v1_test_near_duplicates_final"] = len(near_duplicate_pairs(dedup[TEXT_COLUMN], v1_test[TEXT_COLUMN]))
+    extra["diversity"] = diversity_metrics(dedup)
+    if len(bases):
+        extra["diversity_bases_only"] = diversity_metrics(bases)
+    return extra
 
 
 def run_pipeline(
     raw_path: Path = EDUCATIONAL_RAW,
     processed_dir: Path = EDUCATIONAL_PROCESSED_DIR,
-    reports_dir: Path = REPORTS_DIR,
+    reports_dir: Path = DEFAULT_REPORTS_DIR_V2,
+    exclude_eval: bool = False,
+    eval_paths: Iterable[Path] | None = None,
 ) -> dict[str, Any]:
-    """Ejecuta el pipeline completo y devuelve el reporte (dict)."""
+    """Ejecuta el pipeline completo y devuelve el reporte (dict).
+
+    Los reportes del dataset v2 van por defecto a
+    ``reports/versions/educational/2.0.0/`` (la raíz de ``reports/`` es del modelo
+    activo). Con ``exclude_eval=True`` se eliminan de train los casi-duplicados
+    de la evaluación independiente (``remove_evaluation_near_duplicates``); por
+    defecto NO se lee la evaluación.
+    """
     raw = pd.read_csv(raw_path, encoding="utf-8")
     validation = validate_dataset(raw)
     if not validation.is_valid:
@@ -778,26 +1123,49 @@ def run_pipeline(
     if set(train["id"]) & set(test["id"]):
         raise ValueError("Hay ids en train y test a la vez")
 
+    eval_info: dict[str, Any] | None = None
+    if exclude_eval:
+        train, eval_info = remove_evaluation_near_duplicates(train, eval_paths)
+
+    columns = PROCESSED_COLUMNS + [c for c in OPTIONAL_COLUMNS if c in dedup.columns]
     processed_dir.mkdir(parents=True, exist_ok=True)
-    train[PROCESSED_COLUMNS].to_csv(processed_dir / "train.csv", index=False, encoding="utf-8")
-    test[PROCESSED_COLUMNS].to_csv(processed_dir / "test.csv", index=False, encoding="utf-8")
+    train[columns].to_csv(processed_dir / "train.csv", index=False, encoding="utf-8")
+    test[columns].to_csv(processed_dir / "test.csv", index=False, encoding="utf-8")
 
     # Selección de configuración: SOLO train. El OOV de test es descriptivo.
     candidates = evaluate_vectorizer_candidates(train)
     test_oov = describe_test_oov(train, test)
-    report = build_report(raw, dedup, removed, validation, train, test, candidates, raw_path, test_oov)
+    extra: dict[str, Any] = {}
+    if set(dedup["source"]) & SOURCES_V2:
+        extra = _v2_extra(dedup, raw_path)
+        extra["evaluation_exclusion"] = eval_info or {
+            "applied": False,
+            "files": [],
+            "eval_rows": 0,
+            "removed": 0,
+            "note": "no ejecutado (usar --exclude-eval tras congelar la evaluación)",
+        }
+    report = build_report(raw, dedup, removed, validation, train, test, candidates, raw_path, test_oov, extra)
     write_json(reports_dir / "educational_dataset_report.json", report)
     write_markdown(reports_dir / "educational_dataset_report.md", render_markdown(report))
     return report
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Preprocesa el dataset del motor educativo (Fase 2).")
+    parser = argparse.ArgumentParser(description="Preprocesa el dataset del motor educativo (v2, Fase 3.1).")
     parser.add_argument("--raw", type=Path, default=EDUCATIONAL_RAW)
     parser.add_argument("--processed-dir", type=Path, default=EDUCATIONAL_PROCESSED_DIR)
-    parser.add_argument("--reports-dir", type=Path, default=REPORTS_DIR)
+    parser.add_argument("--reports-dir", type=Path, default=DEFAULT_REPORTS_DIR_V2)
+    parser.add_argument(
+        "--exclude-eval",
+        action="store_true",
+        help="Elimina de train los casi-duplicados de data/evaluation/ (solo tras congelar la evaluación).",
+    )
     args = parser.parse_args(argv)
-    report = run_pipeline(args.raw, args.processed_dir, args.reports_dir)
+    report = run_pipeline(args.raw, args.processed_dir, args.reports_dir, exclude_eval=args.exclude_eval)
+    if report.get("evaluation_exclusion", {}).get("applied"):
+        ev = report["evaluation_exclusion"]
+        print(f"Exclusión evaluación: {ev['eval_rows']} filas de evaluación, {ev['removed']} filas de train eliminadas")
     rec = report["records"]
     print(
         f"raw={rec['raw']} dedup={rec['after_dedup']} (eliminados {rec['removed_duplicates']}) "

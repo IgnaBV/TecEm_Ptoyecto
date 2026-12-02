@@ -1,21 +1,36 @@
-"""Genera ``data/raw/commands.csv`` de forma determinista (semilla 42).
+"""Genera ``data/raw/commands.csv`` (dataset educativo v2, Fase 3.1) de forma determinista.
 
-Procedencia honesta:
-* ``manual``: frases base redactadas a mano por el equipo (lista ``BASE_PHRASES``).
-* ``synthetic_variation``: una variante por frase base, derivada artificialmente
-  imitando cómo escribe de verdad un estudiante con prisa:
-  - siempre se quitan tildes y signos de apertura (¿ ¡);
-  - uno o dos errores ortográficos realistas tomados de ``TYPO_MAP`` (b/v,
-    ll/y, c/s/z, h omitida, letra omitida, n/m antes de p/b, letra cambiada por
-    una vecina del teclado);
-  - si la frase no contiene ninguna palabra de ``TYPO_MAP``, un error de tecleo
-    en una palabra que no sea nombre de archivo (letra omitida o cambiada por
-    una vecina del teclado QWERTY);
-  - a veces abreviaturas de chat ("q", "pa", "xq", "tb") y cambio de registro
-    ("porfa", "oye", "plis").
+Procedencia (ver docs/CONTRACT_PHASE3_1.md §2.1)
+------------------------------------------------
+Todo el dataset está REDACTADO PARA EL PROYECTO por el desarrollador asistido por
+IA. **No son instrucciones de estudiantes reales.**
 
-Ninguna frase procede de usuarios reales. Cada variante comparte ``group_id``
-con su frase base para que el split por grupos no filtre plantillas.
+* ``authored_base``: frases base independientes escritas a mano en
+  ``data/source/base_phrases_v2.txt`` (una por línea, agrupadas por intent). No
+  son producto combinatorio de plantillas.
+* ``authored_variant``: como mucho UNA variante por base, derivada de forma
+  determinista (semilla 42 + ``base_id``) y que comparte ``group_id`` y
+  ``base_id`` con su base. Tipos:
+  - ``typo``: sin tildes ni ``¿ ¡``, uno o dos errores ortográficos verosímiles
+    de ``TYPO_MAP`` (b/v, ll/y, c/s/z, h omitida, letra omitida, "n" ante p/b...)
+    o, si la frase no tiene ninguna palabra del mapa, una letra omitida;
+  - ``colloquial``: registro de chat (sin tildes, "q", "pa", "porfa", "oye",
+    "plis", "xfa", "profe,"...);
+  - ``rename``: otro nombre de archivo de la misma familia de extensión (minoría:
+    como mucho ``MAX_RENAME_SHARE`` de las variantes de cada intent).
+
+Filtros (en este orden)
+-----------------------
+1. Bases duplicadas tras normalizar -> error (se corrige en el archivo fuente).
+2. Fugas con la v1: se elimina cualquier fila (base o variante) igual tras
+   normalizar o casi-duplicada (coseno TF-IDF de caracteres 3-5 >= 0,90) de
+   alguna frase de ``data/v1/processed/test.csv``.
+3. Variantes duplicadas o casi-duplicadas de una fila de OTRO grupo -> se
+   descartan (protegen el split y los pliegues de CV por ``group_id``).
+4. Selección de variantes para dejar cada intent en ``TARGET_ROWS_PER_INTENT``.
+
+Las estadísticas del proceso se guardan en ``data/raw/commands_build_stats.json``
+y las recoge el reporte del dataset.
 
 Uso (desde la raíz del repo):
     backend\\.venv\\Scripts\\python.exe -m machine_learning.educational_model.build_dataset
@@ -24,386 +39,472 @@ Uso (desde la raíz del repo):
 from __future__ import annotations
 
 import csv
+import json
 import random
 import re
 from pathlib import Path
 
-from machine_learning.common.paths import EDUCATIONAL_RAW
-from machine_learning.educational_model.preprocessing import INTENT_TO_COMMAND, normalize_text, strip_accents
+import numpy as np
+import pandas as pd
+
+from machine_learning.common.paths import EDUCATIONAL_DIR, EDUCATIONAL_RAW
+from machine_learning.educational_model.preprocessing import (
+    INTENT_TO_COMMAND,
+    NEAR_DUPLICATE_THRESHOLD,
+    V1_TEST_FILE,
+    char_similarity_matrix,
+    normalize_text,
+    strip_accents,
+)
 
 SEED = 42
+SOURCE_FILE = EDUCATIONAL_DIR / "data" / "source" / "base_phrases_v2.txt"
+BUILD_STATS_FILE = EDUCATIONAL_RAW.with_name("commands_build_stats.json")
+COLUMNS = ["id", "text", "intent", "command", "source", "group_id", "base_id"]
+TARGET_ROWS_PER_INTENT = 120
+MIN_ROWS_PER_INTENT, MAX_ROWS_PER_INTENT = 110, 130
+MAX_RENAME_SHARE = 0.2
+VARIANT_KIND_WEIGHTS = (("typo", 0.5), ("colloquial", 0.3), ("rename", 0.2))
 
-# 12 frases base por intent -> 12 grupos por intent, 24 filas por intent (base + variante).
-BASE_PHRASES: dict[str, list[str]] = {
-    "crear_directorio": [
-        "Cree un directorio llamado proyectos.",
-        "hazme una carpeta pa las fotos del viaje",
-        "¿Cómo creo una carpeta nueva?",
-        "Quiero crear un directorio que se llame backups",
-        "Necesito una carpeta nueva para guardar los apuntes de redes",
-        "crear directorio tareas_2024",
-        "Genera una nueva carpeta dentro de ~/documentos llamada recibos",
-        "¿Qué comando uso para hacer un directorio?",
-        "Haz un directorio vacío con el nombre src",
-        "Me gustaría tener una carpeta llamada música en mi carpeta personal",
-        "Crea las carpetas logs y temp",
-        "añade un nuevo directorio llamado config-servidor aquí",
-    ],
-    "crear_archivo": [
-        "Cree un archivo vacío llamado notas.txt",
-        "hazme un archivo nuevo que se llame lista.md",
-        "¿Cómo creo un fichero sin contenido?",
-        "Quiero crear un archivo en blanco llamado index.html",
-        "Necesito generar un archivo vacío para mis apuntes",
-        "crear archivo README",
-        "Genera el fichero config.yaml dentro de ~/proyecto",
-        "¿Qué comando sirve para crear un archivo vacío?",
-        "Crea un documento de texto nuevo llamado diario.txt",
-        "quiero un archivo nuevo, todavía sin nada escrito, llamado borrador.txt",
-        "Crea dos archivos: a.txt y b.txt",
-        "inicializa un archivo vacío .gitignore en este proyecto",
-    ],
-    "listar_archivos": [
-        "Liste los archivos del directorio actual.",
-        "enséñame qué hay en esta carpeta",
-        "¿Cómo veo qué hay en esta carpeta?",
-        "Quiero ver todos los archivos, incluidos los ocultos",
-        "Necesito saber qué ficheros hay en ~/descargas",
-        "listar contenido del directorio",
-        "Muestra el contenido de la carpeta proyectos",
-        "¿Qué archivos tengo aquí?",
-        "dime los nombres de los archivos de /etc",
-        "Ver el contenido de la carpeta con detalles de permisos y tamaño",
-        "¿Qué comando lista los ficheros de un directorio?",
-        "mira a ver qué carpetas hay dentro de src",
-    ],
-    "cambiar_directorio": [
-        "Vaya al directorio documentos.",
-        "llévame a la carpeta de descargas",
-        "¿Cómo entro en una carpeta?",
-        "Quiero moverme a la carpeta proyectos",
-        "Necesito volver a la carpeta anterior",
-        "cambiar de directorio a /var/log",
-        "Entra en la carpeta src",
-        "¿Cómo regreso a mi carpeta personal?",
-        "sube un nivel en el árbol de directorios",
-        "colócate en el directorio ~/apuntes para trabajar ahí",
-        "¿Qué comando uso para navegar entre directorios?",
-        "situarme dentro de la carpeta fotos",
-    ],
-    "consultar_ubicacion": [
-        "Indique la ruta del directorio actual.",
-        "¿Dónde estoy?",
-        "¿En qué carpeta me encuentro ahora mismo?",
-        "Quiero saber la ruta completa de donde estoy",
-        "Necesito ver en qué directorio estoy trabajando",
-        "mostrar directorio de trabajo actual",
-        "Dime la ubicación actual en la terminal",
-        "¿Cuál es mi ruta actual?",
-        "imprime la ruta absoluta del directorio en el que estoy",
-        "no sé en qué carpeta estoy, ¿cómo lo compruebo?",
-        "¿Qué comando muestra la ubicación actual?",
-        "me perdí entre tantas carpetas, ¿dónde ando?",
-    ],
-    "eliminar_archivo": [
-        "Elimine el archivo temporal.txt.",
-        "bórrame ese archivo viejo.log",
-        "¿Cómo borro un archivo?",
-        "Quiero borrar el fichero copia.bak, ya no lo necesito",
-        "Necesito eliminar los archivos que ya no uso",
-        "borrar archivo datos.csv",
-        "Suprime el documento informe_final.pdf",
-        "¿Qué comando sirve para eliminar ficheros?",
-        "borra para siempre el archivo prueba.py",
-        "manda a la basura el fichero ~/descargas/instalador.sh",
-        "Elimina todos los archivos .tmp de este directorio",
-        "no quiero el archivo notas_viejas.txt, deshazte de él",
-    ],
-    "copiar_archivo": [
-        "Copie el archivo informe.pdf a la carpeta respaldo.",
-        "hazme una copia de notas.txt",
-        "¿Cómo duplico un archivo?",
-        "Quiero copiar foto.jpg al escritorio",
-        "Necesito una copia de seguridad de config.yaml",
-        "copiar archivo conservando el original",
-        "Duplica el fichero main.py con el nombre main_backup.py",
-        "¿Qué comando uso para copiar ficheros?",
-        "pasa una copia de datos.csv a ~/compartido sin borrar el original",
-        "copia el archivo estilos.css dentro de la carpeta src_old",
-        "clona el archivo plantilla.html como contacto.html",
-        "quiero tener el mismo archivo en dos sitios",
-    ],
-    "mover_archivo": [
-        "Mueva el archivo informe.pdf a la carpeta documentos.",
-        "lleva el archivo foto.png a la carpeta imágenes",
-        "¿Cómo cambio el nombre de un archivo?",
-        "Quiero renombrar notas.txt a apuntes.txt",
-        "Necesito trasladar los logs a otra carpeta",
-        "mover archivo a otro directorio",
-        "Cambia de sitio el fichero script.sh y ponlo en ~/bin",
-        "¿Con qué orden traslado un fichero a otra carpeta?",
-        "renombra el archivo viejo.txt como nuevo.txt",
-        "saca el archivo datos.csv de descargas y déjalo en proyectos",
-        "mueve todas las fotos .jpg a la carpeta fotos",
-        "quiero que el archivo ya no esté aquí sino en /tmp",
-    ],
-    "leer_archivo": [
-        "Muestre el contenido del archivo notas.txt.",
-        "enséñame lo que pone en config.yaml",
-        "¿Cómo leo un archivo desde la terminal?",
-        "Quiero ver el contenido del fichero README.md",
-        "Necesito leer el archivo de registro error.log",
-        "ver contenido de archivo",
-        "Imprime en pantalla el texto de lista.txt",
-        "¿Qué comando muestra lo que hay dentro de un archivo?",
-        "dime qué hay escrito en ~/apuntes/tema1.txt",
-        "abre el archivo hola.py para leerlo",
-        "lee el fichero /etc/hostname",
-        "quiero echar un vistazo a lo que contiene datos.csv",
-    ],
-    "limpiar_terminal": [
-        "Limpie la pantalla de la terminal.",
-        "bórrame todo lo que hay en la consola",
-        "¿Cómo limpio la terminal?",
-        "Quiero dejar la pantalla en blanco",
-        "Necesito quitar todo el texto de la terminal",
-        "limpiar consola",
-        "Despeja la pantalla, que está llena de texto",
-        "¿Qué comando borra la pantalla?",
-        "hay demasiadas líneas en la terminal, déjala limpia",
-        "deja la consola vacía para empezar de cero",
-        "limpia todo lo que se ve en la ventana del terminal",
-        "no veo nada con tanto texto, limpia la pantalla porfa",
-    ],
-}
+# ---------------------------------------------------------------------------
+# Lectura del archivo fuente
+# ---------------------------------------------------------------------------
 
-# Errores ortográficos realistas de estudiante (clave sin tildes, en minúsculas).
-# Tipos: b/v, ll/y, c/s/z, h omitida, letra omitida, "n" ante p/b, letra cambiada
-# por una vecina del teclado, y abreviaturas de chat muy extendidas.
-# Nunca se aplican a nombres de archivo/ruta (tokens con ., /, ~, _ o dígitos).
+_SECTION = re.compile(r"^\[(\w+)\]$")
+
+
+def load_base_phrases(path: Path = SOURCE_FILE) -> dict[str, list[str]]:
+    """Lee las frases base por intent. Lanza ``ValueError`` si el formato no es válido."""
+    phrases: dict[str, list[str]] = {}
+    current: str | None = None
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = _SECTION.match(line)
+        if match:
+            current = match.group(1)
+            if current not in INTENT_TO_COMMAND:
+                raise ValueError(f"{path.name}:{n}: intent desconocido {current!r}")
+            phrases.setdefault(current, [])
+            continue
+        if current is None:
+            raise ValueError(f"{path.name}:{n}: frase fuera de una sección [intent]")
+        phrases[current].append(line)
+    missing = set(INTENT_TO_COMMAND) - set(phrases)
+    if missing:
+        raise ValueError(f"Faltan secciones: {sorted(missing)}")
+    return {intent: phrases[intent] for intent in INTENT_TO_COMMAND}
+
+
+# ---------------------------------------------------------------------------
+# Variantes
+# ---------------------------------------------------------------------------
+
+# Errores ortográficos verosímiles (clave sin tildes y en minúsculas). Ninguno
+# introduce letras dobles nuevas ni se aplica a nombres de archivo o rutas.
 TYPO_MAP: dict[str, list[str]] = {
-    # letra omitida / vecina del teclado
-    "directorio": ["diretorio", "drectorio"],
+    # letra omitida
+    "directorio": ["diretorio", "directoro"],
     "directorios": ["diretorios"],
-    "carpeta": ["carpta", "carpera"],
+    "carpeta": ["carpta", "carpet"],
     "carpetas": ["carptas"],
     "fichero": ["fichro", "ficero"],
     "ficheros": ["fichros"],
     "crear": ["crar"],
-    "eliminar": ["elimnar", "eliminat"],
+    "eliminar": ["elimnar"],
     "elimina": ["elimna"],
-    "elimine": ["elimne"],
     "contenido": ["contenio", "conteido"],
-    "terminal": ["termnal", "terminak"],
+    "terminal": ["termnal"],
     "consola": ["consla"],
     "limpia": ["limpa"],
     "limpiar": ["limpar"],
     "actual": ["actul"],
-    "comando": ["comado", "conando"],
-    "leer": ["ler"],
+    "comando": ["comado"],
     "muestra": ["muesta"],
-    "muestre": ["muesre"],
     "mostrar": ["mostar"],
     "documento": ["documeto"],
-    "lista": ["lsta"],
-    "listar": ["lisrar"],
-    "estoy": ["estoi", "etoy"],
+    "documentos": ["docuentos"],
+    "estoy": ["estoi"],
     "donde": ["dnd", "dode"],
+    "renombra": ["renonbra"],
     "renombrar": ["renombar"],
-    "enseñame": ["ensename"],
-    # n antes de p/b (muy frecuente)
+    "escritorio": ["escritoro"],
+    "descargas": ["descrgas"],
+    "proyectos": ["proyetos"],
+    "copia": ["kopia"],
+    "copiar": ["copar"],
+    "duplica": ["duplca"],
+    "listado": ["listao"],
+    "archivos": ["archivs"],
+    "dentro": ["dentr"],
+    "escrito": ["escrto"],
+    # n antes de p/b
     "limpio": ["linpio"],
     "limpie": ["linpie"],
     "nombre": ["nonbre"],
-    "nombres": ["nonbres"],
-    "renombra": ["renonbra"],
     "cambio": ["canbio"],
     "cambiar": ["canbiar"],
     "cambia": ["canbia"],
     "imprime": ["inprime"],
     "empezar": ["enpezar"],
+    "completo": ["conpleto"],
+    "completa": ["conpleta"],
+    "comprueba": ["conprueba"],
     # b/v
     "archivo": ["archibo", "archvo"],
-    "archivos": ["archibos", "archvos"],
     "nuevo": ["nuebo"],
     "nueva": ["nueba"],
     "nivel": ["nibel"],
-    "navegar": ["nabegar"],
+    "navega": ["nabega"],
+    "vuelve": ["buelve"],
+    "vuelvo": ["buelvo"],
     "volver": ["bolver"],
     "mover": ["mober"],
     "mueve": ["muebe"],
-    "mueva": ["mueba"],
+    "muevo": ["muebo"],
     "borrar": ["vorrar", "borar"],
     "borra": ["vorra"],
     "borro": ["boro"],
     "ventana": ["bentana"],
     "basura": ["vasura"],
     "vistazo": ["bistaso"],
-    "viaje": ["biaje"],
     "sirve": ["sirbe"],
     "veo": ["beo"],
     "ver": ["ber"],
     "vacio": ["bacio", "vasio"],
     "vacia": ["basia"],
+    "vacios": ["bacios"],
     "trabajar": ["travajar"],
+    "trabajo": ["travajo"],
     "trabajando": ["travajando"],
     "absoluta": ["avsoluta"],
+    "ve": ["be"],
+    "vete": ["bete"],
+    "llevame": ["yevame"],
+    "lleva": ["yeva"],
+    "videos": ["bideos"],
+    "favor": ["fabor"],
     # ll/y
     "llamado": ["yamado"],
     "llamada": ["yamada"],
     "llame": ["yame"],
-    "llevame": ["yevame"],
-    "lleva": ["yeva"],
+    "llama": ["yama"],
     "llena": ["yena"],
+    "lleno": ["yeno"],
     "pantalla": ["pantaya"],
+    "allí": ["ayi"],
     # c/s/z
     "necesito": ["nesesito", "nesecito"],
     "ubicacion": ["ubicasion"],
     "hazme": ["hasme"],
     "haz": ["has"],
-    "hacer": ["aser"],
+    "hacer": ["aser", "haser"],
     "dice": ["dise"],
-    "cero": ["sero"],
-    "inicializa": ["inisializa"],
+    "dices": ["dises"],
     "texto": ["testo"],
     "imagenes": ["imajenes"],
-    # h omitida
+    "posicion": ["posision"],
+    "configuracion": ["configurasion"],
+    "practica": ["practika"],
+    # h omitida / añadida
     "hay": ["ai"],
     "ahora": ["aora"],
     "ahi": ["ai"],
-    "hola": ["ola"],
+    "hecho": ["echo"],
+    "hace": ["ace"],
+    "home": ["ome"],
     # q/k
     "quiero": ["kiero"],
     "quitar": ["kitar"],
+    "que": ["ke"],
+    "aqui": ["aki"],
+    "quita": ["kita"],
 }
+# Defensivo: descarta entradas cuya sustitución no cambie la palabra.
+TYPO_MAP = {k: [v for v in vs if v != k] for k, vs in TYPO_MAP.items()}
+TYPO_MAP = {k: vs for k, vs in TYPO_MAP.items() if vs}
 
-# Abreviaturas de chat (se aplican a TODAS las apariciones, con probabilidad 0.35).
-ABBREVIATIONS: dict[str, str] = {"que": "q", "para": "pa", "porque": "xq", "tambien": "tb"}
+# Abreviaturas y muletillas de chat (registro coloquial).
+ABBREVIATIONS: dict[str, str] = {"que": "q", "para": "pa", "porque": "xq", "tambien": "tb", "por favor": "porfa"}
+COLLOQUIAL_PREFIXES = ["oye ", "a ver, ", "porfa ", "profe, ", "una pregunta, ", "buenas, "]
+COLLOQUIAL_SUFFIXES = [" porfa", " plis", " xfa", " gracias", " please"]
 
-# Vecinas en un teclado QWERTY español (solo para el error de tecleo de respaldo).
-KEYBOARD_NEIGHBORS: dict[str, str] = {
-    "a": "sq", "b": "vn", "c": "xv", "d": "sf", "e": "wr", "f": "dg", "g": "fh", "h": "gj",
-    "i": "uo", "j": "hk", "k": "jl", "l": "kñ", "m": "n", "n": "bm", "o": "ip", "p": "o",
-    "q": "w", "r": "et", "s": "ad", "t": "ry", "u": "yi", "v": "cb", "w": "qe", "x": "zc",
-    "y": "tu", "z": "x", "ñ": "l",
+# Familias de nombres de archivo para las variantes "rename" (misma extensión).
+RENAME_POOL: dict[str, list[str]] = {
+    "txt": ["apuntes.txt", "resumen.txt", "tarea.txt", "datos.txt", "lista.txt", "pendientes.txt"],
+    "md": ["guia.md", "notas.md", "temario.md", "cambios.md"],
+    "pdf": ["temario.pdf", "boletin.pdf", "factura.pdf", "manual.pdf"],
+    "csv": ["ventas.csv", "alumnos.csv", "gastos.csv"],
+    "py": ["calculadora.py", "juego.py", "utils.py"],
+    "log": ["sistema.log", "acceso.log", "debug.log"],
+    "jpg": ["playa.jpg", "selfie.jpg", "paisaje.jpg"],
+    "png": ["captura.png", "logo.png", "grafica.png"],
+    "docx": ["memoria.docx", "trabajo.docx"],
+    "sh": ["backup.sh", "arranque.sh"],
+    "html": ["contacto.html", "inicio.html"],
+    "json": ["datos.json", "ajustes.json"],
 }
-
-REGISTER_PREFIXES = ["oye ", "a ver, ", "porfa "]
-REGISTER_SUFFIXES = [" porfa", " plis", " xfa"]
-
-# Token = núcleo alfabético + puntuación final opcional ("archivos:", "estoy?").
-_TOKEN = re.compile(r"^([A-Za-zñÑ]+)([^\w]*)$")
+_FILENAME = re.compile(r"^(.*?)([\w\-]+)\.([a-z0-9]+)([,.:;?!]*)$", re.IGNORECASE)
+_WORD = re.compile(r"^([A-Za-zñÑáéíóúÁÉÍÓÚüÜ]+)([^\w]*)$")
 
 
-def _split_token(token: str) -> tuple[str, str] | None:
-    """(palabra, puntuación final) si el token es una palabra; None si es nombre/ruta."""
-    match = _TOKEN.match(token)
-    return (match.group(1), match.group(2)) if match else None
+def _plain(text: str) -> str:
+    return strip_accents(text).replace("¿", "").replace("¡", "")
 
 
 def _match_case(original: str, replacement: str) -> str:
     return replacement[:1].upper() + replacement[1:] if original[:1].isupper() else replacement
 
 
-def _char_typo(word: str, rng: random.Random) -> str:
-    """Letra omitida o cambiada por una vecina del teclado (nunca la primera)."""
-    i = rng.randrange(1, len(word) - 1)
-    neighbors = KEYBOARD_NEIGHBORS.get(word[i].lower(), "")
-    if rng.random() < 0.5 or not neighbors:
-        return word[:i] + word[i + 1 :]
-    return word[:i] + rng.choice(neighbors) + word[i + 1 :]
+def _split_word(token: str) -> tuple[str, str] | None:
+    match = _WORD.match(token)
+    return (match.group(1), match.group(2)) if match else None
 
 
-def _typo_on_random_word(tokens: list[str], rng: random.Random) -> bool:
-    """Aplica un error de tecleo a una palabra de ≥5 letras (nunca a nombres de archivo)."""
-    plain = [i for i, tok in enumerate(tokens) if (sp := _split_token(tok)) and len(sp[0]) >= 5]
-    if not plain:
-        return False
-    i = rng.choice(plain)
-    word, tail = _split_token(tokens[i])  # type: ignore[misc]
-    tokens[i] = _char_typo(word, rng) + tail
-    return True
-
-
-def make_variant(base: str, rng: random.Random) -> str:
-    """Deriva una variante sintética de ``base`` (sin tildes + errores + registro)."""
-    text = strip_accents(base).replace("¿", "").replace("¡", "")
+def _typo_variant(base: str, rng: random.Random) -> str:
+    text = _plain(base)
     if rng.random() < 0.5:
         text = text.lower()
     tokens = text.split(" ")
-    candidates = [i for i, tok in enumerate(tokens) if (sp := _split_token(tok)) and sp[0].lower() in TYPO_MAP]
+    candidates = [i for i, t in enumerate(tokens) if (sp := _split_word(t)) and sp[0].lower() in TYPO_MAP]
     if candidates:
-        k = 2 if len(candidates) > 1 and rng.random() < 0.3 else 1
-        for i in rng.sample(candidates, k=k):
-            word, tail = _split_token(tokens[i])  # type: ignore[misc]
+        k = 2 if len(candidates) > 2 and rng.random() < 0.35 else 1
+        for i in sorted(rng.sample(candidates, k=k)):
+            word, tail = _split_word(tokens[i])  # type: ignore[misc]
             tokens[i] = _match_case(word, rng.choice(TYPO_MAP[word.lower()])) + tail
     else:
-        _typo_on_random_word(tokens, rng)
-    if rng.random() < 0.35:
-        for i, tok in enumerate(tokens):
-            sp = _split_token(tok)
-            if sp and sp[0].lower() in ABBREVIATIONS:
-                tokens[i] = _match_case(sp[0], ABBREVIATIONS[sp[0].lower()]) + sp[1]
-    text = " ".join(tokens)
+        plain = [i for i, t in enumerate(tokens) if (sp := _split_word(t)) and len(sp[0]) >= 5]
+        if plain:
+            i = rng.choice(plain)
+            word, tail = _split_word(tokens[i])  # type: ignore[misc]
+            j = rng.randrange(1, len(word) - 1)
+            if word[j - 1].lower() != word[j + 1].lower():  # no crear letras dobles
+                word = word[:j] + word[j + 1 :]
+            tokens[i] = word + tail
+    return " ".join(tokens)
+
+
+def _colloquial_variant(base: str, rng: random.Random) -> str:
+    text = _plain(base).lower()
+    text = text.rstrip(".")
+    for long, short in ABBREVIATIONS.items():
+        if rng.random() < 0.8:
+            text = re.sub(rf"\b{long}\b", short, text)
     roll = rng.random()
-    if roll < 0.15:
-        text = rng.choice(REGISTER_PREFIXES) + text[:1].lower() + text[1:]
-    elif roll < 0.3 and not text.rstrip(".?!").endswith(("porfa", "plis", "xfa")):
-        text = text.rstrip(".?!") + rng.choice(REGISTER_SUFFIXES)
+    has_porfa = "porfa" in text or "plis" in text
+    if roll < 0.45 or has_porfa:
+        text = rng.choice(COLLOQUIAL_PREFIXES) + text
+    else:
+        suffix = rng.choice(COLLOQUIAL_SUFFIXES)
+        # Conserva la interrogación: "...proyectos plis?" sigue siendo una pregunta.
+        text = text[:-1] + suffix + "?" if text.endswith("?") else text + suffix
     return text
 
 
-def build_rows(seed: int = SEED) -> list[dict[str, str]]:
-    rng = random.Random(seed)
+def _rename_variant(base: str, rng: random.Random) -> str | None:
+    tokens = base.split(" ")
+    idx = []
+    for i, tok in enumerate(tokens):
+        m = _FILENAME.match(tok)
+        if m and m.group(3).lower() in RENAME_POOL:
+            idx.append(i)
+    if not idx:
+        return None
+    i = rng.choice(idx)
+    m = _FILENAME.match(tokens[i])
+    prefix, stem, ext, tail = m.groups()  # type: ignore[union-attr]
+    options = [f for f in RENAME_POOL[ext.lower()] if f != f"{stem}.{ext}".lower()]
+    tokens[i] = prefix + rng.choice(options) + tail
+    return " ".join(tokens)
+
+
+def make_variant(base: str, base_id: str, seed: int = SEED) -> tuple[str, str]:
+    """Variante determinista de ``base``: devuelve ``(texto, tipo)``.
+
+    La semilla depende de ``seed`` y de ``base_id``, así que añadir o quitar
+    frases no cambia las variantes de las demás.
+    """
+    rng = random.Random(f"{seed}:{base_id}")
+    roll, acc, kind = rng.random(), 0.0, "typo"
+    for name, weight in VARIANT_KIND_WEIGHTS:
+        acc += weight
+        if roll < acc:
+            kind = name
+            break
+    if kind == "rename":
+        renamed = _rename_variant(base, rng)
+        if renamed is not None:
+            # Un cambio de nombre suele ir acompañado de escritura descuidada.
+            return (_plain(renamed).lower() if rng.random() < 0.5 else renamed), "rename"
+        kind = "typo"
+    if kind == "colloquial":
+        return _colloquial_variant(base, rng), "colloquial"
+    return _typo_variant(base, rng), "typo"
+
+
+# ---------------------------------------------------------------------------
+# Construcción
+# ---------------------------------------------------------------------------
+
+
+def _load_v1_test(path: Path = V1_TEST_FILE) -> list[str]:
+    if not path.is_file():
+        raise FileNotFoundError(f"No existe el test v1 de referencia: {path}")
+    return pd.read_csv(path, encoding="utf-8")["text"].astype(str).tolist()
+
+
+def build_dataset(
+    seed: int = SEED,
+    source: Path = SOURCE_FILE,
+    v1_test_path: Path = V1_TEST_FILE,
+    threshold: float = NEAR_DUPLICATE_THRESHOLD,
+) -> tuple[list[dict[str, str]], dict]:
+    """Construye las filas v2 y devuelve ``(filas, estadísticas)``."""
+    phrases = load_base_phrases(source)
+
+    # 1. Bases y una variante candidata por base.
+    cands: list[dict[str, str]] = []
+    seen_bases: dict[str, str] = {}
+    for intent, items in phrases.items():
+        for n, base in enumerate(items, start=1):
+            norm = normalize_text(base)
+            if norm in seen_bases:
+                raise ValueError(f"Frase base duplicada tras normalizar: {base!r} ({seen_bases[norm]})")
+            base_id = f"{intent}_b{n:03d}"
+            seen_bases[norm] = base_id
+            group_id = f"{intent}_g{n:03d}"
+            common = {"intent": intent, "command": INTENT_TO_COMMAND[intent], "group_id": group_id, "base_id": base_id}
+            cands.append({"text": base, "source": "authored_base", "kind": "base", **common})
+            text, kind = make_variant(base, base_id, seed)
+            cands.append({"text": text, "source": "authored_variant", "kind": kind, **common})
+
+    frame = pd.DataFrame(cands)
+    frame["norm"] = frame["text"].map(normalize_text)
+
+    # 2. Fugas con el test v1 (igualdad normalizada o coseno >= umbral).
+    v1_texts = _load_v1_test(v1_test_path)
+    sim_v1 = char_similarity_matrix(frame["text"].tolist(), v1_texts)
+    leak = sim_v1.max(axis=1) >= threshold - 1e-12
+    removed_v1 = frame[leak]
+    frame = frame[~leak].reset_index(drop=True)
+    # Una variante cuya base se eliminó por fuga se elimina también (el grupo desaparece).
+    removed_base_ids = set(removed_v1.loc[removed_v1["source"] == "authored_base", "base_id"])
+    orphan = frame["base_id"].isin(removed_base_ids)
+    frame = frame[~orphan].reset_index(drop=True)
+
+    # 3. Variantes duplicadas o casi-duplicadas de otro grupo.
+    is_variant = (frame["source"] == "authored_variant").to_numpy()
+    # Duplicado exacto (tras normalizar) de cualquier otra fila, incluida su propia base.
+    dup_variant =is_variant & frame["norm"].duplicated(keep="first").to_numpy()
+    dup_variant |= is_variant & frame["norm"].isin(frame.loc[~is_variant, "norm"]).to_numpy()
+    n_dup = int(dup_variant.sum())
+    frame = frame[~dup_variant].reset_index(drop=True)
+    sim = char_similarity_matrix(frame["norm"].tolist(), None, normalizer=lambda x: x)
+    groups = frame["group_id"].to_numpy()
+    other_group = groups[:, None] != groups[None, :]
+    cross = ((sim >= threshold - 1e-12) & other_group).any(axis=1)
+    cross_variant = cross & (frame["source"] == "authored_variant").to_numpy()
+    n_cross = int(cross_variant.sum())
+    frame = frame[~cross_variant].reset_index(drop=True)
+
+    # 4. Selección de variantes por intent hasta TARGET_ROWS_PER_INTENT.
+    keep_idx: list[int] = []
+    for intent in INTENT_TO_COMMAND:
+        sub = frame[frame["intent"] == intent]
+        bases = sub[sub["source"] == "authored_base"]
+        variants = sub[sub["source"] == "authored_variant"]
+        need = max(0, min(TARGET_ROWS_PER_INTENT, MAX_ROWS_PER_INTENT) - len(bases))
+        rng = random.Random(f"{seed}:select:{intent}")
+        order = list(variants.index)
+        rng.shuffle(order)
+        max_rename = int(MAX_RENAME_SHARE * need)
+        chosen, n_rename = [], 0
+        for i in order:
+            if len(chosen) >= need:
+                break
+            if frame.at[i, "kind"] == "rename":
+                if n_rename >= max_rename:
+                    continue
+                n_rename += 1
+            chosen.append(i)
+        keep_idx += list(bases.index) + chosen
+    frame = frame.loc[sorted(keep_idx)].reset_index(drop=True)
+
     rows: list[dict[str, str]] = []
-    seen: set[str] = set()
-    counter = 1
-    for intent, phrases in BASE_PHRASES.items():
-        command = INTENT_TO_COMMAND[intent]
-        for g, base in enumerate(phrases, start=1):
-            group_id = f"{intent}_g{g:02d}"
-            norm_base = normalize_text(base)
-            if norm_base in seen:
-                raise ValueError(f"Frase base duplicada tras normalizar: {base!r}")
-            seen.add(norm_base)
-            variant = make_variant(base, rng)
-            attempts = 0
-            while normalize_text(variant) in seen:
-                # Garantiza que la variante no sea un duplicado normalizado.
-                tokens = variant.split(" ")
-                if attempts > 10 or not _typo_on_random_word(tokens, rng):
-                    raise ValueError(f"No se pudo derivar una variante distinta de {base!r}")
-                variant = " ".join(tokens)
-                attempts += 1
-            seen.add(normalize_text(variant))
-            for text, source in ((base, "manual"), (variant, "synthetic_variation")):
-                rows.append(
-                    {
-                        "id": f"edu_{counter:04d}",
-                        "text": text,
-                        "intent": intent,
-                        "command": command,
-                        "source": source,
-                        "group_id": group_id,
-                    }
-                )
-                counter += 1
-    return rows
+    for k, r in enumerate(frame.itertuples(index=False), start=1):
+        rows.append(
+            {
+                "id": f"edu2_{k:04d}",
+                "text": r.text,
+                "intent": r.intent,
+                "command": r.command,
+                "source": r.source,
+                "group_id": r.group_id,
+                "base_id": r.base_id,
+            }
+        )
+
+    counts = frame["intent"].value_counts()
+    bad = {i: int(counts.get(i, 0)) for i in INTENT_TO_COMMAND if not MIN_ROWS_PER_INTENT <= counts.get(i, 0) <= MAX_ROWS_PER_INTENT}
+    if bad:
+        raise ValueError(f"Intents fuera de [{MIN_ROWS_PER_INTENT}, {MAX_ROWS_PER_INTENT}] filas: {bad}")
+
+    variants_final = frame[frame["source"] == "authored_variant"]
+    stats = {
+        "seed": seed,
+        "source_file": f"data/source/{source.name}",
+        "base_phrases_in_source": int(sum(len(v) for v in phrases.values())),
+        "base_phrases_in_source_by_intent": {i: len(v) for i, v in phrases.items()},
+        "rows": len(rows),
+        "rows_by_source": {k: int(v) for k, v in frame["source"].value_counts().sort_index().items()},
+        "variant_kinds": {k: int(v) for k, v in variants_final["kind"].value_counts().sort_index().items()},
+        "v1_test_leakage": {
+            "reference": "data/v1/processed/test.csv",
+            "reference_rows": len(v1_texts),
+            "threshold": threshold,
+            "criterion": "igualdad tras normalize_text o coseno TF-IDF de caracteres 3-5 >= umbral",
+            "removed_total": int(len(removed_v1)),
+            "removed_bases": int((removed_v1["source"] == "authored_base").sum()),
+            "removed_variants": int((removed_v1["source"] == "authored_variant").sum()),
+            "removed_by_intent": {k: int(v) for k, v in removed_v1["intent"].value_counts().sort_index().items()},
+            "orphan_variants_removed": int(orphan.sum()),
+        },
+        "variants_dropped_duplicate": n_dup,
+        "variants_dropped_cross_group": n_cross,
+        "max_rename_share": MAX_RENAME_SHARE,
+        "target_rows_per_intent": TARGET_ROWS_PER_INTENT,
+    }
+    return rows, stats
+
+
+def build_rows(seed: int = SEED) -> list[dict[str, str]]:
+    """Filas del dataset v2 (sin estadísticas)."""
+    return build_dataset(seed)[0]
 
 
 def write_csv(rows: list[dict[str, str]], path: Path = EDUCATIONAL_RAW) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["id", "text", "intent", "command", "source", "group_id"])
+        writer = csv.DictWriter(fh, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
     return path
 
 
 def main() -> None:
-    rows = build_rows()
+    rows, stats = build_dataset()
     path = write_csv(rows)
+    BUILD_STATS_FILE.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    leak = stats["v1_test_leakage"]
     print(f"{len(rows)} filas escritas en {path}")
+    print(f"  por source: {stats['rows_by_source']}  tipos de variante: {stats['variant_kinds']}")
+    print(
+        f"  casi-duplicados del test v1 eliminados: {leak['removed_total']} "
+        f"(bases {leak['removed_bases']}, variantes {leak['removed_variants']}); "
+        f"variantes descartadas: duplicadas {stats['variants_dropped_duplicate']}, "
+        f"casi-duplicadas de otro grupo {stats['variants_dropped_cross_group']}"
+    )
 
 
 if __name__ == "__main__":

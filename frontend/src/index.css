@@ -35,6 +35,15 @@
   --radius-window: 0.625rem;
 }
 
+/* Fondo de rejilla de la tarjeta de acceso: líneas del token de borde, sin brillos. */
+.auth-grid {
+  --auth-grid-line: color-mix(in srgb, var(--color-line) 55%, transparent);
+  background-image:
+    linear-gradient(to right, var(--auth-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--auth-grid-line) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+
 @layer base {
   html {
     color-scheme: dark;

@@ -48,6 +48,11 @@ APP_VERSION=0.1.0
 ENVIRONMENT=development
 DATABASE_URL=sqlite:///./data/rootquest.db
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+# Modelos de IA (Fase 3; rutas relativas a backend/)
+ML_PACKAGE_ROOT=..
+ML_MODELS_DIR=../machine_learning/trained_models
+ML_REPORTS_DIR=../machine_learning/reports
+AI_MODELS_ENABLED=true
 ```
 
 Frontend (`frontend/.env`):
@@ -75,6 +80,14 @@ Con ambos en marcha, abre **http://localhost:5173**. La página de Inicio debe m
 | Frontend | http://localhost:5173 |
 | API / Swagger | http://localhost:8000 · http://localhost:8000/docs |
 | Health check | http://localhost:8000/api/v1/health |
+| Estado de los modelos de IA | http://localhost:8000/api/v1/ai/status |
+| Laboratorio (terminal virtual) | http://localhost:5173/laboratorio |
+
+Los modelos entrenados no se versionan. En un clon nuevo, entrénalos antes de arrancar el backend (si faltan, los endpoints `/api/v1/ai/*` responden 503 y el resto funciona):
+
+```powershell
+.\scripts\train-models.ps1
+```
 
 ## Pruebas
 
@@ -99,8 +112,8 @@ rootquest/ (raíz del repositorio)
 ├── backend/            API FastAPI (api, core, database, models, schemas, services) + tests
 ├── frontend/           SPA React + Vite (components, layouts, pages, services, hooks, types, config)
 ├── machine_learning/   Paquete de IA: common, educational_model, adaptive_model, reports, tests, trained_models
-├── scripts/            setup.ps1, start-backend.ps1, start-frontend.ps1, start-dev.ps1, test.ps1
-└── docs/               Arquitectura, roadmap, contrato de la Fase 1 y guía visual (docs/design)
+├── scripts/            setup.ps1, start-backend.ps1, start-frontend.ps1, start-dev.ps1, test.ps1, train-models.ps1, promote-model.ps1, migrate.ps1
+└── docs/               Arquitectura, roadmap, contratos de las Fases 1 y 3 y guía visual (docs/design)
 ```
 
 ## Documentación
@@ -108,6 +121,12 @@ rootquest/ (raíz del repositorio)
 - [Arquitectura](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Contrato de la Fase 1](docs/CONTRACT_PHASE1.md)
+- [Contrato de la Fase 3 (API de IA)](docs/CONTRACT_PHASE3.md)
+- [Contrato de la Fase 3.1 (versiones de modelos)](docs/CONTRACT_PHASE3_1.md)
+- [Contrato de la Fase 4 (laboratorio)](docs/CONTRACT_PHASE4.md)
+- [Contrato de la Fase 5 (tutor contextual)](docs/CONTRACT_PHASE5.md)
+- [Contrato de la Fase 5.1 (autenticación y migraciones)](docs/CONTRACT_PHASE5_1.md)
+- [Contrato de la Fase 6 (misiones, XP y progreso)](docs/CONTRACT_PHASE6.md)
 - [Machine Learning](machine_learning/README.md): [motor educativo](machine_learning/educational_model/README.md) y [motor adaptativo](machine_learning/adaptive_model/README.md)
 - [Guía visual](docs/design/visual-guide.md)
 
@@ -130,36 +149,3 @@ backend\.venv\Scripts\python.exe -m machine_learning.adaptive_model.preprocessin
 
 Los resultados se escriben en `machine_learning/*/data/processed/` y los reportes de calidad en `machine_learning/reports/`. El dataset del motor adaptativo es **100 % sintético**.
 
-## Estado de la Fase 1
-
-**Completada y verificada (2026-12-01).**
-
-| Verificación | Resultado |
-|---|---|
-| Backend `pytest` | 5/5 pasan |
-| Frontend `npm run typecheck` | Sin errores |
-| Frontend `npm run lint` (oxlint) | 0 avisos, 0 errores |
-| Frontend `npm run test` (Vitest) | 28/28 pasan |
-| Frontend `npm run build` | Compila correctamente |
-| `GET /api/v1/health` | 200, `status: ok`, SQLite `ok` |
-| Swagger `/docs` | 200 |
-| Integración real en navegador | Inicio muestra "En línea" con datos reales del backend; con backend detenido muestra "Sin conexión" y "Reintentar" recupera el estado |
-| Rutas | Las 6 secciones y la página 404 funcionan; sidebar responsive (drawer en móvil) |
-
-## Estado de la Fase 2: datasets y preprocesamiento
-
-**Completada y verificada (2026-12-01). No se ha entrenado ningún modelo.**
-
-| Dataset | Registros | Train / Test | Objetivo |
-|---|---|---|---|
-| Educativo (`commands.csv`) | 240 (24 por cada uno de los 10 intents; 120 `manual` + 120 `synthetic_variation`) | 192 / 48, 0 grupos compartidos | `intent` |
-| Adaptativo (`student_performance.csv`, **sintético**) | 767 de 80 estudiantes | 620 (64 est.) / 147 (16 est.), 0 estudiantes compartidos | `next_mission_attempts` (1–10) |
-
-| Verificación | Resultado |
-|---|---|
-| Machine Learning `pytest` | 72/72 pasan (incluye la preparación de `StratifiedGroupKFold`/`GroupKFold` con 5 particiones) |
-| Regeneración de datasets | Determinista: CSV y reportes idénticos byte a byte al regenerarlos |
-| Revisión final | Variantes ortográficas corregidas en el dataset educativo, 0 frases casi idénticas entre train y test, selección TF-IDF solo con train; `pip check` sin conflictos |
-| Fase 1 (`scripts\test.ps1`) | Backend 5/5, frontend 28/28, typecheck y build OK |
-
-Pendiente para fases posteriores: todo lo descrito en [docs/roadmap.md](docs/roadmap.md). El entrenamiento de los modelos corresponde a la Fase 3. Las páginas distintas de Inicio son provisionales.

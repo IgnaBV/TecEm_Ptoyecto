@@ -11,9 +11,13 @@ export const ROUTES = {
   home: '/',
   laboratorio: '/laboratorio',
   misiones: '/misiones',
+  misionActiva: '/misiones/activa',
   ranking: '/ranking',
   progreso: '/progreso',
   laboratorioIA: '/laboratorio-ia',
+  acceso: '/acceso',
+  registro: '/registro',
+  perfil: '/perfil',
 } as const
 
 export const NAV_ITEMS: readonly NavItem[] = [

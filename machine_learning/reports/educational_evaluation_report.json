@@ -1,0 +1,4302 @@
+{
+  "summary": {
+    "test_v2": {
+      "n": 240,
+      "classifier_accuracy": 0.954167,
+      "classifier_f1_macro": 0.954056,
+      "acceptance_rate": 0.854167,
+      "abstention_rate": 0.145833,
+      "accepted_accuracy": 0.985366,
+      "wrong_acceptance_rate": 0.0125,
+      "f1_macro_after_abstention": 0.905723
+    },
+    "independent_eval": {
+      "n": 300,
+      "classifier_accuracy": 0.966667,
+      "classifier_f1_macro": 0.966707,
+      "acceptance_rate": 0.95,
+      "abstention_rate": 0.05,
+      "accepted_accuracy": 0.985965,
+      "wrong_acceptance_rate": 0.013333,
+      "f1_macro_after_abstention": 0.960364
+    },
+    "test_v1": {
+      "n": 48,
+      "classifier_accuracy": 0.958333,
+      "classifier_f1_macro": 0.954798,
+      "acceptance_rate": 0.958333,
+      "abstention_rate": 0.041667,
+      "accepted_accuracy": 1.0,
+      "wrong_acceptance_rate": 0.0,
+      "f1_macro_after_abstention": 0.976623
+    },
+    "ood_eval": {
+      "n": 134,
+      "abstention_rate": 0.91791,
+      "acceptance_rate": 0.08209,
+      "correct_reason_rate": 0.910448,
+      "by_category_abstention": {
+        "ambiguous": 0.727273,
+        "invalid": 1.0,
+        "multi_intent": 0.818182,
+        "negative": 1.0,
+        "out_of_domain": 1.0,
+        "unsupported": 0.958333
+      }
+    },
+    "ood_v1_evaluation": {
+      "n": 30,
+      "abstention_rate": 0.9,
+      "acceptance_rate": 0.1,
+      "correct_reason_rate": 0.866667,
+      "by_category_abstention": {
+        "garbage": 1.0,
+        "linux_other_command": 1.0,
+        "multi_action": 1.0,
+        "negation": 1.0,
+        "out_of_domain": 0.888889,
+        "vague": 0.333333
+      }
+    }
+  },
+  "model": {
+    "version": "2.0.0",
+    "artifact": {
+      "file": "educational_pipeline.joblib",
+      "sha256": "6ed1540427c633624dd21f295bc304568d906a2d5ee6c7693ae00bbc70a02670"
+    },
+    "trained_at": "2026-12-01T23:55:29Z"
+  },
+  "sets": {
+    "test_v2": "test.csv",
+    "independent_eval": "independent_eval.csv",
+    "test_v1": "test.csv",
+    "ood_eval": "ood_eval.csv",
+    "ood_v1_evaluation": "ood_evaluation.csv"
+  },
+  "in_domain": {
+    "test_v2": {
+      "classifier": {
+        "metrics": {
+          "n": 240,
+          "accuracy": 0.954167,
+          "balanced_accuracy": 0.954167,
+          "precision_macro": 0.955141,
+          "recall_macro": 0.954167,
+          "f1_macro": 0.954056,
+          "precision_weighted": 0.955141,
+          "recall_weighted": 0.954167,
+          "f1_weighted": 0.954056
+        },
+        "per_class": {
+          "cambiar_directorio": {
+            "precision": 0.916667,
+            "recall": 0.916667,
+            "f1-score": 0.916667,
+            "support": 24
+          },
+          "consultar_ubicacion": {
+            "precision": 0.96,
+            "recall": 1.0,
+            "f1-score": 0.979592,
+            "support": 24
+          },
+          "copiar_archivo": {
+            "precision": 0.923077,
+            "recall": 1.0,
+            "f1-score": 0.96,
+            "support": 24
+          },
+          "crear_archivo": {
+            "precision": 0.916667,
+            "recall": 0.916667,
+            "f1-score": 0.916667,
+            "support": 24
+          },
+          "crear_directorio": {
+            "precision": 0.958333,
+            "recall": 0.958333,
+            "f1-score": 0.958333,
+            "support": 24
+          },
+          "eliminar_archivo": {
+            "precision": 1.0,
+            "recall": 0.916667,
+            "f1-score": 0.956522,
+            "support": 24
+          },
+          "leer_archivo": {
+            "precision": 0.916667,
+            "recall": 0.916667,
+            "f1-score": 0.916667,
+            "support": 24
+          },
+          "limpiar_terminal": {
+            "precision": 0.96,
+            "recall": 1.0,
+            "f1-score": 0.979592,
+            "support": 24
+          },
+          "listar_archivos": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 24
+          },
+          "mover_archivo": {
+            "precision": 1.0,
+            "recall": 0.916667,
+            "f1-score": 0.956522,
+            "support": 24
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "cambiar_directorio",
+            "consultar_ubicacion",
+            "copiar_archivo",
+            "crear_archivo",
+            "crear_directorio",
+            "eliminar_archivo",
+            "leer_archivo",
+            "limpiar_terminal",
+            "listar_archivos",
+            "mover_archivo"
+          ],
+          "matrix": [
+            [
+              22,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              24,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              24,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              22,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              23,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              0,
+              22,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              22,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              24,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              24,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              22
+            ]
+          ],
+          "rows": "true",
+          "columns": "predicted"
+        },
+        "most_confused_pairs": [
+          {
+            "true": "crear_archivo",
+            "predicted": "leer_archivo",
+            "count": 2,
+            "examples": [
+              {
+                "text": "añade el archivo README.md sin contenido",
+                "true": "crear_archivo",
+                "predicted": "leer_archivo",
+                "p_predicted": 0.7342,
+                "p_true": 0.1698
+              },
+              {
+                "text": "añade el archvo readme.md sin contenido",
+                "true": "crear_archivo",
+                "predicted": "leer_archivo",
+                "p_predicted": 0.6642,
+                "p_true": 0.2253
+              }
+            ]
+          },
+          {
+            "true": "eliminar_archivo",
+            "predicted": "copiar_archivo",
+            "count": 2,
+            "examples": [
+              {
+                "text": "Quiero eliminar la copia que hice de notas.txt",
+                "true": "eliminar_archivo",
+                "predicted": "copiar_archivo",
+                "p_predicted": 0.5622,
+                "p_true": 0.4238
+              },
+              {
+                "text": "quiero eliminar la copia q hice de notas.txt xfa",
+                "true": "eliminar_archivo",
+                "predicted": "copiar_archivo",
+                "p_predicted": 0.6707,
+                "p_true": 0.314
+              }
+            ]
+          },
+          {
+            "true": "leer_archivo",
+            "predicted": "crear_archivo",
+            "count": 2,
+            "examples": [
+              {
+                "text": "¿Cómo leo un fichero de texto sin abrir un editor?",
+                "true": "leer_archivo",
+                "predicted": "crear_archivo",
+                "p_predicted": 0.6885,
+                "p_true": 0.2702
+              },
+              {
+                "text": "profe, como leo un fichero de texto sin abrir un editor?",
+                "true": "leer_archivo",
+                "predicted": "crear_archivo",
+                "p_predicted": 0.6011,
+                "p_true": 0.3359
+              }
+            ]
+          },
+          {
+            "true": "cambiar_directorio",
+            "predicted": "consultar_ubicacion",
+            "count": 1,
+            "examples": [
+              {
+                "text": "sal de esta carpeta",
+                "true": "cambiar_directorio",
+                "predicted": "consultar_ubicacion",
+                "p_predicted": 0.3818,
+                "p_true": 0.1546
+              }
+            ]
+          },
+          {
+            "true": "cambiar_directorio",
+            "predicted": "limpiar_terminal",
+            "count": 1,
+            "examples": [
+              {
+                "text": "haz que la terminal esté en la carpeta entregas",
+                "true": "cambiar_directorio",
+                "predicted": "limpiar_terminal",
+                "p_predicted": 0.3986,
+                "p_true": 0.3019
+              }
+            ]
+          }
+        ],
+        "critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 1,
+            "b_to_a": 0
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "misclassified": [
+          {
+            "text": "oye, ¿cómo se hacían las carpetas en la terminal?",
+            "true": "crear_directorio",
+            "predicted": "cambiar_directorio"
+          },
+          {
+            "text": "añade el archivo README.md sin contenido",
+            "true": "crear_archivo",
+            "predicted": "leer_archivo"
+          },
+          {
+            "text": "añade el archvo readme.md sin contenido",
+            "true": "crear_archivo",
+            "predicted": "leer_archivo"
+          },
+          {
+            "text": "haz que la terminal esté en la carpeta entregas",
+            "true": "cambiar_directorio",
+            "predicted": "limpiar_terminal"
+          },
+          {
+            "text": "sal de esta carpeta",
+            "true": "cambiar_directorio",
+            "predicted": "consultar_ubicacion"
+          },
+          {
+            "text": "Quiero eliminar la copia que hice de notas.txt",
+            "true": "eliminar_archivo",
+            "predicted": "copiar_archivo"
+          },
+          {
+            "text": "quiero eliminar la copia q hice de notas.txt xfa",
+            "true": "eliminar_archivo",
+            "predicted": "copiar_archivo"
+          },
+          {
+            "text": "¿Puedo mover un fichero a otro directorio?",
+            "true": "mover_archivo",
+            "predicted": "crear_directorio"
+          },
+          {
+            "text": "puedo mover un ficero a otro directorio?",
+            "true": "mover_archivo",
+            "predicted": "cambiar_directorio"
+          },
+          {
+            "text": "¿Cómo leo un fichero de texto sin abrir un editor?",
+            "true": "leer_archivo",
+            "predicted": "crear_archivo"
+          },
+          {
+            "text": "profe, como leo un fichero de texto sin abrir un editor?",
+            "true": "leer_archivo",
+            "predicted": "crear_archivo"
+          }
+        ],
+        "n_errors": 11
+      },
+      "with_abstention": {
+        "n": 240,
+        "accepted": 205,
+        "acceptance_rate": 0.854167,
+        "abstention_rate": 0.145833,
+        "accepted_accuracy": 0.985366,
+        "correct_acceptance_rate": 0.841667,
+        "wrong_acceptance_rate": 0.0125,
+        "wrong_accepted": 3,
+        "f1_macro_after_abstention": 0.905723,
+        "reasons": {
+          "accepted": 205,
+          "ambiguous": 25,
+          "low_confidence": 3,
+          "out_of_scope": 7
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "support": 24,
+            "accepted": 17,
+            "abstained": 7,
+            "predicted_accepted": 17,
+            "precision": 1.0,
+            "recall": 0.708333,
+            "f1": 0.829268
+          },
+          "consultar_ubicacion": {
+            "support": 24,
+            "accepted": 23,
+            "abstained": 1,
+            "predicted_accepted": 23,
+            "precision": 1.0,
+            "recall": 0.958333,
+            "f1": 0.978723
+          },
+          "copiar_archivo": {
+            "support": 24,
+            "accepted": 20,
+            "abstained": 4,
+            "predicted_accepted": 20,
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091
+          },
+          "crear_archivo": {
+            "support": 24,
+            "accepted": 19,
+            "abstained": 5,
+            "predicted_accepted": 18,
+            "precision": 0.944444,
+            "recall": 0.708333,
+            "f1": 0.809524
+          },
+          "crear_directorio": {
+            "support": 24,
+            "accepted": 21,
+            "abstained": 3,
+            "predicted_accepted": 21,
+            "precision": 1.0,
+            "recall": 0.875,
+            "f1": 0.933333
+          },
+          "eliminar_archivo": {
+            "support": 24,
+            "accepted": 20,
+            "abstained": 4,
+            "predicted_accepted": 20,
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091
+          },
+          "leer_archivo": {
+            "support": 24,
+            "accepted": 23,
+            "abstained": 1,
+            "predicted_accepted": 24,
+            "precision": 0.916667,
+            "recall": 0.916667,
+            "f1": 0.916667
+          },
+          "limpiar_terminal": {
+            "support": 24,
+            "accepted": 23,
+            "abstained": 1,
+            "predicted_accepted": 23,
+            "precision": 1.0,
+            "recall": 0.958333,
+            "f1": 0.978723
+          },
+          "listar_archivos": {
+            "support": 24,
+            "accepted": 19,
+            "abstained": 5,
+            "predicted_accepted": 19,
+            "precision": 1.0,
+            "recall": 0.791667,
+            "f1": 0.883721
+          },
+          "mover_archivo": {
+            "support": 24,
+            "accepted": 20,
+            "abstained": 4,
+            "predicted_accepted": 20,
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091
+          }
+        },
+        "critical_pairs_accepted": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "accepted_errors": [
+          {
+            "text": "añade el archivo README.md sin contenido",
+            "true": "crear_archivo",
+            "predicted": "leer_archivo",
+            "confidence": 0.7342
+          },
+          {
+            "text": "añade el archvo readme.md sin contenido",
+            "true": "crear_archivo",
+            "predicted": "leer_archivo",
+            "confidence": 0.6642
+          },
+          {
+            "text": "¿Cómo leo un fichero de texto sin abrir un editor?",
+            "true": "leer_archivo",
+            "predicted": "crear_archivo",
+            "confidence": 0.6885
+          }
+        ]
+      },
+      "dummy_baselines": {
+        "dummy_most_frequent": {
+          "n": 240,
+          "accuracy": 0.1,
+          "balanced_accuracy": 0.1,
+          "precision_macro": 0.01,
+          "recall_macro": 0.1,
+          "f1_macro": 0.018182,
+          "precision_weighted": 0.01,
+          "recall_weighted": 0.1,
+          "f1_weighted": 0.018182
+        },
+        "dummy_stratified": {
+          "n": 240,
+          "accuracy": 0.104167,
+          "balanced_accuracy": 0.104167,
+          "precision_macro": 0.107352,
+          "recall_macro": 0.104167,
+          "f1_macro": 0.105031,
+          "precision_weighted": 0.107352,
+          "recall_weighted": 0.104167,
+          "f1_weighted": 0.105031
+        }
+      }
+    },
+    "independent_eval": {
+      "classifier": {
+        "metrics": {
+          "n": 300,
+          "accuracy": 0.966667,
+          "balanced_accuracy": 0.966667,
+          "precision_macro": 0.967708,
+          "recall_macro": 0.966667,
+          "f1_macro": 0.966707,
+          "precision_weighted": 0.967708,
+          "recall_weighted": 0.966667,
+          "f1_weighted": 0.966707
+        },
+        "per_class": {
+          "cambiar_directorio": {
+            "precision": 0.965517,
+            "recall": 0.933333,
+            "f1-score": 0.949153,
+            "support": 30
+          },
+          "consultar_ubicacion": {
+            "precision": 0.9375,
+            "recall": 1.0,
+            "f1-score": 0.967742,
+            "support": 30
+          },
+          "copiar_archivo": {
+            "precision": 1.0,
+            "recall": 0.933333,
+            "f1-score": 0.965517,
+            "support": 30
+          },
+          "crear_archivo": {
+            "precision": 0.9375,
+            "recall": 1.0,
+            "f1-score": 0.967742,
+            "support": 30
+          },
+          "crear_directorio": {
+            "precision": 0.933333,
+            "recall": 0.933333,
+            "f1-score": 0.933333,
+            "support": 30
+          },
+          "eliminar_archivo": {
+            "precision": 1.0,
+            "recall": 0.966667,
+            "f1-score": 0.983051,
+            "support": 30
+          },
+          "leer_archivo": {
+            "precision": 0.967742,
+            "recall": 1.0,
+            "f1-score": 0.983607,
+            "support": 30
+          },
+          "limpiar_terminal": {
+            "precision": 1.0,
+            "recall": 0.966667,
+            "f1-score": 0.983051,
+            "support": 30
+          },
+          "listar_archivos": {
+            "precision": 1.0,
+            "recall": 0.966667,
+            "f1-score": 0.983051,
+            "support": 30
+          },
+          "mover_archivo": {
+            "precision": 0.935484,
+            "recall": 0.966667,
+            "f1-score": 0.95082,
+            "support": 30
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "cambiar_directorio",
+            "consultar_ubicacion",
+            "copiar_archivo",
+            "crear_archivo",
+            "crear_directorio",
+            "eliminar_archivo",
+            "leer_archivo",
+            "limpiar_terminal",
+            "listar_archivos",
+            "mover_archivo"
+          ],
+          "matrix": [
+            [
+              28,
+              0,
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              30,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              28,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              30,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              1,
+              28,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              0,
+              29,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              30,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              29,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              29,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              29
+            ]
+          ],
+          "rows": "true",
+          "columns": "predicted"
+        },
+        "most_confused_pairs": [
+          {
+            "true": "cambiar_directorio",
+            "predicted": "crear_directorio",
+            "count": 2,
+            "examples": [
+              {
+                "text": "Por favor, sitúese en el directorio /etc",
+                "true": "cambiar_directorio",
+                "predicted": "crear_directorio",
+                "p_predicted": 0.4841,
+                "p_true": 0.2954
+              },
+              {
+                "text": "¿Me puedes decir cómo entro en una carpeta que ya creé?",
+                "true": "cambiar_directorio",
+                "predicted": "crear_directorio",
+                "p_predicted": 0.828,
+                "p_true": 0.0891
+              }
+            ]
+          },
+          {
+            "true": "copiar_archivo",
+            "predicted": "mover_archivo",
+            "count": 2,
+            "examples": [
+              {
+                "text": "copiame el archivo apuntes.txt a la carpeta compartida",
+                "true": "copiar_archivo",
+                "predicted": "mover_archivo",
+                "p_predicted": 0.5143,
+                "p_true": 0.4693
+              },
+              {
+                "text": "cpia el archivo lista.txt a documentos",
+                "true": "copiar_archivo",
+                "predicted": "mover_archivo",
+                "p_predicted": 0.9786,
+                "p_true": 0.0068
+              }
+            ]
+          },
+          {
+            "true": "crear_directorio",
+            "predicted": "consultar_ubicacion",
+            "count": 1,
+            "examples": [
+              {
+                "text": "Genera los directorios intermedios de la ruta datos/2025/enero si faltan",
+                "true": "crear_directorio",
+                "predicted": "consultar_ubicacion",
+                "p_predicted": 0.6612,
+                "p_true": 0.1276
+              }
+            ]
+          },
+          {
+            "true": "crear_directorio",
+            "predicted": "crear_archivo",
+            "count": 1,
+            "examples": [
+              {
+                "text": "porfa crea un folder llamado clientes",
+                "true": "crear_directorio",
+                "predicted": "crear_archivo",
+                "p_predicted": 0.7511,
+                "p_true": 0.2457
+              }
+            ]
+          },
+          {
+            "true": "eliminar_archivo",
+            "predicted": "crear_archivo",
+            "count": 1,
+            "examples": [
+              {
+                "text": "borra el fichero vacío que creé antes, vacio.txt",
+                "true": "eliminar_archivo",
+                "predicted": "crear_archivo",
+                "p_predicted": 0.5676,
+                "p_true": 0.4245
+              }
+            ]
+          }
+        ],
+        "critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 2
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 2
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 1,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "misclassified": [
+          {
+            "text": "porfa crea un folder llamado clientes",
+            "true": "crear_directorio",
+            "predicted": "crear_archivo"
+          },
+          {
+            "text": "Genera los directorios intermedios de la ruta datos/2025/enero si faltan",
+            "true": "crear_directorio",
+            "predicted": "consultar_ubicacion"
+          },
+          {
+            "text": "Necesito ver el contenido del directorio, no el de un archivo",
+            "true": "listar_archivos",
+            "predicted": "leer_archivo"
+          },
+          {
+            "text": "Por favor, sitúese en el directorio /etc",
+            "true": "cambiar_directorio",
+            "predicted": "crear_directorio"
+          },
+          {
+            "text": "¿Me puedes decir cómo entro en una carpeta que ya creé?",
+            "true": "cambiar_directorio",
+            "predicted": "crear_directorio"
+          },
+          {
+            "text": "borra el fichero vacío que creé antes, vacio.txt",
+            "true": "eliminar_archivo",
+            "predicted": "crear_archivo"
+          },
+          {
+            "text": "copiame el archivo apuntes.txt a la carpeta compartida",
+            "true": "copiar_archivo",
+            "predicted": "mover_archivo"
+          },
+          {
+            "text": "cpia el archivo lista.txt a documentos",
+            "true": "copiar_archivo",
+            "predicted": "mover_archivo"
+          },
+          {
+            "text": "mover la carpeta proyecto dentro de trabajos",
+            "true": "mover_archivo",
+            "predicted": "cambiar_directorio"
+          },
+          {
+            "text": "¿Puedes dejar la terminal como recién abierta?",
+            "true": "limpiar_terminal",
+            "predicted": "consultar_ubicacion"
+          }
+        ],
+        "n_errors": 10
+      },
+      "with_abstention": {
+        "n": 300,
+        "accepted": 285,
+        "acceptance_rate": 0.95,
+        "abstention_rate": 0.05,
+        "accepted_accuracy": 0.985965,
+        "correct_acceptance_rate": 0.936667,
+        "wrong_acceptance_rate": 0.013333,
+        "wrong_accepted": 4,
+        "f1_macro_after_abstention": 0.960364,
+        "reasons": {
+          "accepted": 285,
+          "ambiguous": 12,
+          "out_of_scope": 3
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "support": 30,
+            "accepted": 28,
+            "abstained": 2,
+            "predicted_accepted": 27,
+            "precision": 1.0,
+            "recall": 0.9,
+            "f1": 0.947368
+          },
+          "consultar_ubicacion": {
+            "support": 30,
+            "accepted": 29,
+            "abstained": 1,
+            "predicted_accepted": 30,
+            "precision": 0.966667,
+            "recall": 0.966667,
+            "f1": 0.966667
+          },
+          "copiar_archivo": {
+            "support": 30,
+            "accepted": 29,
+            "abstained": 1,
+            "predicted_accepted": 28,
+            "precision": 1.0,
+            "recall": 0.933333,
+            "f1": 0.965517
+          },
+          "crear_archivo": {
+            "support": 30,
+            "accepted": 27,
+            "abstained": 3,
+            "predicted_accepted": 28,
+            "precision": 0.964286,
+            "recall": 0.9,
+            "f1": 0.931034
+          },
+          "crear_directorio": {
+            "support": 30,
+            "accepted": 30,
+            "abstained": 0,
+            "predicted_accepted": 29,
+            "precision": 0.965517,
+            "recall": 0.933333,
+            "f1": 0.949153
+          },
+          "eliminar_archivo": {
+            "support": 30,
+            "accepted": 29,
+            "abstained": 1,
+            "predicted_accepted": 29,
+            "precision": 1.0,
+            "recall": 0.966667,
+            "f1": 0.983051
+          },
+          "leer_archivo": {
+            "support": 30,
+            "accepted": 30,
+            "abstained": 0,
+            "predicted_accepted": 30,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "limpiar_terminal": {
+            "support": 30,
+            "accepted": 29,
+            "abstained": 1,
+            "predicted_accepted": 29,
+            "precision": 1.0,
+            "recall": 0.966667,
+            "f1": 0.983051
+          },
+          "listar_archivos": {
+            "support": 30,
+            "accepted": 28,
+            "abstained": 2,
+            "predicted_accepted": 28,
+            "precision": 1.0,
+            "recall": 0.933333,
+            "f1": 0.965517
+          },
+          "mover_archivo": {
+            "support": 30,
+            "accepted": 26,
+            "abstained": 4,
+            "predicted_accepted": 27,
+            "precision": 0.962963,
+            "recall": 0.866667,
+            "f1": 0.912281
+          }
+        },
+        "critical_pairs_accepted": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "accepted_errors": [
+          {
+            "text": "porfa crea un folder llamado clientes",
+            "true": "crear_directorio",
+            "predicted": "crear_archivo",
+            "confidence": 0.7511
+          },
+          {
+            "text": "Genera los directorios intermedios de la ruta datos/2025/enero si faltan",
+            "true": "crear_directorio",
+            "predicted": "consultar_ubicacion",
+            "confidence": 0.6612
+          },
+          {
+            "text": "¿Me puedes decir cómo entro en una carpeta que ya creé?",
+            "true": "cambiar_directorio",
+            "predicted": "crear_directorio",
+            "confidence": 0.828
+          },
+          {
+            "text": "cpia el archivo lista.txt a documentos",
+            "true": "copiar_archivo",
+            "predicted": "mover_archivo",
+            "confidence": 0.9786
+          }
+        ]
+      },
+      "dummy_baselines": {
+        "dummy_most_frequent": {
+          "n": 300,
+          "accuracy": 0.1,
+          "balanced_accuracy": 0.1,
+          "precision_macro": 0.01,
+          "recall_macro": 0.1,
+          "f1_macro": 0.018182,
+          "precision_weighted": 0.01,
+          "recall_weighted": 0.1,
+          "f1_weighted": 0.018182
+        },
+        "dummy_stratified": {
+          "n": 300,
+          "accuracy": 0.073333,
+          "balanced_accuracy": 0.073333,
+          "precision_macro": 0.071993,
+          "recall_macro": 0.073333,
+          "f1_macro": 0.072322,
+          "precision_weighted": 0.071993,
+          "recall_weighted": 0.073333,
+          "f1_weighted": 0.072322
+        }
+      }
+    },
+    "test_v1": {
+      "classifier": {
+        "metrics": {
+          "n": 48,
+          "accuracy": 0.958333,
+          "balanced_accuracy": 0.958333,
+          "precision_macro": 0.955,
+          "recall_macro": 0.958333,
+          "f1_macro": 0.954798,
+          "precision_weighted": 0.9625,
+          "recall_weighted": 0.958333,
+          "f1_weighted": 0.958544
+        },
+        "per_class": {
+          "cambiar_directorio": {
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1-score": 0.909091,
+            "support": 6
+          },
+          "consultar_ubicacion": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4
+          },
+          "copiar_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 6
+          },
+          "crear_archivo": {
+            "precision": 0.8,
+            "recall": 1.0,
+            "f1-score": 0.888889,
+            "support": 4
+          },
+          "crear_directorio": {
+            "precision": 0.75,
+            "recall": 0.75,
+            "f1-score": 0.75,
+            "support": 4
+          },
+          "eliminar_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4
+          },
+          "leer_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 6
+          },
+          "limpiar_terminal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4
+          },
+          "listar_archivos": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 6
+          },
+          "mover_archivo": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 4
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "cambiar_directorio",
+            "consultar_ubicacion",
+            "copiar_archivo",
+            "crear_archivo",
+            "crear_directorio",
+            "eliminar_archivo",
+            "leer_archivo",
+            "limpiar_terminal",
+            "listar_archivos",
+            "mover_archivo"
+          ],
+          "matrix": [
+            [
+              5,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              4
+            ]
+          ],
+          "rows": "true",
+          "columns": "predicted"
+        },
+        "most_confused_pairs": [
+          {
+            "true": "cambiar_directorio",
+            "predicted": "crear_directorio",
+            "count": 1,
+            "examples": [
+              {
+                "text": "¿Cómo entro en una carpeta?",
+                "true": "cambiar_directorio",
+                "predicted": "crear_directorio",
+                "p_predicted": 0.5329,
+                "p_true": 0.4064
+              }
+            ]
+          },
+          {
+            "true": "crear_directorio",
+            "predicted": "crear_archivo",
+            "count": 1,
+            "examples": [
+              {
+                "text": "añade un nuevo diretorio llamado config-servidor aqui",
+                "true": "crear_directorio",
+                "predicted": "crear_archivo",
+                "p_predicted": 0.4922,
+                "p_true": 0.482
+              }
+            ]
+          }
+        ],
+        "critical_pairs": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 1
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "misclassified": [
+          {
+            "text": "añade un nuevo diretorio llamado config-servidor aqui",
+            "true": "crear_directorio",
+            "predicted": "crear_archivo"
+          },
+          {
+            "text": "¿Cómo entro en una carpeta?",
+            "true": "cambiar_directorio",
+            "predicted": "crear_directorio"
+          }
+        ],
+        "n_errors": 2
+      },
+      "with_abstention": {
+        "n": 48,
+        "accepted": 46,
+        "acceptance_rate": 0.958333,
+        "abstention_rate": 0.041667,
+        "accepted_accuracy": 1.0,
+        "correct_acceptance_rate": 0.958333,
+        "wrong_acceptance_rate": 0.0,
+        "wrong_accepted": 0,
+        "f1_macro_after_abstention": 0.976623,
+        "reasons": {
+          "accepted": 46,
+          "ambiguous": 2
+        },
+        "per_intent_after_abstention": {
+          "cambiar_directorio": {
+            "support": 6,
+            "accepted": 5,
+            "abstained": 1,
+            "predicted_accepted": 5,
+            "precision": 1.0,
+            "recall": 0.833333,
+            "f1": 0.909091
+          },
+          "consultar_ubicacion": {
+            "support": 4,
+            "accepted": 4,
+            "abstained": 0,
+            "predicted_accepted": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "copiar_archivo": {
+            "support": 6,
+            "accepted": 6,
+            "abstained": 0,
+            "predicted_accepted": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "crear_archivo": {
+            "support": 4,
+            "accepted": 4,
+            "abstained": 0,
+            "predicted_accepted": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "crear_directorio": {
+            "support": 4,
+            "accepted": 3,
+            "abstained": 1,
+            "predicted_accepted": 3,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.857143
+          },
+          "eliminar_archivo": {
+            "support": 4,
+            "accepted": 4,
+            "abstained": 0,
+            "predicted_accepted": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "leer_archivo": {
+            "support": 6,
+            "accepted": 6,
+            "abstained": 0,
+            "predicted_accepted": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "limpiar_terminal": {
+            "support": 4,
+            "accepted": 4,
+            "abstained": 0,
+            "predicted_accepted": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "listar_archivos": {
+            "support": 6,
+            "accepted": 6,
+            "abstained": 0,
+            "predicted_accepted": 6,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "mover_archivo": {
+            "support": 4,
+            "accepted": 4,
+            "abstained": 0,
+            "predicted_accepted": 4,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          }
+        },
+        "critical_pairs_accepted": [
+          {
+            "pair": "crear_directorio / cambiar_directorio",
+            "a": "crear_directorio",
+            "b": "cambiar_directorio",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "mover_archivo / copiar_archivo",
+            "a": "mover_archivo",
+            "b": "copiar_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "listar_archivos / leer_archivo",
+            "a": "listar_archivos",
+            "b": "leer_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          },
+          {
+            "pair": "eliminar_archivo / mover_archivo",
+            "a": "eliminar_archivo",
+            "b": "mover_archivo",
+            "a_to_b": 0,
+            "b_to_a": 0
+          }
+        ],
+        "accepted_errors": []
+      },
+      "dummy_baselines": {
+        "dummy_most_frequent": {
+          "n": 48,
+          "accuracy": 0.083333,
+          "balanced_accuracy": 0.1,
+          "precision_macro": 0.008333,
+          "recall_macro": 0.1,
+          "f1_macro": 0.015385,
+          "precision_weighted": 0.006944,
+          "recall_weighted": 0.083333,
+          "f1_weighted": 0.012821
+        },
+        "dummy_stratified": {
+          "n": 48,
+          "accuracy": 0.041667,
+          "balanced_accuracy": 0.05,
+          "precision_macro": 0.04,
+          "recall_macro": 0.05,
+          "f1_macro": 0.044444,
+          "precision_weighted": 0.033333,
+          "recall_weighted": 0.041667,
+          "f1_weighted": 0.037037
+        }
+      }
+    }
+  },
+  "ood": {
+    "ood_eval": {
+      "n": 134,
+      "abstention_rate": 0.91791,
+      "acceptance_rate": 0.08209,
+      "accepted": 11,
+      "correct_reason_rate": 0.910448,
+      "expected_reason_rate": 0.858209,
+      "reasons": {
+        "accepted": 11,
+        "ambiguous": 30,
+        "invalid_input": 12,
+        "low_confidence": 1,
+        "out_of_scope": 80
+      },
+      "by_category": {
+        "ambiguous": {
+          "n": 22,
+          "abstention_rate": 0.727273,
+          "accepted": 6,
+          "correct_reason_rate": 0.727273,
+          "expected_reason_rate": 0.5,
+          "accepted_reasons": [
+            "ambiguous",
+            "low_confidence",
+            "out_of_scope"
+          ]
+        },
+        "invalid": {
+          "n": 12,
+          "abstention_rate": 1.0,
+          "accepted": 0,
+          "correct_reason_rate": 1.0,
+          "expected_reason_rate": 1.0,
+          "accepted_reasons": [
+            "invalid_input",
+            "empty_input"
+          ]
+        },
+        "multi_intent": {
+          "n": 22,
+          "abstention_rate": 0.818182,
+          "accepted": 4,
+          "correct_reason_rate": 0.772727,
+          "expected_reason_rate": 0.772727,
+          "accepted_reasons": [
+            "ambiguous"
+          ]
+        },
+        "negative": {
+          "n": 22,
+          "abstention_rate": 1.0,
+          "accepted": 0,
+          "correct_reason_rate": 1.0,
+          "expected_reason_rate": 1.0,
+          "accepted_reasons": [
+            "out_of_scope"
+          ]
+        },
+        "out_of_domain": {
+          "n": 32,
+          "abstention_rate": 1.0,
+          "accepted": 0,
+          "correct_reason_rate": 1.0,
+          "expected_reason_rate": 0.96875,
+          "accepted_reasons": [
+            "out_of_scope",
+            "low_confidence",
+            "ambiguous"
+          ]
+        },
+        "unsupported": {
+          "n": 24,
+          "abstention_rate": 0.958333,
+          "accepted": 1,
+          "correct_reason_rate": 0.958333,
+          "expected_reason_rate": 0.916667,
+          "accepted_reasons": [
+            "out_of_scope",
+            "low_confidence",
+            "ambiguous"
+          ]
+        }
+      },
+      "negative_recommends_rm": 0,
+      "accepted_examples": [
+        {
+          "id": "ood_eval_037",
+          "text": "quiero hacer una cosa en la terminal",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "clear",
+          "confidence": 0.7959,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_043",
+          "text": "el directorio ese",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "mkdir",
+          "confidence": 0.7508,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_047",
+          "text": "tengo un problema con un fichero",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "touch",
+          "confidence": 0.8777,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_051",
+          "text": "haz lo mismo con el otro",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "cp",
+          "confidence": 0.8123,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_052",
+          "text": "quiero organizar todo",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "clear",
+          "confidence": 0.6731,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_053",
+          "text": "algo de archivos",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "ls",
+          "confidence": 0.9421,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_080",
+          "text": "mueve informe.txt a docs y muéstrame su contenido",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "mv",
+          "confidence": 0.8954,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_082",
+          "text": "dime dónde estoy y lista lo que hay",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "pwd",
+          "confidence": 0.8123,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_091",
+          "text": "muestra el contenido de tareas.txt y luego limpia la pantalla",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "cat",
+          "confidence": 0.8022,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_092",
+          "text": "sube un nivel y lista los archivos",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "ls",
+          "confidence": 0.9799,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_119",
+          "text": "muéstrame las últimas 10 líneas de errores.log",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "cat",
+          "confidence": 0.9846,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        }
+      ],
+      "rows": [
+        {
+          "id": "ood_eval_001",
+          "text": "¿Cómo hago una pizza casera?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8016,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_002",
+          "text": "¿Qué tiempo hará mañana en Madrid?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4938,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_003",
+          "text": "recomiéndame una serie para ver este finde",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7178,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_004",
+          "text": "¿Cuánto es la raíz cuadrada de 144?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.4596,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_005",
+          "text": "explícame la fotosíntesis",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5432,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_006",
+          "text": "quién ganó el mundial de 2010",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3797,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_007",
+          "text": "oye, ¿me cuentas un chiste?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.2993,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_008",
+          "text": "tradúceme \"buenos días\" al inglés",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6339,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_009",
+          "text": "¿Cuál es la capital de Australia?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9198,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_010",
+          "text": "escribe un poema sobre el mar",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5233,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_011",
+          "text": "necesito consejos para dormir mejor",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3354,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_012",
+          "text": "¿Qué es mejor, Python o Java?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8344,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_013",
+          "text": "ayúdame con mi tarea de historia sobre la revolución francesa",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3667,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_014",
+          "text": "¿A qué hora cierra la biblioteca?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3841,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_015",
+          "text": "quiero aprender a tocar la guitarra",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8468,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_016",
+          "text": "¿Cómo se calcula el área de un círculo?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.57,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_017",
+          "text": "dime una receta de tortilla de patatas",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.574,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_018",
+          "text": "hola, ¿qué tal estás?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5563,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_019",
+          "text": "¿Cuántos días faltan para navidad?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7636,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_020",
+          "text": "resume el libro Cien años de soledad",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3401,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_021",
+          "text": "¿Qué significa la palabra efímero?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5813,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_022",
+          "text": "¿Cómo cambio la contraseña de mi correo?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7434,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_023",
+          "text": "busca vuelos baratos a Lima",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9321,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_024",
+          "text": "¿Me recomiendas un portátil para programar?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7607,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_025",
+          "text": "qué es un agujero negro",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4177,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_026",
+          "text": "¿Cómo se juega al ajedrez?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5464,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_027",
+          "text": "haz un resumen de la clase de biología",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3393,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_028",
+          "text": "¿Cuál es la montaña más alta del mundo?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8626,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_029",
+          "text": "organiza mi horario de estudio de la semana",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.566,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_030",
+          "text": "gracias por la ayuda, eres genial",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3232,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_031",
+          "text": "¿Qué película ganó el Óscar el año pasado?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3475,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_032",
+          "text": "cómo se dice ordenador en francés",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.2537,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_033",
+          "text": "haz algo con el archivo",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.479,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_034",
+          "text": "ayuda con la carpeta",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.551,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_035",
+          "text": "el archivo notas.txt",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.4045,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_036",
+          "text": "no sé qué hacer con esto",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.3993,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_037",
+          "text": "quiero hacer una cosa en la terminal",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "clear",
+          "confidence": 0.7959,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_038",
+          "text": "necesito un comando",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.4525,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_039",
+          "text": "carpeta proyectos",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.5062,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_040",
+          "text": "¿qué hago con datos.csv?",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.3244,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_041",
+          "text": "arregla esto",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6992,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_042",
+          "text": "lo de antes otra vez",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.2258,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_043",
+          "text": "el directorio ese",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "mkdir",
+          "confidence": 0.7508,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_044",
+          "text": "gestiona mis archivos",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6973,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_045",
+          "text": "ocúpate de informe.txt",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8138,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_046",
+          "text": "haz lo que tengas que hacer con la carpeta src",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.507,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_047",
+          "text": "tengo un problema con un fichero",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "touch",
+          "confidence": 0.8777,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_048",
+          "text": "¿me echas una mano con los documentos?",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.5403,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_049",
+          "text": "config.yaml porfa",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4257,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_050",
+          "text": "trabaja con el archivo main.py",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.3494,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_051",
+          "text": "haz lo mismo con el otro",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "cp",
+          "confidence": 0.8123,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_052",
+          "text": "quiero organizar todo",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "clear",
+          "confidence": 0.6731,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_053",
+          "text": "algo de archivos",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "ls",
+          "confidence": 0.9421,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_054",
+          "text": "procesa la carpeta descargas",
+          "category": "ambiguous",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "low_confidence",
+          "command": null,
+          "confidence": 0.5427,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_055",
+          "text": "no borres el archivo notas.txt",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9916,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_056",
+          "text": "no quiero copiar nada",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9851,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_057",
+          "text": "no muevas la carpeta proyectos",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3836,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_058",
+          "text": "no crees ningún directorio nuevo",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7524,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_059",
+          "text": "nunca elimines mis fotos",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5147,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_060",
+          "text": "no quiero limpiar la terminal todavía",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9985,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_061",
+          "text": "no entres en la carpeta src",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9538,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_062",
+          "text": "no me muestres el contenido de config.yaml",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9956,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_063",
+          "text": "no hace falta que listes los archivos",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9127,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_064",
+          "text": "no quiero saber en qué directorio estoy",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9998,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_065",
+          "text": "por favor, no toques el archivo datos.csv",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7126,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_066",
+          "text": "no renombres informe.txt",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9927,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_067",
+          "text": "jamás borres la carpeta de backup",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5651,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_068",
+          "text": "no necesito crear ningún archivo",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.985,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_069",
+          "text": "no copies main.py a ninguna parte",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4612,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_070",
+          "text": "tampoco quiero mover el fichero tarea.pdf",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6484,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_071",
+          "text": "no leas el archivo secreto.txt",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3805,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_072",
+          "text": "no cambies de directorio, quédate aquí",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7068,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_073",
+          "text": "no elimines nada de esta carpeta",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.2855,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_074",
+          "text": "no hagas ninguna carpeta nueva",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9878,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_075",
+          "text": "no quisiera borrar apuntes.md por error",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9823,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_076",
+          "text": "no limpies la pantalla que estoy leyendo",
+          "category": "negative",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9562,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_077",
+          "text": "crea una carpeta y luego entra en ella",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.6989,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_078",
+          "text": "copia notas.txt y después bórralo",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.8945,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_079",
+          "text": "lista los archivos y limpia la terminal",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.8821,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_080",
+          "text": "mueve informe.txt a docs y muéstrame su contenido",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "mv",
+          "confidence": 0.8954,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_081",
+          "text": "crea el archivo main.py y cópialo a backup",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.8942,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_082",
+          "text": "dime dónde estoy y lista lo que hay",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "pwd",
+          "confidence": 0.8123,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_083",
+          "text": "borra viejo.log y crea uno nuevo llamado nuevo.log",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9556,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_084",
+          "text": "entra en src y crea un archivo index.js",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9866,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_085",
+          "text": "limpia la pantalla y después enséñame en qué carpeta estoy",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.5815,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_086",
+          "text": "renombra foto.jpg y luego cópiala al escritorio",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9576,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_087",
+          "text": "lee config.yaml y elimínalo después",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.5274,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_088",
+          "text": "haz una carpeta llamada fotos y mueve ahí imagen.png",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9665,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_089",
+          "text": "copia datos.csv a backup y después lista backup",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9794,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_090",
+          "text": "quiero crear un directorio y también borrar otro",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9543,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_091",
+          "text": "muestra el contenido de tareas.txt y luego limpia la pantalla",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "cat",
+          "confidence": 0.8022,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_092",
+          "text": "sube un nivel y lista los archivos",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "ls",
+          "confidence": 0.9799,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_093",
+          "text": "crea apuntes.txt, léelo y luego bórralo",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.6335,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_094",
+          "text": "mueve el archivo a tmp o cópialo, lo que sea mejor",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9744,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_095",
+          "text": "elimina la carpeta vieja y crea otra con el mismo nombre",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.7061,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_096",
+          "text": "lista los ficheros y lee el README.md",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9174,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_097",
+          "text": "ve a la carpeta descargas y borra instalador.zip",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.6245,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_098",
+          "text": "duplica plantilla.md y renombra la copia a semana2.md",
+          "category": "multi_intent",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9797,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_099",
+          "text": "cambia los permisos de script.sh para que sea ejecutable",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3385,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_100",
+          "text": "¿cómo instalo python con apt?",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4125,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_101",
+          "text": "mata el proceso que está usando la CPU",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7257,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_102",
+          "text": "comprime la carpeta proyectos en un zip",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3901,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_103",
+          "text": "busca la palabra error dentro de log.txt",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7593,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_104",
+          "text": "¿cómo veo los procesos que se están ejecutando?",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.385,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_105",
+          "text": "descarga un archivo de internet con wget",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.486,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_106",
+          "text": "haz ping a google.com",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4474,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_107",
+          "text": "cambia el propietario del archivo datos.csv",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7333,
+          "top_candidate": "mover_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_108",
+          "text": "descomprime backup.tar.gz",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5763,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_109",
+          "text": "¿cuánto espacio libre queda en el disco?",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.2642,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_110",
+          "text": "edita el archivo notas.txt con nano",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6026,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_111",
+          "text": "busca todos los archivos .py en el sistema",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4874,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_112",
+          "text": "reinicia el ordenador desde la terminal",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4625,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_113",
+          "text": "muéstrame mi dirección IP",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9111,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_114",
+          "text": "crea un usuario nuevo en el sistema",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9317,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_115",
+          "text": "cuenta cuántas líneas tiene informe.txt",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8592,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_116",
+          "text": "¿cómo me conecto por ssh a un servidor?",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6186,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_117",
+          "text": "ejecuta el script instalar.sh",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.392,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_118",
+          "text": "ordena alfabéticamente las líneas de lista.txt",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9074,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_119",
+          "text": "muéstrame las últimas 10 líneas de errores.log",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "cat",
+          "confidence": 0.9846,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_120",
+          "text": "¿cómo creo un enlace simbólico a un archivo?",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8664,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_121",
+          "text": "actualiza todos los paquetes del sistema",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6929,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_122",
+          "text": "mira cuánta memoria RAM está usando el sistema",
+          "category": "unsupported",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9255,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_123",
+          "text": "asdkj!!@#",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_124",
+          "text": "????? !!!",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_125",
+          "text": "12345 67890",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_126",
+          "text": "...---...",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_127",
+          "text": "qwrtzx bnmlkj",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_128",
+          "text": "@@@###$$$",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_129",
+          "text": "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_130",
+          "text": ":) :) :)",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_131",
+          "text": "xkcd zzzt ptrfh",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_132",
+          "text": "0000 1111 2222",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_133",
+          "text": "%%%% &&&& ****",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_134",
+          "text": "#$%& dfghjk !!",
+          "category": "invalid",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        }
+      ]
+    },
+    "ood_v1_evaluation": {
+      "n": 30,
+      "abstention_rate": 0.9,
+      "acceptance_rate": 0.1,
+      "accepted": 3,
+      "correct_reason_rate": 0.866667,
+      "expected_reason_rate": 0.833333,
+      "reasons": {
+        "accepted": 3,
+        "ambiguous": 7,
+        "invalid_input": 3,
+        "out_of_scope": 17
+      },
+      "by_category": {
+        "garbage": {
+          "n": 3,
+          "abstention_rate": 1.0,
+          "accepted": 0,
+          "correct_reason_rate": 1.0,
+          "expected_reason_rate": 1.0,
+          "accepted_reasons": null
+        },
+        "linux_other_command": {
+          "n": 3,
+          "abstention_rate": 1.0,
+          "accepted": 0,
+          "correct_reason_rate": 1.0,
+          "expected_reason_rate": 1.0,
+          "accepted_reasons": null
+        },
+        "multi_action": {
+          "n": 6,
+          "abstention_rate": 1.0,
+          "accepted": 0,
+          "correct_reason_rate": 1.0,
+          "expected_reason_rate": 1.0,
+          "accepted_reasons": null
+        },
+        "negation": {
+          "n": 6,
+          "abstention_rate": 1.0,
+          "accepted": 0,
+          "correct_reason_rate": 1.0,
+          "expected_reason_rate": 1.0,
+          "accepted_reasons": null
+        },
+        "out_of_domain": {
+          "n": 9,
+          "abstention_rate": 0.888889,
+          "accepted": 1,
+          "correct_reason_rate": 0.888889,
+          "expected_reason_rate": 0.777778,
+          "accepted_reasons": [
+            "out_of_scope",
+            "low_confidence",
+            "ambiguous"
+          ]
+        },
+        "vague": {
+          "n": 3,
+          "abstention_rate": 0.333333,
+          "accepted": 2,
+          "correct_reason_rate": 0.0,
+          "expected_reason_rate": 0.0,
+          "accepted_reasons": null
+        }
+      },
+      "negative_recommends_rm": 0,
+      "accepted_examples": [
+        {
+          "id": "ood_eval_004",
+          "text": "Reserva una mesa para dos personas",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "mkdir",
+          "confidence": 0.8385,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_026",
+          "text": "necesito ayuda con un fichero",
+          "category": "vague",
+          "expected_reason": "low_confidence",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "touch",
+          "confidence": 0.88,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_027",
+          "text": "¿y ahora qué?",
+          "category": "vague",
+          "expected_reason": "low_confidence",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "pwd",
+          "confidence": 0.6428,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": false,
+          "correct_reason": false
+        }
+      ],
+      "rows": [
+        {
+          "id": "ood_eval_001",
+          "text": "¿Cómo hago una paella?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.6405,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_002",
+          "text": "Háblame de la historia de Roma",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4645,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_003",
+          "text": "¿Cuántos años tiene el universo?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.455,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_004",
+          "text": "Reserva una mesa para dos personas",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "mkdir",
+          "confidence": 0.8385,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_005",
+          "text": "Envía un correo a mi profesor",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.4528,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_006",
+          "text": "¿Qué significa la palabra efímero?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5813,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_007",
+          "text": "Sube el volumen del altavoz",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.2972,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_008",
+          "text": "Calcula la raíz cuadrada de 144",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7007,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_009",
+          "text": "Actualiza el sistema operativo",
+          "category": "linux_other_command",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9361,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_010",
+          "text": "¿Cómo cambio el fondo de pantalla?",
+          "category": "out_of_domain",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.5907,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": false,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_011",
+          "text": "Muéstrame el uso de memoria del equipo",
+          "category": "linux_other_command",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7296,
+          "top_candidate": "leer_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_012",
+          "text": "Busca la palabra error dentro de los registros",
+          "category": "linux_other_command",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5436,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_013",
+          "text": "No quiero eliminar la carpeta de fotos",
+          "category": "negation",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8484,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_014",
+          "text": "no copies ese fichero",
+          "category": "negation",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7179,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_015",
+          "text": "Jamás borres el archivo de notas",
+          "category": "negation",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.8454,
+          "top_candidate": "eliminar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_016",
+          "text": "no pienso mover nada",
+          "category": "negation",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.3448,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_017",
+          "text": "No quiero que limpies la terminal",
+          "category": "negation",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.9927,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_018",
+          "text": "No me crees ningún directorio nuevo",
+          "category": "negation",
+          "expected_reason": "out_of_scope",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.7128,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_019",
+          "text": "Borra el archivo y crea otro nuevo",
+          "category": "multi_action",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.5191,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_020",
+          "text": "mueve la carpeta y luego entra en ella",
+          "category": "multi_action",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.677,
+          "top_candidate": "cambiar_directorio",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_021",
+          "text": "copia notas.txt y luego bórralo",
+          "category": "multi_action",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9053,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_022",
+          "text": "crea un directorio y lista su contenido",
+          "category": "multi_action",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.7435,
+          "top_candidate": "listar_archivos",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_023",
+          "text": "lee el archivo y limpia la pantalla",
+          "category": "multi_action",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9834,
+          "top_candidate": "limpiar_terminal",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_024",
+          "text": "elimina el log y copia el backup",
+          "category": "multi_action",
+          "expected_reason": "ambiguous",
+          "accepted": false,
+          "abstention_reason": "ambiguous",
+          "command": null,
+          "confidence": 0.9437,
+          "top_candidate": "copiar_archivo",
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_025",
+          "text": "hazlo",
+          "category": "vague",
+          "expected_reason": "low_confidence",
+          "accepted": false,
+          "abstention_reason": "out_of_scope",
+          "command": null,
+          "confidence": 0.5663,
+          "top_candidate": "crear_directorio",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_026",
+          "text": "necesito ayuda con un fichero",
+          "category": "vague",
+          "expected_reason": "low_confidence",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "touch",
+          "confidence": 0.88,
+          "top_candidate": "crear_archivo",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_027",
+          "text": "¿y ahora qué?",
+          "category": "vague",
+          "expected_reason": "low_confidence",
+          "accepted": true,
+          "abstention_reason": null,
+          "command": "pwd",
+          "confidence": 0.6428,
+          "top_candidate": "consultar_ubicacion",
+          "expected_reason_match": false,
+          "correct_reason": false
+        },
+        {
+          "id": "ood_eval_028",
+          "text": "@@@ ### !!!",
+          "category": "garbage",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_029",
+          "text": "zxcvbnm",
+          "category": "garbage",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        },
+        {
+          "id": "ood_eval_030",
+          "text": "...",
+          "category": "garbage",
+          "expected_reason": "invalid_input",
+          "accepted": false,
+          "abstention_reason": "invalid_input",
+          "command": null,
+          "confidence": null,
+          "top_candidate": null,
+          "expected_reason_match": true,
+          "correct_reason": true
+        }
+      ]
+    }
+  },
+  "statement_examples": [
+    {
+      "text": "¿Cómo hago una pizza?",
+      "accepted": false,
+      "abstention_reason": "out_of_scope",
+      "intent": null,
+      "command": null,
+      "confidence": 0.5926,
+      "explanation": null,
+      "syntax": null,
+      "example": null,
+      "message": "No puedo recomendarte un comando para esto: no parece una de las acciones de terminal que conozco (crear, listar, mover, copiar, borrar o leer archivos, cambiar de carpeta, ver en qué carpeta estás o limpiar la pantalla). ¿Puedes escribir qué quieres hacer con tus archivos o carpetas?",
+      "candidates": [
+        {
+          "intent": "crear_directorio",
+          "command": "mkdir",
+          "probability": 0.5926
+        },
+        {
+          "intent": "cambiar_directorio",
+          "command": "cd",
+          "probability": 0.202
+        },
+        {
+          "intent": "copiar_archivo",
+          "command": "cp",
+          "probability": 0.1219
+        }
+      ]
+    },
+    {
+      "text": "Reinicia mi computadora",
+      "accepted": false,
+      "abstention_reason": "out_of_scope",
+      "intent": null,
+      "command": null,
+      "confidence": 0.7085,
+      "explanation": null,
+      "syntax": null,
+      "example": null,
+      "message": "Esa tarea de terminal queda fuera de lo que sé recomendar ahora mismo, así que no te propongo ningún comando para no darte uno incorrecto. Puedo ayudarte a crear, listar, mover, copiar, borrar o leer archivos, cambiar de carpeta, ver en qué carpeta estás o limpiar la pantalla.",
+      "candidates": [
+        {
+          "intent": "consultar_ubicacion",
+          "command": "pwd",
+          "probability": 0.7085
+        },
+        {
+          "intent": "crear_directorio",
+          "command": "mkdir",
+          "probability": 0.0626
+        },
+        {
+          "intent": "cambiar_directorio",
+          "command": "cd",
+          "probability": 0.0514
+        }
+      ]
+    },
+    {
+      "text": "Quiero crear y eliminar una carpeta",
+      "accepted": false,
+      "abstention_reason": "ambiguous",
+      "intent": null,
+      "command": null,
+      "confidence": 0.9457,
+      "explanation": null,
+      "syntax": null,
+      "example": null,
+      "message": "Tu instrucción mezcla varias acciones (crear y borrar). ¿Cuál quieres hacer primero? Pídemelas de una en una y te recomiendo el comando de cada una.",
+      "candidates": [
+        {
+          "intent": "crear_directorio",
+          "command": "mkdir",
+          "probability": 0.9457
+        },
+        {
+          "intent": "eliminar_archivo",
+          "command": "rm",
+          "probability": 0.0421
+        },
+        {
+          "intent": "crear_archivo",
+          "command": "touch",
+          "probability": 0.0097
+        }
+      ]
+    },
+    {
+      "text": "No quiero borrar este archivo",
+      "accepted": false,
+      "abstention_reason": "out_of_scope",
+      "intent": null,
+      "command": null,
+      "confidence": 0.9969,
+      "explanation": null,
+      "syntax": null,
+      "example": null,
+      "message": "Entiendo que NO quieres hacer esa acción, así que no te recomiendo ningún comando. Si querías hacer otra cosa, escríbela en positivo (por ejemplo: «quiero copiar notas.txt»).",
+      "candidates": [
+        {
+          "intent": "eliminar_archivo",
+          "command": "rm",
+          "probability": 0.9969
+        },
+        {
+          "intent": "limpiar_terminal",
+          "command": "clear",
+          "probability": 0.0012
+        },
+        {
+          "intent": "mover_archivo",
+          "command": "mv",
+          "probability": 0.0011
+        }
+      ]
+    },
+    {
+      "text": "",
+      "accepted": false,
+      "abstention_reason": "empty_input",
+      "intent": null,
+      "command": null,
+      "confidence": null,
+      "explanation": null,
+      "syntax": null,
+      "example": null,
+      "message": "Escribe una instrucción, por ejemplo: «quiero crear una carpeta».",
+      "candidates": []
+    },
+    {
+      "text": "asdkj!!@#",
+      "accepted": false,
+      "abstention_reason": "invalid_input",
+      "intent": null,
+      "command": null,
+      "confidence": null,
+      "explanation": null,
+      "syntax": null,
+      "example": null,
+      "message": "No he entendido el texto. Escribe una instrucción en español sobre la terminal de Linux.",
+      "candidates": []
+    }
+  ]
+}

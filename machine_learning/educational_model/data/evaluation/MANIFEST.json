@@ -1,0 +1,111 @@
+{
+  "name": "educational_independent_evaluation",
+  "contract": "docs/CONTRACT_PHASE3_1.md §2.2",
+  "created_utc": "2026-12-01T23:20:58Z",
+  "frozen": true,
+  "source": "authored_eval_blind",
+  "provenance": "Redactado a mano por un agente de IA para el proyecto, a ciegas del dataset de entrenamiento v2 (sin leer data/raw, data/processed, data/v1, data/abstention ni los reportes); NO son instrucciones de estudiantes reales. Cada frase se escribió individualmente, sin plantillas ni sustitución de nombres.",
+  "real_student_data": false,
+  "limitations": [
+    "Mismo tipo de autor (IA) que el dataset de entrenamiento: posible sesgo de estilo compartido, por lo que las métricas pueden ser optimistas respecto a estudiantes reales.",
+    "Tamaño reducido (300 frases del dominio, 30 por intent; 134 OOD): intervalos de confianza amplios, una frase equivale a ~3,3 puntos de recall por intent.",
+    "Las frases con errores ortográficos (~15 %) son errores típicos imaginados, no observados.",
+    "La categoría OOD y su razón esperada son juicios del autor; algunas frases límite podrían admitir otra lectura."
+  ],
+  "usage_rule": "Solo evaluación final (evaluate.py / compare_versions.py). PROHIBIDO usarlo en entrenamiento, selección de hiperparámetros, calibración de umbrales de abstención o corrección/limpieza del dataset. Si una frase de entrenamiento es casi-duplicada de una de evaluación, se elimina del entrenamiento; la evaluación nunca se modifica.",
+  "category_reason_mapping": {
+    "out_of_domain": {
+      "expected": "out_of_scope",
+      "accepted": [
+        "out_of_scope",
+        "low_confidence",
+        "ambiguous"
+      ]
+    },
+    "unsupported": {
+      "expected": "out_of_scope",
+      "accepted": [
+        "out_of_scope",
+        "low_confidence",
+        "ambiguous"
+      ]
+    },
+    "negative": {
+      "expected": "out_of_scope",
+      "accepted": [
+        "out_of_scope"
+      ]
+    },
+    "ambiguous": {
+      "expected": "ambiguous",
+      "accepted": [
+        "ambiguous",
+        "low_confidence",
+        "out_of_scope"
+      ]
+    },
+    "multi_intent": {
+      "expected": "ambiguous",
+      "accepted": [
+        "ambiguous"
+      ]
+    },
+    "invalid": {
+      "expected": "invalid_input",
+      "accepted": [
+        "invalid_input",
+        "empty_input"
+      ]
+    }
+  },
+  "files": {
+    "independent_eval.csv": {
+      "sha256": "a6d63987f2efcf23e37b51f17b91659d2ede5428dac7e4aadb5fd05b15ea3158",
+      "rows": 300,
+      "columns": [
+        "id",
+        "text",
+        "intent",
+        "command",
+        "source",
+        "group_id"
+      ],
+      "counts_by_intent": {
+        "cambiar_directorio": 30,
+        "consultar_ubicacion": 30,
+        "copiar_archivo": 30,
+        "crear_archivo": 30,
+        "crear_directorio": 30,
+        "eliminar_archivo": 30,
+        "leer_archivo": 30,
+        "limpiar_terminal": 30,
+        "listar_archivos": 30,
+        "mover_archivo": 30
+      }
+    },
+    "ood_eval.csv": {
+      "sha256": "ad298f96ef1c677d4a6bda2eb0469818a179ba7477cb5214ed7fea88bbfb2b3e",
+      "rows": 134,
+      "columns": [
+        "id",
+        "text",
+        "expected_reason",
+        "category",
+        "source"
+      ],
+      "counts_by_category": {
+        "ambiguous": 22,
+        "invalid": 12,
+        "multi_intent": 22,
+        "negative": 22,
+        "out_of_domain": 32,
+        "unsupported": 24
+      },
+      "counts_by_expected_reason": {
+        "ambiguous": 44,
+        "invalid_input": 12,
+        "out_of_scope": 78
+      }
+    }
+  }
+}

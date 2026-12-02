@@ -1,0 +1,492 @@
+{
+ "description": "Predicciones de referencia de los modelos v1.0.0 (Fase 3) sobre los test v1. Usado como prueba de regresion de que v1 sigue cargando y prediciendo igual.",
+ "educational_version": "1.0.0",
+ "adaptive_version": "1.0.0",
+ "educational": [
+  {
+   "text": "hazme una carpeta pa las fotos del viaje",
+   "intent": "crear_directorio",
+   "confidence": 0.2988,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "hasme una carpta pa las fotos del viaje",
+   "intent": "crear_directorio",
+   "confidence": 0.2401,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "añade un nuevo directorio llamado config-servidor aquí",
+   "intent": "crear_directorio",
+   "confidence": 0.2901,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "añade un nuevo diretorio llamado config-servidor aqui",
+   "intent": "crear_archivo",
+   "confidence": 0.3581,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Crea un documento de texto nuevo llamado diario.txt",
+   "intent": "crear_archivo",
+   "confidence": 0.2545,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Crea un documeto de texto nuevo yamado diario.txt",
+   "intent": "crear_archivo",
+   "confidence": 0.2048,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Crea dos archivos: a.txt y b.txt",
+   "intent": "crear_directorio",
+   "confidence": 0.2525,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Crea dos archvos: a.txt y b.txt",
+   "intent": "crear_directorio",
+   "confidence": 0.2658,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "enséñame qué hay en esta carpeta",
+   "intent": "listar_archivos",
+   "confidence": 0.7234,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "ensename que ai en esta carpeta",
+   "intent": "listar_archivos",
+   "confidence": 0.4218,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "¿Qué archivos tengo aquí?",
+   "intent": "listar_archivos",
+   "confidence": 0.2115,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Que archvos tengo aqui plis",
+   "intent": null,
+   "confidence": 0.1299,
+   "accepted": false,
+   "abstention_reason": "ambiguous"
+  },
+  {
+   "text": "¿Qué comando lista los ficheros de un directorio?",
+   "intent": "crear_directorio",
+   "confidence": 0.3844,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Q comando lista los fichros de un directorio?",
+   "intent": "crear_directorio",
+   "confidence": 0.3278,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Vaya al directorio documentos.",
+   "intent": "crear_directorio",
+   "confidence": 0.2136,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Vaya al drectorio documentos.",
+   "intent": null,
+   "confidence": 0.1395,
+   "accepted": false,
+   "abstention_reason": "ambiguous"
+  },
+  {
+   "text": "¿Cómo entro en una carpeta?",
+   "intent": "crear_directorio",
+   "confidence": 0.5351,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "como entro en una carpta?",
+   "intent": "crear_directorio",
+   "confidence": 0.344,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "¿Cómo regreso a mi carpeta personal?",
+   "intent": "crear_directorio",
+   "confidence": 0.3025,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "como regreso a mi carpta personal?",
+   "intent": "mover_archivo",
+   "confidence": 0.197,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "¿Dónde estoy?",
+   "intent": "consultar_ubicacion",
+   "confidence": 0.5831,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Donde estoi?",
+   "intent": "consultar_ubicacion",
+   "confidence": 0.3383,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Dime la ubicación actual en la terminal",
+   "intent": "limpiar_terminal",
+   "confidence": 0.4197,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "dime la ubicacion actul en la terminal",
+   "intent": "limpiar_terminal",
+   "confidence": 0.5638,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Necesito eliminar los archivos que ya no uso",
+   "intent": "eliminar_archivo",
+   "confidence": 0.3444,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "nesecito eliminar los archivos que ya no uso",
+   "intent": "eliminar_archivo",
+   "confidence": 0.3306,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "borra para siempre el archivo prueba.py",
+   "intent": null,
+   "confidence": 0.3111,
+   "accepted": false,
+   "abstention_reason": "out_of_scope"
+  },
+  {
+   "text": "borra para siempre el archvo prueba.py",
+   "intent": null,
+   "confidence": 0.2909,
+   "accepted": false,
+   "abstention_reason": "out_of_scope"
+  },
+  {
+   "text": "Necesito una copia de seguridad de config.yaml",
+   "intent": "copiar_archivo",
+   "confidence": 0.4182,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "nesecito una copia de seguridad de config.yaml",
+   "intent": "copiar_archivo",
+   "confidence": 0.4832,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Duplica el fichero main.py con el nombre main_backup.py",
+   "intent": "mover_archivo",
+   "confidence": 0.2806,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "duplica el fichero main.py con el nonbre main_backup.py",
+   "intent": null,
+   "confidence": 0.3216,
+   "accepted": false,
+   "abstention_reason": "out_of_scope"
+  },
+  {
+   "text": "pasa una copia de datos.csv a ~/compartido sin borrar el original",
+   "intent": "copiar_archivo",
+   "confidence": 0.5253,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "pasa una copia de datos.csv a ~/compartido sin borar el original",
+   "intent": "copiar_archivo",
+   "confidence": 0.5604,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Cambia de sitio el fichero script.sh y ponlo en ~/bin",
+   "intent": null,
+   "confidence": 0.197,
+   "accepted": false,
+   "abstention_reason": "out_of_scope"
+  },
+  {
+   "text": "Canbia de sitio el ficero script.sh y ponlo en ~/bin porfa",
+   "intent": null,
+   "confidence": 0.1722,
+   "accepted": false,
+   "abstention_reason": "out_of_scope"
+  },
+  {
+   "text": "saca el archivo datos.csv de descargas y déjalo en proyectos",
+   "intent": "eliminar_archivo",
+   "confidence": 0.2809,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "saca el archibo datos.csv de descargas y dejalo en proyectos porfa",
+   "intent": "cambiar_directorio",
+   "confidence": 0.2344,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Muestre el contenido del archivo notas.txt.",
+   "intent": "listar_archivos",
+   "confidence": 0.3799,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Muestre el contenido del archvo notas.txt.",
+   "intent": "listar_archivos",
+   "confidence": 0.4007,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "¿Qué comando muestra lo que hay dentro de un archivo?",
+   "intent": "listar_archivos",
+   "confidence": 0.2103,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "Que comado muestra lo que ai dentro de un archivo?",
+   "intent": "leer_archivo",
+   "confidence": 0.2438,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "lee el fichero /etc/hostname",
+   "intent": "eliminar_archivo",
+   "confidence": 0.3978,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "oye lee el fichro /etc/hostname",
+   "intent": "eliminar_archivo",
+   "confidence": 0.468,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "¿Qué comando borra la pantalla?",
+   "intent": "limpiar_terminal",
+   "confidence": 0.4912,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "q comando vorra la pantalla?",
+   "intent": "limpiar_terminal",
+   "confidence": 0.491,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "limpia todo lo que se ve en la ventana del terminal",
+   "intent": "limpiar_terminal",
+   "confidence": 0.6305,
+   "accepted": true,
+   "abstention_reason": null
+  },
+  {
+   "text": "limpia todo lo q se ve en la bentana del terminal",
+   "intent": "limpiar_terminal",
+   "confidence": 0.6418,
+   "accepted": true,
+   "abstention_reason": null
+  }
+ ],
+ "adaptive_raw_predictions": [
+  1.67061,
+  1.523874,
+  1.654966,
+  1.654966,
+  1.384747,
+  1.456723,
+  1.456723,
+  1.439446,
+  1.488656,
+  1.167597,
+  1.217486,
+  2.353889,
+  1.268848,
+  1.682097,
+  1.328363,
+  2.001201,
+  1.189805,
+  1.183484,
+  1.159553,
+  1.062843,
+  1.236197,
+  1.008642,
+  1.177412,
+  0.749277,
+  1.870021,
+  1.723823,
+  1.651927,
+  1.574358,
+  1.851286,
+  1.312468,
+  2.056552,
+  2.06106,
+  1.686533,
+  2.372289,
+  2.995212,
+  1.774577,
+  1.801305,
+  1.963775,
+  2.109649,
+  2.203307,
+  2.222857,
+  3.155979,
+  2.659525,
+  2.385714,
+  3.077529,
+  2.010066,
+  1.600892,
+  1.99517,
+  1.568533,
+  1.99517,
+  2.641787,
+  1.501779,
+  1.697406,
+  2.500446,
+  1.425557,
+  1.149785,
+  2.191471,
+  3.004322,
+  1.928155,
+  3.121183,
+  3.127773,
+  2.675988,
+  1.517842,
+  2.113374,
+  4.208932,
+  2.411453,
+  3.038325,
+  2.109513,
+  1.683134,
+  1.602805,
+  2.34552,
+  1.616692,
+  1.744261,
+  2.177712,
+  1.387281,
+  1.748456,
+  2.612209,
+  3.127773,
+  2.225137,
+  2.225137,
+  1.26274,
+  1.531786,
+  1.456817,
+  1.094289,
+  1.281475,
+  0.972366,
+  1.31038,
+  1.070751,
+  1.062843,
+  1.842911,
+  1.712418,
+  2.539709,
+  1.435351,
+  1.768955,
+  2.612209,
+  2.500446,
+  2.500446,
+  2.500446,
+  2.500446,
+  2.810821,
+  2.580915,
+  3.468947,
+  2.225137,
+  2.332439,
+  2.718805,
+  1.748456,
+  1.516057,
+  2.753551,
+  1.99517,
+  2.798209,
+  2.686446,
+  2.686446,
+  1.883406,
+  2.500446,
+  2.228597,
+  1.149785,
+  3.45054,
+  1.813141,
+  2.061536,
+  3.343828,
+  3.047342,
+  1.686533,
+  3.170347,
+  2.396964,
+  2.670408,
+  3.040482,
+  3.57098,
+  3.288439,
+  1.660204,
+  1.620011,
+  2.039137,
+  1.720919,
+  2.225137,
+  1.720919,
+  1.75504,
+  2.220676,
+  1.75504,
+  1.761466,
+  2.220676,
+  1.339109,
+  3.426328,
+  2.061236,
+  1.862837,
+  1.562289,
+  2.719234,
+  1.832743,
+  2.869073
+ ]
+}

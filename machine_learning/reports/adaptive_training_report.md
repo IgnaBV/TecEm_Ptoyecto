@@ -1,337 +1,196 @@
-# Reporte de entrenamiento: motor adaptativo
+# Reporte de entrenamiento: motor adaptativo v2.0.0
 
-> **DATOS SINTÉTICOS.** Todas las cifras proceden de una simulación, no de estudiantes reales. La predicción de intentos **no** implica ninguna recompensa: la política de recompensas es posterior.
+> **DATOS SINTÉTICOS (generador v2).** Todas las cifras proceden de una simulación, no de estudiantes reales. La predicción de intentos **no** implica ninguna recompensa. Este reporte NO promueve el modelo: la promoción es un paso explícito (`manage_models promote`).
 
-Convención: error = predicho − real (un sesgo negativo = subestimación). Desviaciones con ddof=1.
+Convención: error = predicho − real (sesgo negativo = subestimación). Métricas sobre la predicción recortada a [1, 10] y **sin ponderar**. Desviaciones con ddof=1.
 
 ## Resumen
 
 | Indicador | Valor |
 |---|---|
-| Modelo elegido | GradientBoostingRegressor (`gradient_boosting_regressor`), variante B |
-| Hiperparámetros | learning_rate=0.1, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=100 |
+| Modelo elegido | GradientBoostingRegressor (`gbr_squared_error_uniform_02`) |
+| Hiperparámetros | learning_rate=0.03, loss=squared_error, max_depth=2, min_samples_leaf=40, n_estimators=200, random_state=42, subsample=0.8 |
+| Pesos en fit | uniform: w = 1 para todas las filas |
 | Features | missions_completed, accuracy, average_attempts, average_time_seconds, current_streak, difficulty, progress_rate |
-| MAE CV (media ± desv.) | 1.1087 ± 0.0780 |
-| RMSE CV | 1.6586 ± 0.1994 |
-| R² CV | 0.1247 ± 0.0239 |
-| MAE CV Dummy (mediana) | 1.1091 ± 0.1063 |
-| MAE CV LinearRegression | 1.1804 ± 0.1244 |
-| MAE CV mejor GBR | 1.1087 ± 0.0780 |
-| GBR supera a LR en CV | sí |
-| Cordura: MAE CV elegido ≤ Dummy | sí |
-| Elegido − Dummy, MAE CV por fold (media ± desv.) | -0.0003 ± 0.0621; gana 2 de 5 folds |
-| Elegido − Dummy, RMSE CV medio | -0.4345 |
-| Test MAE crudo / recortado | 1.2044 / 1.2025 |
-| Test RMSE crudo / recortado | 1.9202 / 1.9201 |
-| Test R² crudo / recortado | 0.2616 / 0.2616 |
-| Test MedAE crudo / recortado | 0.7124 / 0.7124 |
-| Test MAE Dummy (recortado) | 1.3197 |
-| ranking_percentile | excluida (B) |
+| RMSE CV (media ± desv.) | 1.5560 ± 0.1167 |
+| MAE CV | 1.0914 ± 0.0803 |
+| R² CV | 0.2810 ± 0.0332 |
+| Supera a todos los baselines en RMSE CV | sí |
+| Test RMSE / MAE / R² (recortado) | 1.4219 / 1.0164 / 0.3708 |
+| Test sesgo (recortado) | 0.0354 |
+| Artefacto (sha256) | `adaptive_model.joblib` `d00e2e7f61ae0252…` |
 
-**Decisión sobre `ranking_percentile`:** A no mejora a B de forma clara (mejora media -0.0064 de MAE = -0.58%; desviación de las diferencias 0.0089; A gana 0 de 5 folds). Se elige B y se excluye ranking_percentile para evitar el ciclo ranking -> recompensas -> ranking -> predicción.
+**Cola alta en test:** En 6-10 (n=46) el sesgo medio es -3.437 intentos (media real 7.52, media predicha 4.08; 98% de filas subestimadas): el modelo SUBESTIMA la cola alta.
 
-**Cola alta:** En 6-10 (n=14) el sesgo medio es -5.276 intentos (media real 8.36, media predicha 3.08; 100% de filas subestimadas): el modelo SUBESTIMA la cola alta.
+## Baselines y referencia (CV)
+
+| Modelo | RMSE | MAE | R² |
+|---|---|---|---|
+| dummy_median | 1.8660 ± 0.1688 | 1.1903 ± 0.0799 | -0.0310 ± 0.0198 |
+| dummy_mean | 1.8437 ± 0.1468 | 1.3165 ± 0.0517 | -0.0080 ± 0.0117 |
+| linear_regression | 1.5588 ± 0.1124 | 1.0908 ± 0.0818 | 0.2780 ± 0.0370 |
+| Mejor GBR uniforme (`gbr_squared_error_uniform_02`) | 1.5560 ± 0.1167 | 1.0914 ± 0.0803 | 0.2810 ± 0.0332 |
+| **Elegido** (`gbr_squared_error_uniform_02`) | 1.5560 ± 0.1167 | 1.0914 ± 0.0803 | 0.2810 ± 0.0332 |
+
+## Regla de selección
+
+Se elige el candidato (LinearRegression o cualquier GBR, con o sin pesos) con la MENOR RMSE media de CV (GroupKFold 5 por student_id, predicción recortada a [1, 10], sin ponderar), siempre que: (a) su MAE medio de CV no supere en más de un 5 % al del mejor GBR uniforme, y (b) su MAE fuera de fold en el segmento 1-2 no supere en más de un 25 % al del mejor GBR uniforme. 'Mejor GBR uniforme' = GBR sin pesos con menor RMSE de CV (cualquier loss). Los Dummy son baselines y no son candidatos. En empate gana el primero en el orden del grid (determinista).
+
+- Referencia (mejor GBR uniforme): `gbr_squared_error_uniform_02`; MAE CV 1.0914, MAE 1-2 fuera de fold 0.7815.
+- Umbrales: MAE CV ≤ 1.1459; MAE 1-2 ≤ 0.9769.
+- Candidatos 161, elegibles 81. Elegido: `gbr_squared_error_uniform_02`.
+- Menor RMSE sin restricciones: `gbr_squared_error_uniform_02` (RMSE 1.5560, MAE 1.0914, MAE 1-2 0.7815); las restricciones no cambiaron la elección.
 
 ## Configuración
 
-- Validación: GroupKFold(n_splits=5) por student_id, mismas particiones para todo. Métrica de selección: mae (neg_mean_absolute_error). Semilla 42.
-- Grid de GBR (48 combinaciones): `n_estimators` ∈ [100, 300]; `learning_rate` ∈ [0.03, 0.1]; `max_depth` ∈ [2, 3]; `min_samples_leaf` ∈ [5, 20]; `loss` ∈ ['squared_error', 'absolute_error', 'huber'].
-- Ajustes en CV: 500 (sin contar importancias ni los tramos por `loss`).
-- Nota sobre `absolute_error`: loss='absolute_error' estima la mediana condicional. Con un objetivo muy asimétrico (mediana 1, media ~2.1) tiende a predecir valores bajos y a subestimar la cola alta (6-10), aunque minimice el MAE. Ver oof_bias_by_target_bin_best_gbr_per_loss y test.segments.
-- Configuraciones degeneradas: Una configuración es DEGENERADA si en todos los folds predice una constante (desviación de sus predicciones < 1e-9). Equivale al Dummy y no usa las features, así que no puede representar al GBR ni servir para comparar variantes de features.
-  - Variante A, configuraciones degeneradas por `loss`: absolute_error=16, huber=0, squared_error=0.
-  - Variante B, configuraciones degeneradas por `loss`: huber=0, absolute_error=16, squared_error=0.
+- Validación: GroupKFold(n_splits=5) por student_id, mismas particiones para todo. Semilla 42. Todas las métricas sobre predicción recortada a [1, 10], sin ponderar.
+- Losses: ['squared_error', 'huber']; esquemas de pesos (solo en fit): `uniform` (w = 1 para todas las filas); `hard_x1.5` (w = 1 si y <= 5; w = 1.5 si y >= 6); `hard_x2` (w = 1 si y <= 5; w = 2 si y >= 6); `hard_x3` (w = 1 si y <= 5; w = 3 si y >= 6); `sqrt_y` (w = sqrt(y) (proporcional suavizado: 1 -> 1, 4 -> 2, 9 -> 3))
+- Grid de GBR por loss y esquema (16 combinaciones): `n_estimators` ∈ [200, 500]; `learning_rate` ∈ [0.03, 0.1]; `max_depth` ∈ [2, 3]; `min_samples_leaf` ∈ [10, 40]; `subsample` ∈ [0.8]
+- Candidatos: 163 (160 GBR); ajustes de CV: 815.
 
-### Particiones (iguales para todos los modelos y variantes)
+### Particiones
 
 | Fold | Filas train | Filas val | Estud. train | Estud. val | Compartidos | Val con y≥6 |
 |---|---|---|---|---|---|---|
-| 0 | 500 | 120 | 52 | 12 | 0 | 4 |
-| 1 | 495 | 125 | 51 | 13 | 0 | 7 |
-| 2 | 495 | 125 | 51 | 13 | 0 | 5 |
-| 3 | 495 | 125 | 51 | 13 | 0 | 7 |
-| 4 | 495 | 125 | 51 | 13 | 0 | 11 |
+| 0 | 2295 | 571 | 218 | 54 | 0 | 37 |
+| 1 | 2295 | 571 | 218 | 54 | 0 | 48 |
+| 2 | 2289 | 577 | 217 | 55 | 0 | 41 |
+| 3 | 2289 | 577 | 217 | 55 | 0 | 28 |
+| 4 | 2296 | 570 | 218 | 54 | 0 | 40 |
 
-## Validación cruzada por modelo y variante
+## Mejor configuración por loss × pesos (CV)
 
-| Var. | Modelo | MAE | RMSE | R² | MedAE | Sesgo | MAE recortado |
+| Loss / pesos | Hiperparámetros | RMSE | MAE | R² | MAE 1-2 | Sesgo 6-10 | % subest. 6-10 |
 |---|---|---|---|---|---|---|---|
-| A | dummy_median | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | -1.1091 ± 0.1063 | 1.1091 ± 0.1063 |
-| A | linear_regression | 1.1829 ± 0.1176 | 1.6610 ± 0.1872 | 0.1189 ± 0.0743 | 0.8772 ± 0.1219 | 0.0131 ± 0.1157 | 1.1682 ± 0.1207 |
-| A | gradient_boosting_regressor | 1.1152 ± 0.0805 | 1.6667 ± 0.2093 | 0.1170 ± 0.0189 | 0.7043 ± 0.0650 | -0.2183 ± 0.1730 | 1.1145 ± 0.0795 |
-| B | dummy_median | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | -1.1091 ± 0.1063 | 1.1091 ± 0.1063 |
-| B | linear_regression | 1.1804 ± 0.1244 | 1.6597 ± 0.1908 | 0.1206 ± 0.0744 | 0.8880 ± 0.1090 | 0.0129 ± 0.1126 | 1.1662 ± 0.1271 |
-| B | gradient_boosting_regressor | 1.1087 ± 0.0780 | 1.6586 ± 0.1994 | 0.1247 ± 0.0239 | 0.7123 ± 0.0609 | -0.2088 ± 0.1683 | 1.1068 ± 0.0780 |
+| squared_error / uniform | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.5560 ± 0.1167 | 1.0914 | 0.2810 | 0.782 | -3.915 | 100% |
+| squared_error / hard_x1.5 | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.5614 ± 0.1122 | 1.1127 | 0.2754 | 0.848 | -3.592 | 98% |
+| squared_error / hard_x2 | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.5788 ± 0.1083 | 1.1358 | 0.2585 | 0.908 | -3.343 | 98% |
+| squared_error / hard_x3 | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.6319 ± 0.1049 | 1.1851 | 0.2066 | 1.010 | -2.988 | 94% |
+| squared_error / sqrt_y | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.6125 ± 0.1055 | 1.2065 | 0.2260 | 1.064 | -3.208 | 97% |
+| huber / uniform | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.5774 ± 0.1176 | 1.0707 | 0.2612 | 0.689 | -4.300 | 100% |
+| huber / hard_x1.5 | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.5620 ± 0.1147 | 1.0860 | 0.2752 | 0.764 | -3.844 | 99% |
+| huber / hard_x2 | learning_rate=0.03, max_depth=2, min_samples_leaf=40, n_estimators=200, subsample=0.8 | 1.5706 ± 0.1093 | 1.1055 | 0.2663 | 0.824 | -3.521 | 97% |
+| huber / hard_x3 | learning_rate=0.03, max_depth=2, min_samples_leaf=10, n_estimators=200, subsample=0.8 | 1.6156 ± 0.1048 | 1.1549 | 0.2224 | 0.932 | -3.174 | 95% |
+| huber / sqrt_y | learning_rate=0.03, max_depth=2, min_samples_leaf=10, n_estimators=200, subsample=0.8 | 1.5885 ± 0.1088 | 1.1715 | 0.2493 | 0.979 | -3.452 | 98% |
 
-### Variante A: 8 features (incluye ranking_percentile)
+## Métricas por segmento en CV (fuera de fold)
 
-Mejor GBR no degenerado: learning_rate=0.03, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=300 (16 de 48 configuraciones degeneradas).
-Mejor del grid incluyendo degeneradas: learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=100, MAE 1.1091, degenerada = True.
+### Elegido (`gbr_squared_error_uniform_02`)
 
-Mejor configuración por `loss`:
+| Segmento | n | MAE | RMSE | Sesgo | % subestimado | Media real | Media predicha |
+|---|---|---|---|---|---|---|---|
+| 1-2 | 2007 | 0.782 | 1.034 | 0.672 | 16% | 1.37 | 2.04 |
+| 3-5 | 665 | 1.202 | 1.420 | -0.913 | 83% | 3.58 | 2.66 |
+| 6-10 | 194 | 3.915 | 4.238 | -3.915 | 100% | 7.69 | 3.77 |
 
-| loss | Hiperparámetros | MAE CV | RMSE CV | R² CV | Degenerada |
-|---|---|---|---|---|---|
-| absolute_error | learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | sí (16 degeneradas con este loss) |
-| huber | learning_rate=0.03, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=300 | 1.1152 ± 0.0805 | 1.6667 ± 0.2093 | 0.1170 ± 0.0189 | no (0 degeneradas con este loss) |
-| squared_error | learning_rate=0.03, loss=squared_error, max_depth=2, min_samples_leaf=20, n_estimators=300 | 1.1657 ± 0.0734 | 1.6560 ± 0.1731 | 0.1240 ± 0.0495 | no (0 degeneradas con este loss) |
+### Mejor GBR uniforme (`gbr_squared_error_uniform_02`)
 
-Sesgo fuera de fold (CV sobre train, predicción recortada) por tramo del objetivo:
+| Segmento | n | MAE | RMSE | Sesgo | % subestimado | Media real | Media predicha |
+|---|---|---|---|---|---|---|---|
+| 1-2 | 2007 | 0.782 | 1.034 | 0.672 | 16% | 1.37 | 2.04 |
+| 3-5 | 665 | 1.202 | 1.420 | -0.913 | 83% | 3.58 | 2.66 |
+| 6-10 | 194 | 3.915 | 4.238 | -3.915 | 100% | 7.69 | 3.77 |
 
-| Modelo | 1–2 | 3–5 | 6–10 |
-|---|---|---|---|
-| dummy_median | n=467: MAE 0.274, sesgo -0.274 | n=119: MAE 2.773, sesgo -2.773 | n=34: MAE 6.765, sesgo -6.765 |
-| linear_regression | n=467: MAE 0.833, sesgo 0.744 | n=119: MAE 1.430, sesgo -1.392 | n=34: MAE 4.864, sesgo -4.864 |
-| gradient_boosting_regressor | n=467: MAE 0.666, sesgo 0.521 | n=119: MAE 1.706, sesgo -1.698 | n=34: MAE 5.208, sesgo -5.208 |
-| GBR mejor loss=absolute_error | n=467: MAE 0.274, sesgo -0.274 | n=119: MAE 2.773, sesgo -2.773 | n=34: MAE 6.765, sesgo -6.765 |
-| GBR mejor loss=huber | n=467: MAE 0.666, sesgo 0.521 | n=119: MAE 1.706, sesgo -1.698 | n=34: MAE 5.208, sesgo -5.208 |
-| GBR mejor loss=squared_error | n=467: MAE 0.822, sesgo 0.711 | n=119: MAE 1.499, sesgo -1.406 | n=34: MAE 4.708, sesgo -4.708 |
+### dummy_median
 
-Top 10 del grid por MAE en CV:
+| Segmento | n | MAE | RMSE | Sesgo | % subestimado | Media real | Media predicha |
+|---|---|---|---|---|---|---|---|
+| 1-2 | 2007 | 0.628 | 0.792 | 0.628 | 0% | 1.37 | 2.00 |
+| 3-5 | 665 | 1.576 | 1.738 | -1.576 | 100% | 3.58 | 2.00 |
+| 6-10 | 194 | 5.686 | 5.909 | -5.686 | 100% | 7.69 | 2.00 |
 
-| Hiperparámetros | MAE | RMSE | R² | MedAE | Degen. |
-|---|---|---|---|---|---|
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=20, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=20, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=5, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=20, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=20, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.1, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.1, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
+### dummy_mean
 
-### Variante B: 7 features (sin ranking_percentile)
+| Segmento | n | MAE | RMSE | Sesgo | % subestimado | Media real | Media predicha |
+|---|---|---|---|---|---|---|---|
+| 1-2 | 2007 | 0.940 | 1.058 | 0.940 | 0% | 1.37 | 2.31 |
+| 3-5 | 665 | 1.267 | 1.463 | -1.267 | 100% | 3.58 | 2.31 |
+| 6-10 | 194 | 5.380 | 5.616 | -5.380 | 100% | 7.69 | 2.31 |
 
-Mejor GBR no degenerado: learning_rate=0.1, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=100 (16 de 48 configuraciones degeneradas).
-Mejor del grid incluyendo degeneradas: learning_rate=0.1, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=100, MAE 1.1087, degenerada = False.
+### linear_regression
 
-Mejor configuración por `loss`:
+| Segmento | n | MAE | RMSE | Sesgo | % subestimado | Media real | Media predicha |
+|---|---|---|---|---|---|---|---|
+| 1-2 | 2007 | 0.817 | 1.075 | 0.691 | 14% | 1.37 | 2.06 |
+| 3-5 | 665 | 1.063 | 1.296 | -0.831 | 81% | 3.58 | 2.74 |
+| 6-10 | 194 | 4.020 | 4.282 | -4.010 | 99% | 7.69 | 3.68 |
 
-| loss | Hiperparámetros | MAE CV | RMSE CV | R² CV | Degenerada |
-|---|---|---|---|---|---|
-| huber | learning_rate=0.1, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=100 | 1.1087 ± 0.0780 | 1.6586 ± 0.1994 | 0.1247 ± 0.0239 | no (0 degeneradas con este loss) |
-| absolute_error | learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | sí (16 degeneradas con este loss) |
-| squared_error | learning_rate=0.03, loss=squared_error, max_depth=2, min_samples_leaf=20, n_estimators=300 | 1.1549 ± 0.0739 | 1.6517 ± 0.1656 | 0.1273 ± 0.0627 | no (0 degeneradas con este loss) |
+## Test (715 filas, 68 estudiantes; evaluación única)
 
-Sesgo fuera de fold (CV sobre train, predicción recortada) por tramo del objetivo:
-
-| Modelo | 1–2 | 3–5 | 6–10 |
-|---|---|---|---|
-| dummy_median | n=467: MAE 0.274, sesgo -0.274 | n=119: MAE 2.773, sesgo -2.773 | n=34: MAE 6.765, sesgo -6.765 |
-| linear_regression | n=467: MAE 0.831, sesgo 0.743 | n=119: MAE 1.427, sesgo -1.393 | n=34: MAE 4.867, sesgo -4.867 |
-| gradient_boosting_regressor | n=467: MAE 0.667, sesgo 0.524 | n=119: MAE 1.679, sesgo -1.667 | n=34: MAE 5.156, sesgo -5.156 |
-| GBR mejor loss=huber | n=467: MAE 0.667, sesgo 0.524 | n=119: MAE 1.679, sesgo -1.667 | n=34: MAE 5.156, sesgo -5.156 |
-| GBR mejor loss=absolute_error | n=467: MAE 0.274, sesgo -0.274 | n=119: MAE 2.773, sesgo -2.773 | n=34: MAE 6.765, sesgo -6.765 |
-| GBR mejor loss=squared_error | n=467: MAE 0.812, sesgo 0.703 | n=119: MAE 1.474, sesgo -1.386 | n=34: MAE 4.713, sesgo -4.713 |
-
-Top 10 del grid por MAE en CV:
-
-| Hiperparámetros | MAE | RMSE | R² | MedAE | Degen. |
-|---|---|---|---|---|---|
-| learning_rate=0.1, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=100 | 1.1087 ± 0.0780 | 1.6586 ± 0.1994 | 0.1247 ± 0.0239 | 0.7123 ± 0.0609 | no |
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=20, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=2, min_samples_leaf=20, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=5, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=20, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.03, loss=absolute_error, max_depth=3, min_samples_leaf=20, n_estimators=300 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-| learning_rate=0.1, loss=absolute_error, max_depth=2, min_samples_leaf=5, n_estimators=100 | 1.1091 ± 0.1063 | 2.0931 ± 0.2522 | -0.3939 ± 0.0304 | 0.0000 ± 0.0000 | sí |
-
-## Comparación A/B de `ranking_percentile` (pareada por fold)
-
-Regla: Se usa A (con ranking_percentile) solo si la mejora media de MAE de A sobre B, comparando el mejor modelo QUE USA LAS FEATURES de cada variante (LR o GBR no degenerado; el Dummy y los GBR constantes no usan features y no informan sobre ranking_percentile), con las mismas particiones, es >= 1 desviación estándar de las diferencias por fold Y >= 2 % del MAE de B. Si no, se elige B.
-
-Mejor de A: `gradient_boosting_regressor` (learning_rate=0.03, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=300), MAE 1.1152. Mejor de B: `gradient_boosting_regressor` (learning_rate=0.1, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=100), MAE 1.1087.
-
-| Fold | MAE A | MAE B | A − B |
-|---|---|---|---|
-| 0 | 1.0614 | 1.0583 | 0.0031 |
-| 1 | 1.0142 | 1.0137 | 0.0005 |
-| 2 | 1.1299 | 1.1269 | 0.0029 |
-| 3 | 1.1477 | 1.1255 | 0.0222 |
-| 4 | 1.2226 | 1.2191 | 0.0036 |
-
-Diferencia media A − B: 0.0064 (desv. 0.0089); A gana 0 folds, B gana 5. Mejora relativa de A: -0.58%. Criterios: ≥1 desv. = False, ≥2 % = False.
-
-**Decisión: variante B.** A no mejora a B de forma clara (mejora media -0.0064 de MAE = -0.58%; desviación de las diferencias 0.0089; A gana 0 de 5 folds). Se elige B y se excluye ranking_percentile para evitar el ciclo ranking -> recompensas -> ranking -> predicción.
-
-Por algoritmo (mismo algoritmo en A y B):
-
-| Modelo | Media A − B | Desv. | Folds A mejor | Folds B mejor |
+| Modelo | RMSE | MAE | R² | Sesgo |
 |---|---|---|---|---|
-| dummy_median | 0.0000 | 0.0000 | 0 | 0 |
-| linear_regression | 0.0026 | 0.0099 | 3 | 2 |
-| gradient_boosting_regressor | 0.0064 | 0.0089 | 0 | 5 |
+| Elegido (crudo) | 1.4219 | 1.0164 | 0.3708 | 0.0354 |
+| Elegido (recortado) | 1.4219 | 1.0164 | 0.3708 | 0.0354 |
+| dummy_median | 1.8091 | 1.1608 | -0.0184 | -0.2434 |
+| dummy_mean | 1.7939 | 1.2952 | -0.0014 | 0.0675 |
+| linear_regression | 1.4568 | 1.0410 | 0.3395 | 0.0522 |
+| best_uniform_gbr | 1.4219 | 1.0164 | 0.3708 | 0.0354 |
 
-Control con los mismos hiperparámetros de GBR en A y B (no interviene en la decisión):
+### Segmentos en test (elegido)
 
-| Hiperparámetros | Media A − B | Desv. | Folds A mejor | Folds B mejor |
-|---|---|---|---|---|
-| params_best_of_A: learning_rate=0.03, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=300 | 0.0047 | 0.0127 | 2 | 3 |
-| params_best_of_B: learning_rate=0.1, loss=huber, max_depth=2, min_samples_leaf=20, n_estimators=100 | 0.0065 | 0.0115 | 1 | 4 |
+| Segmento | n | MAE | RMSE | Sesgo | % subestimado | Media real | Media predicha |
+|---|---|---|---|---|---|---|---|
+| 1-2 | 512 | 0.743 | 0.922 | 0.626 | 16% | 1.36 | 1.99 |
+| 3-5 | 157 | 1.193 | 1.403 | -0.873 | 83% | 3.58 | 2.71 |
+| 6-10 | 46 | 3.455 | 3.904 | -3.437 | 98% | 7.52 | 4.08 |
 
-Importancia por permutación fuera de muestra (CV, validación de cada fold; aumento de MAE):
+### Segmentos en test (mejor GBR uniforme)
 
-- Variante A, gradient_boosting_regressor: `difficulty` 0.1206 ± 0.0219, `average_time_seconds` 0.0648 ± 0.0239, `accuracy` 0.0430 ± 0.0183, `average_attempts` 0.0217 ± 0.0105, `ranking_percentile` 0.0204 ± 0.0151, `missions_completed` 0.0040 ± 0.0054, `progress_rate` 0.0040 ± 0.0047, `current_streak` -0.0032 ± 0.0052
-- Variante B, gradient_boosting_regressor: `difficulty` 0.1293 ± 0.0251, `average_time_seconds` 0.0786 ± 0.0365, `accuracy` 0.0643 ± 0.0203, `average_attempts` 0.0178 ± 0.0088, `missions_completed` 0.0064 ± 0.0045, `progress_rate` 0.0036 ± 0.0039, `current_streak` -0.0046 ± 0.0045
+| Segmento | n | MAE | RMSE | Sesgo | % subestimado | Media real | Media predicha |
+|---|---|---|---|---|---|---|---|
+| 1-2 | 512 | 0.743 | 0.922 | 0.626 | 16% | 1.36 | 1.99 |
+| 3-5 | 157 | 1.193 | 1.403 | -0.873 | 83% | 3.58 | 2.71 |
+| 6-10 | 46 | 3.455 | 3.904 | -3.437 | 98% | 7.52 | 4.08 |
 
-## Evaluación final en test (única, tras la selección)
+### Errores por perfil y dificultad (test, elegido)
 
-147 filas, 16 estudiantes.
-
-| Predicción | MAE | RMSE | R² | MedAE | Sesgo |
+| Segmento | n | MAE | RMSE | Sesgo | % subest. |
 |---|---|---|---|---|---|
-| Cruda | 1.2044 | 1.9202 | 0.2616 | 0.7124 | -0.2856 |
-| Recortada [1, 10] | 1.2025 | 1.9201 | 0.2616 | 0.7124 | -0.2837 |
+| perfil principiante | 245 | 1.318 | 1.808 | -0.024 | 35% |
+| perfil intermedio | 300 | 0.872 | 1.204 | 0.108 | 36% |
+| perfil avanzado | 170 | 0.837 | 1.112 | -0.007 | 38% |
+| difficulty 1 | 46 | 0.643 | 1.192 | 0.054 | 24% |
+| difficulty 2 | 159 | 0.889 | 1.246 | 0.002 | 34% |
+| difficulty 3 | 279 | 0.982 | 1.336 | 0.049 | 35% |
+| difficulty 4 | 179 | 1.118 | 1.577 | 0.111 | 39% |
+| difficulty 5 | 52 | 1.569 | 1.914 | -0.211 | 44% |
 
-Predicciones recortadas: 2 de 147; rango crudo [0.7493, 4.2089].
+### Real frente a predicho (test)
 
-### Comparación de modelos en test (descriptiva)
+| Real | n | Pred. media | Pred. mín | Pred. máx |
+|---|---|---|---|---|
+| 1 | 328 | 1.87 | 1.05 | 4.28 |
+| 2 | 184 | 2.19 | 1.08 | 5.97 |
+| 3 | 88 | 2.46 | 1.29 | 5.54 |
+| 4 | 47 | 2.98 | 1.50 | 6.79 |
+| 5 | 22 | 3.10 | 1.71 | 5.66 |
+| 6 | 21 | 3.53 | 1.76 | 5.82 |
+| 7 | 8 | 3.82 | 2.03 | 7.42 |
+| 8 | 2 | 4.76 | 3.05 | 6.46 |
+| 9 | 2 | 3.36 | 2.86 | 3.86 |
+| 10 | 13 | 5.15 | 2.62 | 7.01 |
 
-| Var. | Modelo | MAE crudo / recort. | RMSE crudo / recort. | R² crudo / recort. | MedAE crudo / recort. | Sesgo crudo / recort. |
-|---|---|---|---|---|---|---|
-| A | dummy_median | 1.3197 / 1.3197 | 2.5951 / 2.5951 | -0.3488 / -0.3488 | 0.0000 / 0.0000 | -1.3197 / -1.3197 |
-| A | linear_regression | 1.2672 / 1.2443 | 1.9206 / 1.9157 | 0.2612 / 0.2650 | 0.8186 / 0.7718 | -0.1195 / -0.0966 |
-| A | gradient_boosting_regressor | 1.2139 / 1.2117 | 1.9526 / 1.9525 | 0.2364 / 0.2365 | 0.6952 / 0.6952 | -0.3097 / -0.3075 |
-| B | dummy_median | 1.3197 / 1.3197 | 2.5951 / 2.5951 | -0.3488 / -0.3488 | 0.0000 / 0.0000 | -1.3197 / -1.3197 |
-| B | linear_regression | 1.2686 / 1.2494 | 1.9221 / 1.9182 | 0.2600 / 0.2631 | 0.8157 / 0.8145 | -0.1018 / -0.0826 |
-| B | gradient_boosting_regressor | 1.2044 / 1.2025 | 1.9202 / 1.9201 | 0.2616 / 0.2616 | 0.7124 / 0.7124 | -0.2856 / -0.2837 |
+## Importancia por permutación
 
-### Real frente a predicho (recortado)
-
-| Real | n | Media pred. | Desv. pred. | Mín. | Máx. | Media cruda |
-|---|---|---|---|---|---|---|
-| 1 | 76 | 1.725 | 0.482 | 1.000 | 3.004 | 1.721 |
-| 2 | 37 | 2.132 | 0.593 | 1.160 | 3.170 | 2.132 |
-| 3 | 10 | 2.226 | 0.590 | 1.489 | 3.571 | 2.226 |
-| 4 | 6 | 2.443 | 0.599 | 1.671 | 3.469 | 2.443 |
-| 5 | 4 | 2.309 | 0.572 | 1.748 | 3.078 | 2.309 |
-| 6 | 3 | 2.444 | 0.202 | 2.221 | 2.612 | 2.444 |
-| 7 | 2 | 3.139 | 0.025 | 3.121 | 3.156 | 3.139 |
-| 8 | 2 | 3.236 | 0.153 | 3.128 | 3.344 | 3.236 |
-| 9 | 1 | 2.642 | — | 2.642 | 2.642 | 2.642 |
-| 10 | 6 | 3.402 | 0.439 | 2.995 | 4.209 | 3.402 |
-
-Muestra de filas:
-
-| student_id | session_id | perfil | dific. | real | crudo | recortado |
-|---|---|---|---|---|---|---|
-| S001 | S001-10 | intermedio | 2 | 1 | 1.168 | 1.168 |
-| S005 | S005-02 | avanzado | 3 | 1 | 1.269 | 1.269 |
-| S005 | S005-09 | avanzado | 3 | 1 | 1.063 | 1.063 |
-| S011 | S011-03 | principiante | 2 | 1 | 1.652 | 1.652 |
-| S013 | S013-02 | principiante | 3 | 2 | 2.061 | 2.061 |
-| S023 | S023-08 | avanzado | 2 | 2 | 1.502 | 1.502 |
-| S031 | S031-04 | principiante | 1 | 1 | 2.110 | 2.110 |
-| S032 | S032-03 | intermedio | 4 | 6 | 2.612 | 2.612 |
-| S034 | S034-02 | avanzado | 4 | 1 | 1.532 | 1.532 |
-| S036 | S036-08 | avanzado | 4 | 6 | 2.500 | 2.500 |
-| S046 | S046-06 | intermedio | 4 | 1 | 2.719 | 2.719 |
-| S068 | S068-10 | principiante | 3 | 10 | 3.040 | 3.040 |
-| S069 | S069-07 | intermedio | 2 | 1 | 1.755 | 1.755 |
-| S069 | S069-11 | intermedio | 3 | 1 | 2.221 | 2.221 |
-| S071 | S071-04 | intermedio | 2 | 1 | 1.562 | 1.562 |
-
-### Residuos (predicho recortado − real)
-
-Media -0.2837, desv. 1.9055, mín. -7.0048, máx. 2.0043.
-
-| Percentil | 1 | 5 | 10 | 25 | 50 | 75 | 90 | 95 | 99 |
-|---|---|---|---|---|---|---|---|---|---|
-| Error | -6.845 | -4.807 | -3.077 | -0.537 | 0.312 | 0.755 | 1.196 | 1.469 | 1.768 |
-
-| Intervalo | n |
-|---|---|
-| (-inf, -5] | 7 |
-| (-5, -3] | 8 |
-| (-3, -2] | 3 |
-| (-2, -1] | 8 |
-| (-1, -0.5] | 12 |
-| (-0.5, 0.5] | 43 |
-| (0.5, 1] | 42 |
-| (1, 2] | 23 |
-| (2, 3] | 1 |
-| (3, 5] | 0 |
-| (5, inf] | 0 |
-
-### Errores por segmento (predicción recortada)
-
-**Perfil (solo análisis)**
-
-| Segmento | n | Media real | Media pred. | MAE | Sesgo | % subestimado |
-|---|---|---|---|---|---|---|
-| principiante | 42 | 3.095 | 2.331 | 1.778 | -0.764 | 43% |
-| intermedio | 61 | 2.295 | 2.091 | 1.125 | -0.204 | 38% |
-| avanzado | 44 | 1.614 | 1.677 | 0.760 | 0.064 | 23% |
-
-**Dificultad**
-
-| Segmento | n | Media real | Media pred. | MAE | Sesgo | % subestimado |
-|---|---|---|---|---|---|---|
-| 1 | 8 | 1.125 | 1.590 | 0.618 | 0.465 | 12% |
-| 2 | 39 | 1.436 | 1.651 | 0.676 | 0.215 | 26% |
-| 3 | 60 | 2.233 | 1.933 | 1.088 | -0.300 | 42% |
-| 4 | 36 | 3.333 | 2.616 | 1.894 | -0.717 | 33% |
-| 5 | 4 | 5.500 | 3.004 | 2.996 | -2.496 | 75% |
-
-**Tramo del objetivo**
-
-| Segmento | n | Media real | Media pred. | MAE | Sesgo | % subestimado |
-|---|---|---|---|---|---|---|
-| 1-2 | 113 | 1.327 | 1.858 | 0.654 | 0.531 | 16% |
-| 3-5 | 20 | 3.700 | 2.308 | 1.449 | -1.392 | 95% |
-| 6-10 | 14 | 8.357 | 3.081 | 5.276 | -5.276 | 100% |
-
-### Subestimación de la cola alta
-
-| Grupo | n | Media real | Media pred. | Sesgo | % subestimado | Pred. máx. |
-|---|---|---|---|---|---|---|
-| 6-10 | 14 | 8.357 | 3.081 | -5.276 | 100% | 4.209 |
-| ge_4 | 24 | 6.708 | 2.793 | -3.915 | 100% | 4.209 |
-| eq_10_censored | 6 | 10.000 | 3.402 | -6.598 | 100% | 4.209 |
-| 1-2 | 113 | 1.327 | 1.858 | 0.531 | 16% | 3.170 |
-
-**En 6-10 (n=14) el sesgo medio es -5.276 intentos (media real 8.36, media predicha 3.08; 100% de filas subestimadas): el modelo SUBESTIMA la cola alta.**
-
-### Importancia de variables
-
-Permutación sobre test (Descriptiva: calculada sobre TEST después de la selección; no se usó para elegir nada. 20 repeticiones, aumento de MAE):
-
-| Feature | Media | Desv. |
+| Feature | CV fuera de fold (aumento de RMSE) | Test (descriptiva) |
 |---|---|---|
-| difficulty | 0.1575 | 0.0328 |
-| accuracy | 0.0857 | 0.0304 |
-| average_time_seconds | 0.0644 | 0.0193 |
-| average_attempts | 0.0287 | 0.0113 |
-| progress_rate | 0.0089 | 0.0064 |
-| missions_completed | 0.0072 | 0.0059 |
-| current_streak | -0.0013 | 0.0011 |
-
-Impureza del GBR (modelo elegido). **Advertencia:** La importancia por impureza se calcula sobre train, está sesgada hacia features continuas con muchos cortes posibles y no mide el efecto sobre el error fuera de muestra.
-
-| Feature | Importancia |
-|---|---|
-| difficulty | 0.3178 |
-| average_time_seconds | 0.2651 |
-| accuracy | 0.1995 |
-| average_attempts | 0.1305 |
-| missions_completed | 0.0415 |
-| progress_rate | 0.0396 |
-| current_streak | 0.0060 |
+| difficulty | 0.2057 ± 0.0105 | 0.1790 |
+| accuracy | 0.2024 ± 0.0281 | 0.2471 |
+| average_attempts | 0.0504 ± 0.0178 | 0.0954 |
+| average_time_seconds | 0.0165 ± 0.0137 | 0.0243 |
+| current_streak | 0.0041 ± 0.0034 | 0.0042 |
+| progress_rate | 0.0025 ± 0.0033 | 0.0009 |
+| missions_completed | 0.0011 ± 0.0020 | 0.0014 |
 
 ## Tiempos
 
-- training_cv_and_refit: 196.2 s
-- test_evaluation: 1.9 s
+CV 127.7 s · permutación CV 2.7 s · evaluación test 0.7 s · total 131.5 s (n_jobs=-1).
 
 ## Limitaciones
 
-- Datos SINTÉTICOS: el modelo se entrenó y evaluó con una simulación, no con estudiantes reales.
-- El objetivo está censurado en 10: un 10 significa '10 o más intentos'; el modelo no puede distinguir valores mayores.
+- Datos SINTÉTICOS (generador v2): el modelo se entrenó y evaluó con una simulación, no con estudiantes reales; las métricas dependen de los supuestos del generador.
+- El objetivo está censurado en 10: un 10 significa '10 o más intentos'.
+- Hay ruido irreducible: incluso el predictor oráculo con el estado latente completo subestima en media el segmento 6-10 (ver el reporte del dataset v2).
 - No hay validación con estudiantes reales; las métricas pueden no trasladarse a producción.
 - La predicción de intentos no implica ninguna recompensa: la política de recompensas es un servicio posterior e independiente.
-- La cola alta (6-10 intentos) tiene pocos ejemplos (34 en train, 14 en test); los errores en ese tramo son grandes y poco estables.
+- La cola alta (6-10 intentos) sigue siendo minoritaria (194 filas en train, 46 en test).

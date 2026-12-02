@@ -37,8 +37,8 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept", "X-Lab-Token", "X-CSRF-Token"],
     )
     application.add_exception_handler(RequestValidationError, validation_exception_handler)
     application.include_router(api_router, prefix=API_V1_PREFIX)

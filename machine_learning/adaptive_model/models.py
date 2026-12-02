@@ -1,4 +1,4 @@
-"""Definiciones compartidas del motor adaptativo (Fase 3).
+"""Definiciones compartidas del motor adaptativo (Fase 3 y Fase 3.1, versión 2.0.0).
 
 Catálogo de algoritmos, variantes de features, métricas y recorte de predicciones.
 Lo usan ``train.py``, ``evaluate.py`` e ``inference.py``; no lee ni escribe datos.
@@ -23,7 +23,7 @@ from machine_learning.adaptive_model.preprocessing import EXCLUDED_COLUMNS, FEAT
 
 SEED = 42
 MODEL_NAME = "rootquest_adaptive_attempts_regressor"
-MODEL_VERSION = "1.0.0"
+MODEL_VERSION = "2.0.0"  # versión que entrena train.py por defecto (Fase 3.1)
 TARGET_MIN, TARGET_MAX = 1, 10
 GROUP_COLUMN = "student_id"
 PROFILE_COLUMN = "profile"  # SOLO para análisis por segmentos; nunca es feature.
@@ -51,6 +51,7 @@ RANKING_EXCLUSION_REASON = (
 # ---------------------------------------------------------------------------
 ALGORITHMS: dict[str, str] = {
     "dummy_median": "DummyRegressor (mediana)",
+    "dummy_mean": "DummyRegressor (media)",
     "linear_regression": "LinearRegression",
     "gradient_boosting_regressor": "GradientBoostingRegressor",
 }
@@ -73,11 +74,58 @@ QUICK_GBR_GRID: dict[str, list[Any]] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Versión 2.0.0 (Fase 3.1)
+# ---------------------------------------------------------------------------
+V2_FEATURES: list[str] = list(VARIANTS["B"])  # 7 features; ranking_percentile sigue EXCLUIDA
+BASELINES_V2: tuple[str, ...] = ("dummy_median", "dummy_mean", "linear_regression")
+GBR_LOSSES_V2: tuple[str, ...] = ("squared_error", "huber")
+# Grid por loss y esquema de pesos: 2 x 2 x 2 x 2 = 16 combinaciones (subsample fijo 0.8).
+GBR_GRID_V2: dict[str, list[Any]] = {
+    "n_estimators": [200, 500],
+    "learning_rate": [0.03, 0.1],
+    "max_depth": [2, 3],
+    "min_samples_leaf": [10, 40],
+    "subsample": [0.8],
+}
+QUICK_GBR_GRID_V2: dict[str, list[Any]] = {
+    "n_estimators": [40],
+    "learning_rate": [0.1],
+    "max_depth": [2],
+    "min_samples_leaf": [20],
+    "subsample": [0.8],
+}
+# Ponderación de casos difíciles: SOLO en fit (sample_weight). La evaluación nunca se pondera.
+WEIGHT_SCHEMES: dict[str, str] = {
+    "uniform": "w = 1 para todas las filas",
+    "hard_x1.5": "w = 1 si y <= 5; w = 1.5 si y >= 6",
+    "hard_x2": "w = 1 si y <= 5; w = 2 si y >= 6",
+    "hard_x3": "w = 1 si y <= 5; w = 3 si y >= 6",
+    "sqrt_y": "w = sqrt(y) (proporcional suavizado: 1 -> 1, 4 -> 2, 9 -> 3)",
+}
+HARD_THRESHOLD = 6
+
+
+def sample_weights(y: Any, scheme: str) -> np.ndarray | None:
+    """Pesos por fila para ``fit``. ``None`` = uniforme (sin sample_weight)."""
+    y = np.asarray(y, dtype=float)
+    if scheme == "uniform":
+        return None
+    if scheme.startswith("hard_x"):
+        factor = float(scheme.removeprefix("hard_x"))
+        return np.where(y >= HARD_THRESHOLD, factor, 1.0)
+    if scheme == "sqrt_y":
+        return np.sqrt(y)
+    raise ValueError(f"esquema de pesos desconocido: {scheme}")
+
+
 def build_model(algorithm_id: str, params: dict[str, Any] | None = None, seed: int = SEED):
     """Crea un estimador sin ajustar a partir de su ``algorithm_id``."""
     params = dict(params or {})
     if algorithm_id == "dummy_median":
         return DummyRegressor(strategy="median")
+    if algorithm_id == "dummy_mean":
+        return DummyRegressor(strategy="mean")
     if algorithm_id == "linear_regression":
         return LinearRegression(**params)
     if algorithm_id == "gradient_boosting_regressor":

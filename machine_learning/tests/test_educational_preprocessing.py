@@ -273,3 +273,76 @@ def test_pipeline_writes_train_test_without_overlap(tmp_path: Path) -> None:
     assert report["groups"]["shared_train_test"] == 0
     assert (reports / "educational_dataset_report.json").exists()
     assert (reports / "educational_dataset_report.md").exists()
+
+
+# --------------------------------------------------------------------------- Fase 3.1: casi-duplicados y v2
+
+
+def test_near_duplicate_pairs_detects_equal_and_similar() -> None:
+    a = ["¿Dónde estoy?", "borra el archivo notas.txt", "limpia la pantalla"]
+    b = ["donde estoy", "borra el archivo notas.txt por favor", "crea una carpeta"]
+    pairs = prep.near_duplicate_pairs(a, b, threshold=0.9)
+    assert (0, 0) in {(i, j) for i, j, _ in pairs}  # igualdad tras normalizar
+    assert all(s >= 0.9 for _, _, s in pairs)
+    assert not any(i == 2 for i, _, _ in pairs)
+    # Sin texts_b compara consigo mismo y solo devuelve i < j.
+    self_pairs = prep.near_duplicate_pairs(["lista los archivos", "Lista los archivos.", "ls"])
+    assert [(i, j) for i, j, _ in self_pairs] == [(0, 1)]
+
+
+def test_remove_evaluation_near_duplicates_only_counts(tmp_path: Path) -> None:
+    train = pd.DataFrame(
+        {
+            "text": ["crea la carpeta fotos", "borra notas.txt", "¿dónde estoy?"],
+            "intent": ["crear_directorio", "eliminar_archivo", "consultar_ubicacion"],
+        }
+    )
+    # Sin archivos: no hace nada.
+    kept, info = prep.remove_evaluation_near_duplicates(train, [tmp_path / "independent_eval.csv"])
+    assert not info["applied"] and len(kept) == 3
+    # Con archivos (sintéticos, en tmp_path): elimina de train y solo informa conteos.
+    pd.DataFrame({"id": ["e1"], "text": ["Crea la carpeta fotos."], "intent": ["crear_directorio"]}).to_csv(
+        tmp_path / "independent_eval.csv", index=False
+    )
+    pd.DataFrame({"id": ["o1"], "text": ["cuéntame un chiste"]}).to_csv(tmp_path / "ood_eval.csv", index=False)
+    kept, info = prep.remove_evaluation_near_duplicates(
+        train, [tmp_path / "independent_eval.csv", tmp_path / "ood_eval.csv"]
+    )
+    assert info["applied"] and info["eval_rows"] == 2 and info["removed"] == 1
+    assert info["removed_by_intent"] == {"crear_directorio": 1}
+    assert kept["text"].tolist() == ["borra notas.txt", "¿dónde estoy?"]
+    assert "Crea la carpeta fotos." not in str(info)
+
+
+def test_pipeline_does_not_read_evaluation_by_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(*args: object, **kwargs: object) -> None:
+        raise AssertionError("run_pipeline no debe leer la evaluación por defecto")
+
+    monkeypatch.setattr(prep, "remove_evaluation_near_duplicates", boom)
+    report = prep.run_pipeline(EDUCATIONAL_RAW, tmp_path / "processed", tmp_path / "reports")
+    assert report["evaluation_exclusion"]["applied"] is False
+
+
+def test_default_report_dir_is_versioned() -> None:
+    params = inspect.signature(run_pipeline).parameters
+    default = params["reports_dir"].default
+    assert default.parts[-3:] == ("versions", "educational", "2.0.0")
+    assert params["exclude_eval"].default is False
+
+
+def test_v2_report_sections(tmp_path: Path) -> None:
+    report = run_pipeline(EDUCATIONAL_RAW, tmp_path / "processed", tmp_path / "reports")
+    assert report["dataset_version"] == "2.0.0"
+    assert report["base_phrases"]["total"] >= 600
+    assert report["v1_test_near_duplicates_final"] == 0
+    assert 0 < report["diversity"]["distinct_bigram_ratio"] <= 1
+    assert "No son instrucciones de estudiantes reales".lower() in report["provenance"].lower()
+    train = pd.read_csv(tmp_path / "processed" / "train.csv", encoding="utf-8")
+    assert "base_id" in train.columns
+
+
+def test_normalize_text_v1_behaviour_unchanged() -> None:
+    """Compatibilidad con los pickles v1 (contrato §1): misma firma y salida."""
+    params = list(inspect.signature(normalize_text).parameters)
+    assert params == ["text", "fold_accents", "keep_enye"]
+    assert normalize_text("¿Dónde está notas.txt?") == "donde esta notas.txt"

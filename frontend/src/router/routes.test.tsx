@@ -3,18 +3,33 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { degradedResponse, healthyResponse, jsonResponse, mockFetch } from '../test/fixtures.ts'
+import { authResponse, mockApi, NOT_AUTHENTICATED, userPublic } from '../test/authFixtures.ts'
 import { routes } from './routes.tsx'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(<RouterProvider router={router} />)
+  return router
+}
+
+const healthCalls = (fetchMock: ReturnType<typeof mockFetch>) =>
+  fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/health'))
+
+/** Con sesión iniciada: /auth/me devuelve un usuario. Sin sesión: 401. */
+const SIGNED_IN = {
+  'GET /health': () => jsonResponse(healthyResponse),
+  'GET /auth/me': () => jsonResponse(authResponse(userPublic())),
+}
+const GUEST = {
+  'GET /health': () => jsonResponse(healthyResponse),
+  'GET /auth/me': () => NOT_AUTHENTICATED(),
 }
 
 describe('router', () => {
   let fetchMock: ReturnType<typeof mockFetch>
 
   beforeEach(() => {
-    fetchMock = mockFetch(async () => jsonResponse(healthyResponse))
+    fetchMock = mockApi(SIGNED_IN)
   })
 
   it('renderiza Inicio en / con el hero, los CTA y la ventana health.exe', async () => {
@@ -33,20 +48,48 @@ describe('router', () => {
     renderAt('/')
     await waitFor(() => expect(screen.getByTestId('backend-status')).toHaveTextContent('En línea'))
     expect(screen.getByTestId('header-backend-status')).toHaveTextContent('En línea')
-    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(healthCalls(fetchMock)).toHaveLength(1)
+  })
+
+  it('renderiza /laboratorio con la terminal del laboratorio', async () => {
+    renderAt('/laboratorio')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Laboratorio' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'terminal.exe' })).toBeInTheDocument()
   })
 
   it.each([
-    ['/laboratorio', 'Laboratorio', 'laboratorio.exe'],
-    ['/misiones', 'Misiones', 'misiones.exe'],
     ['/ranking', 'Ranking', 'ranking.exe'],
-    ['/progreso', 'Mi progreso', 'progreso.exe'],
     ['/laboratorio-ia', 'Laboratorio IA', 'laboratorio_ia.exe'],
   ])('renderiza %s como ventana provisional', async (path, title, process) => {
     renderAt(path)
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: title })).toHaveTextContent(process)
     expect(screen.getByText('Disponible en una fase posterior')).toBeInTheDocument()
+  })
+
+  it('renderiza /misiones con el catálogo real (no es un placeholder)', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/health')) return jsonResponse(healthyResponse)
+      if (url.endsWith('/auth/me')) return jsonResponse(authResponse(userPublic()))
+      if (url.endsWith('/missions')) return jsonResponse({ chapters: [], authenticated: true, progress: { completed: 0, total: 12 } })
+      return jsonResponse({ detail: { code: 'not_found', message: 'No encontrado' } }, 404)
+    })
+    renderAt('/misiones')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Misiones' })).toBeInTheDocument()
+    expect(screen.queryByText('Disponible en una fase posterior')).toBeNull()
+  })
+
+  it('renderiza /progreso con la página de progreso (no es un placeholder)', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/health')) return jsonResponse(healthyResponse)
+      if (url.endsWith('/auth/me')) return jsonResponse(authResponse(userPublic()))
+      return jsonResponse({ detail: { code: 'not_found', message: 'No encontrado' } }, 404)
+    })
+    renderAt('/progreso')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mi progreso' })).toBeInTheDocument()
+    expect(screen.queryByText('Disponible en una fase posterior')).toBeNull()
   })
 
   it('renderiza la página 404 en rutas desconocidas con salida de terminal', async () => {
@@ -64,7 +107,9 @@ describe('router', () => {
   })
 
   it('la cabecera muestra el estado real del backend en cualquier sección', async () => {
-    fetchMock.mockImplementation(async () => jsonResponse(degradedResponse, 503))
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) =>
+      String(input).endsWith('/health') ? jsonResponse(degradedResponse, 503) : jsonResponse(authResponse()),
+    )
     renderAt('/ranking')
     const indicator = screen.getByTestId('header-backend-status')
     expect(indicator).toHaveTextContent('Comprobando')
@@ -72,8 +117,9 @@ describe('router', () => {
   })
 
   it('la cabecera muestra "Sin conexión" si el backend no responde', async () => {
-    fetchMock.mockImplementation(async () => {
-      throw new TypeError('Failed to fetch')
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith('/health')) throw new TypeError('Failed to fetch')
+      return jsonResponse(authResponse())
     })
     renderAt('/progreso')
     await waitFor(() => expect(screen.getByTestId('header-backend-status')).toHaveTextContent('Sin conexión'))
@@ -88,5 +134,44 @@ describe('router', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await user.keyboard('{Escape}')
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('muestra el acceso de cuenta de la cabecera con la sesión iniciada', async () => {
+    renderAt('/misiones')
+    expect(await screen.findByRole('button', { name: 'Cuenta de Ana López' })).toBeInTheDocument()
+  })
+})
+
+describe('router: cuenta', () => {
+  it('redirige /ranking a /acceso con next cuando no hay sesión', async () => {
+    mockApi(GUEST)
+    const router = renderAt('/ranking')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bienvenido de nuevo' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/acceso')
+    expect(router.state.location.search).toBe('?next=%2Franking')
+    expect(screen.queryByRole('region', { name: 'ranking.exe' })).toBeNull()
+  })
+
+  it('redirige /perfil y /progreso a /acceso sin cargar la página protegida', async () => {
+    mockApi(GUEST)
+    const router = renderAt('/perfil')
+    await screen.findByRole('heading', { level: 1, name: 'Bienvenido de nuevo' })
+    expect(router.state.location.search).toBe('?next=%2Fperfil')
+  })
+
+  it('la ruta de acceso no usa la barra lateral', async () => {
+    mockApi(GUEST)
+    renderAt('/acceso')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Bienvenido de nuevo' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).toBeNull()
+  })
+
+  it('muestra el perfil con sesión iniciada', async () => {
+    mockApi({
+      ...SIGNED_IN,
+      'GET /users/me': () => jsonResponse(userPublic()),
+    })
+    renderAt('/perfil')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mi perfil' })).toBeInTheDocument()
   })
 })

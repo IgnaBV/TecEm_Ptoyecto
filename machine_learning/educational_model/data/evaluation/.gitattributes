@@ -1,0 +1,3 @@
+# Conjunto congelado: los bytes deben coincidir con los SHA-256 de MANIFEST.json.
+# Sin conversión de fin de línea (core.autocrlf los convertiría a CRLF en Windows).
+* -text

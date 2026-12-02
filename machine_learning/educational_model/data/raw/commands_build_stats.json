@@ -1,0 +1,42 @@
+{
+  "seed": 42,
+  "source_file": "data/source/base_phrases_v2.txt",
+  "base_phrases_in_source": 666,
+  "base_phrases_in_source_by_intent": {
+    "crear_directorio": 66,
+    "crear_archivo": 66,
+    "listar_archivos": 67,
+    "cambiar_directorio": 67,
+    "consultar_ubicacion": 67,
+    "eliminar_archivo": 65,
+    "copiar_archivo": 67,
+    "mover_archivo": 67,
+    "leer_archivo": 67,
+    "limpiar_terminal": 67
+  },
+  "rows": 1200,
+  "rows_by_source": {
+    "authored_base": 666,
+    "authored_variant": 534
+  },
+  "variant_kinds": {
+    "colloquial": 152,
+    "rename": 34,
+    "typo": 348
+  },
+  "v1_test_leakage": {
+    "reference": "data/v1/processed/test.csv",
+    "reference_rows": 48,
+    "threshold": 0.9,
+    "criterion": "igualdad tras normalize_text o coseno TF-IDF de caracteres 3-5 >= umbral",
+    "removed_total": 0,
+    "removed_bases": 0,
+    "removed_variants": 0,
+    "removed_by_intent": {},
+    "orphan_variants_removed": 0
+  },
+  "variants_dropped_duplicate": 1,
+  "variants_dropped_cross_group": 0,
+  "max_rename_share": 0.2,
+  "target_rows_per_intent": 120
+}

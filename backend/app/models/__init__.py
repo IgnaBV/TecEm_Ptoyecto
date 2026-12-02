@@ -1,4 +1,24 @@
 """Modelos ORM de dominio.
 
-Vacio en la Fase 1: los modelos de dominio llegan en fases posteriores.
+Importarlos aqui los registra en ``Base.metadata`` para ``init_db()``.
 """
+
+from app.models.auth_session import AuthSession
+from app.models.lab import LabCommandExecution, LabNode, LabSession
+from app.models.mission import Mission, MissionAttempt, MissionHelpEvent
+from app.models.progress import Achievement, UserAchievement, XpTransaction
+from app.models.user import User
+
+__all__ = [
+    "Achievement",
+    "AuthSession",
+    "LabCommandExecution",
+    "LabNode",
+    "LabSession",
+    "Mission",
+    "MissionAttempt",
+    "MissionHelpEvent",
+    "User",
+    "UserAchievement",
+    "XpTransaction",
+]

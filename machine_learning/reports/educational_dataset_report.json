@@ -16,77 +16,77 @@
     "limpiar_terminal": "clear"
   },
   "records": {
-    "raw": 240,
-    "after_dedup": 240,
+    "raw": 1200,
+    "after_dedup": 1200,
     "removed_duplicates": 0,
-    "train": 192,
-    "test": 48,
+    "train": 946,
+    "test": 240,
     "test_fraction": 0.2
   },
   "distribution_by_intent": {
     "cambiar_directorio": {
-      "total": 24,
-      "train": 18,
-      "test": 6
+      "total": 120,
+      "train": 94,
+      "test": 24
     },
     "consultar_ubicacion": {
-      "total": 24,
-      "train": 20,
-      "test": 4
+      "total": 120,
+      "train": 93,
+      "test": 24
     },
     "copiar_archivo": {
-      "total": 24,
-      "train": 18,
-      "test": 6
+      "total": 120,
+      "train": 95,
+      "test": 24
     },
     "crear_archivo": {
-      "total": 24,
-      "train": 20,
-      "test": 4
+      "total": 120,
+      "train": 95,
+      "test": 24
     },
     "crear_directorio": {
-      "total": 24,
-      "train": 20,
-      "test": 4
+      "total": 120,
+      "train": 96,
+      "test": 24
     },
     "eliminar_archivo": {
-      "total": 24,
-      "train": 20,
-      "test": 4
+      "total": 120,
+      "train": 94,
+      "test": 24
     },
     "leer_archivo": {
-      "total": 24,
-      "train": 18,
-      "test": 6
+      "total": 120,
+      "train": 96,
+      "test": 24
     },
     "limpiar_terminal": {
-      "total": 24,
-      "train": 20,
-      "test": 4
+      "total": 120,
+      "train": 94,
+      "test": 24
     },
     "listar_archivos": {
-      "total": 24,
-      "train": 18,
-      "test": 6
+      "total": 120,
+      "train": 95,
+      "test": 24
     },
     "mover_archivo": {
-      "total": 24,
-      "train": 20,
-      "test": 4
+      "total": 120,
+      "train": 94,
+      "test": 24
     }
   },
   "distribution_by_source": {
     "total": {
-      "manual": 120,
-      "synthetic_variation": 120
+      "authored_base": 666,
+      "authored_variant": 534
     },
     "train": {
-      "manual": 96,
-      "synthetic_variation": 96
+      "authored_base": 521,
+      "authored_variant": 425
     },
     "test": {
-      "manual": 24,
-      "synthetic_variation": 24
+      "authored_base": 133,
+      "authored_variant": 107
     }
   },
   "missing_values": {
@@ -95,7 +95,8 @@
     "intent": 0,
     "command": 0,
     "source": 0,
-    "group_id": 0
+    "group_id": 0,
+    "base_id": 0
   },
   "duplicates_raw": {
     "exact": 0,
@@ -103,70 +104,70 @@
   },
   "text_length_after_dedup": {
     "chars": {
-      "mean": 41.81,
-      "min": 12,
-      "max": 71
+      "mean": 40.28,
+      "min": 11,
+      "max": 73
     },
     "words": {
-      "mean": 7.02,
+      "mean": 6.82,
       "min": 2,
-      "max": 13
+      "max": 14
     }
   },
   "groups": {
-    "total": 120,
-    "train": 96,
-    "test": 24,
+    "total": 666,
+    "train": 529,
+    "test": 133,
     "by_intent": {
       "cambiar_directorio": {
-        "total": 12,
-        "train": 9,
-        "test": 3
+        "total": 67,
+        "train": 52,
+        "test": 14
       },
       "consultar_ubicacion": {
-        "total": 12,
-        "train": 10,
-        "test": 2
+        "total": 67,
+        "train": 53,
+        "test": 13
       },
       "copiar_archivo": {
-        "total": 12,
-        "train": 9,
-        "test": 3
+        "total": 67,
+        "train": 53,
+        "test": 13
       },
       "crear_archivo": {
-        "total": 12,
-        "train": 10,
-        "test": 2
+        "total": 66,
+        "train": 53,
+        "test": 13
       },
       "crear_directorio": {
-        "total": 12,
-        "train": 10,
-        "test": 2
+        "total": 66,
+        "train": 53,
+        "test": 13
       },
       "eliminar_archivo": {
-        "total": 12,
-        "train": 10,
-        "test": 2
+        "total": 65,
+        "train": 52,
+        "test": 13
       },
       "leer_archivo": {
-        "total": 12,
-        "train": 9,
-        "test": 3
+        "total": 67,
+        "train": 53,
+        "test": 14
       },
       "limpiar_terminal": {
-        "total": 12,
-        "train": 10,
-        "test": 2
+        "total": 67,
+        "train": 53,
+        "test": 13
       },
       "listar_archivos": {
-        "total": 12,
-        "train": 9,
-        "test": 3
+        "total": 67,
+        "train": 54,
+        "test": 13
       },
       "mover_archivo": {
-        "total": 12,
-        "train": 10,
-        "test": 2
+        "total": 67,
+        "train": 53,
+        "test": 14
       }
     },
     "shared_train_test": 0,
@@ -184,7 +185,7 @@
     "errors": [],
     "warnings": [],
     "stats": {
-      "n_rows": 240,
+      "n_rows": 1200,
       "empty_texts": 0,
       "exact_duplicates": 0,
       "normalized_duplicates": 0,
@@ -209,42 +210,42 @@
     "results": [
       {
         "config": "word_1_2",
-        "vocabulary_size": 951,
-        "train_docs": 192,
-        "mean_nonzero_per_doc": 12.93,
-        "density_pct": 1.3599,
-        "sparsity_pct": 98.6401,
+        "vocabulary_size": 2931,
+        "train_docs": 946,
+        "mean_nonzero_per_doc": 12.48,
+        "density_pct": 0.4258,
+        "sparsity_pct": 99.5742,
         "cv_n_splits": 5,
-        "cv_oov_token_pct": 47.24,
-        "cv_oov_type_pct_mean": 61.95,
+        "cv_oov_token_pct": 28.66,
+        "cv_oov_type_pct_mean": 50.64,
         "cv_docs_fully_oov": 0,
-        "cv_docs_total": 192
+        "cv_docs_total": 946
       },
       {
         "config": "char_wb_2_5",
-        "vocabulary_size": 3264,
-        "train_docs": 192,
-        "mean_nonzero_per_doc": 119.63,
-        "density_pct": 3.6651,
-        "sparsity_pct": 96.3349,
+        "vocabulary_size": 7433,
+        "train_docs": 946,
+        "mean_nonzero_per_doc": 114.03,
+        "density_pct": 1.534,
+        "sparsity_pct": 98.466,
         "cv_n_splits": 5,
-        "cv_oov_token_pct": 13.94,
-        "cv_oov_type_pct_mean": 26.48,
+        "cv_oov_token_pct": 5.63,
+        "cv_oov_type_pct_mean": 20.53,
         "cv_docs_fully_oov": 0,
-        "cv_docs_total": 192
+        "cv_docs_total": 946
       },
       {
         "config": "word_char_union",
-        "vocabulary_size": 4215,
-        "train_docs": 192,
-        "mean_nonzero_per_doc": 132.56,
-        "density_pct": 3.145,
-        "sparsity_pct": 96.855,
+        "vocabulary_size": 10364,
+        "train_docs": 946,
+        "mean_nonzero_per_doc": 126.51,
+        "density_pct": 1.2206,
+        "sparsity_pct": 98.7794,
         "cv_n_splits": 5,
-        "cv_oov_token_pct": 17.02,
-        "cv_oov_type_pct_mean": 32.14,
+        "cv_oov_token_pct": 7.79,
+        "cv_oov_type_pct_mean": 26.62,
         "cv_docs_fully_oov": 0,
-        "cv_docs_total": 192
+        "cv_docs_total": 946
       }
     ]
   },
@@ -254,24 +255,214 @@
     "results": [
       {
         "config": "word_1_2",
-        "test_oov_token_pct": 41.4,
-        "test_oov_type_pct": 53.82,
+        "test_oov_token_pct": 25.99,
+        "test_oov_type_pct": 49.81,
         "test_docs_fully_oov": 0
       },
       {
         "config": "char_wb_2_5",
-        "test_oov_token_pct": 11.26,
-        "test_oov_type_pct": 21.46,
+        "test_oov_token_pct": 4.61,
+        "test_oov_type_pct": 19.5,
         "test_docs_fully_oov": 0
       },
       {
         "config": "word_char_union",
-        "test_oov_token_pct": 14.12,
-        "test_oov_type_pct": 26.78,
+        "test_oov_token_pct": 6.6,
+        "test_oov_type_pct": 25.8,
         "test_docs_fully_oov": 0
       }
     ]
   },
-  "provenance": "Todas las frases son redactadas para el proyecto RootQuest; ninguna procede de usuarios reales. Las filas con source='manual' son frases base escritas a mano en build_dataset.py. Las filas con source='synthetic_variation' son variantes generadas artificialmente (semilla 42) a partir de una frase base: sin tildes ni signos de apertura, uno o dos errores ortográficos realistas de estudiante (b/v, ll/y, c/s/z, h omitida, letra omitida o vecina del teclado) y, a veces, abreviaturas (\"q\", \"pa\") o cambio de registro (\"porfa\", \"oye\"). Cada variante comparte group_id con su frase base.",
-  "phase": "Fase 2: datos listos; entrenamiento en Fase 3"
+  "provenance": "Dataset v2 (Fase 3.1). Todas las frases están REDACTADAS PARA EL PROYECTO RootQuest por el desarrollador asistido por IA; NO son instrucciones de estudiantes reales. source='authored_base': frases base independientes escritas a mano en data/source/base_phrases_v2.txt (no son producto combinatorio de plantillas). source='authored_variant': variante derivada de forma determinista (build_dataset.py, semilla 42) de UNA base, con la que comparte group_id y base_id: errores ortográficos verosímiles (sin tildes, b/v, ll/y, c/s/z, h omitida, letra omitida), registro coloquial (\"porfa\", \"q\", \"pa\", \"oye\") o, en una minoría, otro nombre de archivo. Se excluyeron las frases iguales o casi-duplicadas (coseno TF-IDF de caracteres 3-5 >= 0,90) del test v1.",
+  "phase": "Fase 3.1: dataset v2.0.0 listo; entrenamiento v2 en un trabajo posterior",
+  "dataset_version": "2.0.0",
+  "base_phrases": {
+    "total": 666,
+    "variants_total": 534,
+    "variant_kinds": {
+      "colloquial": 152,
+      "rename": 34,
+      "typo": 348
+    },
+    "by_intent": {
+      "cambiar_directorio": {
+        "bases": 67,
+        "variants": 53,
+        "rows": 120
+      },
+      "consultar_ubicacion": {
+        "bases": 67,
+        "variants": 53,
+        "rows": 120
+      },
+      "copiar_archivo": {
+        "bases": 67,
+        "variants": 53,
+        "rows": 120
+      },
+      "crear_archivo": {
+        "bases": 66,
+        "variants": 54,
+        "rows": 120
+      },
+      "crear_directorio": {
+        "bases": 66,
+        "variants": 54,
+        "rows": 120
+      },
+      "eliminar_archivo": {
+        "bases": 65,
+        "variants": 55,
+        "rows": 120
+      },
+      "leer_archivo": {
+        "bases": 67,
+        "variants": 53,
+        "rows": 120
+      },
+      "limpiar_terminal": {
+        "bases": 67,
+        "variants": 53,
+        "rows": 120
+      },
+      "listar_archivos": {
+        "bases": 67,
+        "variants": 53,
+        "rows": 120
+      },
+      "mover_archivo": {
+        "bases": 67,
+        "variants": 53,
+        "rows": 120
+      }
+    }
+  },
+  "build": {
+    "seed": 42,
+    "source_file": "data/source/base_phrases_v2.txt",
+    "base_phrases_in_source": 666,
+    "base_phrases_in_source_by_intent": {
+      "crear_directorio": 66,
+      "crear_archivo": 66,
+      "listar_archivos": 67,
+      "cambiar_directorio": 67,
+      "consultar_ubicacion": 67,
+      "eliminar_archivo": 65,
+      "copiar_archivo": 67,
+      "mover_archivo": 67,
+      "leer_archivo": 67,
+      "limpiar_terminal": 67
+    },
+    "rows": 1200,
+    "rows_by_source": {
+      "authored_base": 666,
+      "authored_variant": 534
+    },
+    "variant_kinds": {
+      "colloquial": 152,
+      "rename": 34,
+      "typo": 348
+    },
+    "v1_test_leakage": {
+      "reference": "data/v1/processed/test.csv",
+      "reference_rows": 48,
+      "threshold": 0.9,
+      "criterion": "igualdad tras normalize_text o coseno TF-IDF de caracteres 3-5 >= umbral",
+      "removed_total": 0,
+      "removed_bases": 0,
+      "removed_variants": 0,
+      "removed_by_intent": {},
+      "orphan_variants_removed": 0
+    },
+    "variants_dropped_duplicate": 1,
+    "variants_dropped_cross_group": 0,
+    "max_rename_share": 0.2,
+    "target_rows_per_intent": 120
+  },
+  "v1_test_near_duplicates_final": 0,
+  "diversity": {
+    "distinct_unigram_ratio": 0.1105,
+    "distinct_bigram_ratio": 0.3677,
+    "vocabulary_size_words": 904,
+    "mean_intra_intent_char_cosine": {
+      "cambiar_directorio": 0.0649,
+      "consultar_ubicacion": 0.0881,
+      "copiar_archivo": 0.0688,
+      "crear_archivo": 0.0782,
+      "crear_directorio": 0.077,
+      "eliminar_archivo": 0.0574,
+      "leer_archivo": 0.0644,
+      "limpiar_terminal": 0.1247,
+      "listar_archivos": 0.0855,
+      "mover_archivo": 0.0587
+    },
+    "mean_intra_intent_char_cosine_overall": 0.0768,
+    "mean_inter_intent_char_cosine": 0.0272,
+    "max_cross_group_char_cosine_same_intent": {
+      "cambiar_directorio": 0.5438,
+      "consultar_ubicacion": 0.7616,
+      "copiar_archivo": 0.6028,
+      "crear_archivo": 0.5545,
+      "crear_directorio": 0.5504,
+      "eliminar_archivo": 0.4163,
+      "leer_archivo": 0.5667,
+      "limpiar_terminal": 0.7321,
+      "listar_archivos": 0.6443,
+      "mover_archivo": 0.6049
+    },
+    "note": "Coseno TF-IDF de caracteres 3-5 sobre el texto normalizado. Menor similitud media intra-intent = más diversidad."
+  },
+  "diversity_bases_only": {
+    "distinct_unigram_ratio": 0.1781,
+    "distinct_bigram_ratio": 0.5035,
+    "vocabulary_size_words": 787,
+    "mean_intra_intent_char_cosine": {
+      "cambiar_directorio": 0.0682,
+      "consultar_ubicacion": 0.0965,
+      "copiar_archivo": 0.0705,
+      "crear_archivo": 0.083,
+      "crear_directorio": 0.0813,
+      "eliminar_archivo": 0.0592,
+      "leer_archivo": 0.0676,
+      "limpiar_terminal": 0.1405,
+      "listar_archivos": 0.092,
+      "mover_archivo": 0.0574
+    },
+    "mean_intra_intent_char_cosine_overall": 0.0816,
+    "mean_inter_intent_char_cosine": 0.0301,
+    "max_cross_group_char_cosine_same_intent": {
+      "cambiar_directorio": 0.5401,
+      "consultar_ubicacion": 0.7634,
+      "copiar_archivo": 0.6053,
+      "crear_archivo": 0.5554,
+      "crear_directorio": 0.5457,
+      "eliminar_archivo": 0.4223,
+      "leer_archivo": 0.5665,
+      "limpiar_terminal": 0.7308,
+      "listar_archivos": 0.6307,
+      "mover_archivo": 0.5987
+    },
+    "note": "Coseno TF-IDF de caracteres 3-5 sobre el texto normalizado. Menor similitud media intra-intent = más diversidad."
+  },
+  "evaluation_exclusion": {
+    "applied": true,
+    "files": [
+      "independent_eval.csv",
+      "ood_eval.csv"
+    ],
+    "missing_files": [],
+    "threshold": 0.9,
+    "eval_rows": 434,
+    "removed": 14,
+    "removed_by_intent": {
+      "cambiar_directorio": 2,
+      "consultar_ubicacion": 3,
+      "copiar_archivo": 1,
+      "crear_archivo": 1,
+      "eliminar_archivo": 2,
+      "limpiar_terminal": 2,
+      "listar_archivos": 1,
+      "mover_archivo": 2
+    }
+  }
 }

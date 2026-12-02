@@ -1,49 +1,241 @@
-id,text,text_normalized,intent,command,source,group_id
-edu_0003,hazme una carpeta pa las fotos del viaje,hazme una carpeta pa las fotos del viaje,crear_directorio,mkdir,manual,crear_directorio_g02
-edu_0004,hasme una carpta pa las fotos del viaje,hasme una carpta pa las fotos del viaje,crear_directorio,mkdir,synthetic_variation,crear_directorio_g02
-edu_0023,añade un nuevo directorio llamado config-servidor aquí,añade un nuevo directorio llamado config-servidor aqui,crear_directorio,mkdir,manual,crear_directorio_g12
-edu_0024,añade un nuevo diretorio llamado config-servidor aqui,añade un nuevo diretorio llamado config-servidor aqui,crear_directorio,mkdir,synthetic_variation,crear_directorio_g12
-edu_0041,Crea un documento de texto nuevo llamado diario.txt,crea un documento de texto nuevo llamado diario.txt,crear_archivo,touch,manual,crear_archivo_g09
-edu_0042,Crea un documeto de texto nuevo yamado diario.txt,crea un documeto de texto nuevo yamado diario.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g09
-edu_0045,Crea dos archivos: a.txt y b.txt,crea dos archivos a.txt y b.txt,crear_archivo,touch,manual,crear_archivo_g11
-edu_0046,Crea dos archvos: a.txt y b.txt,crea dos archvos a.txt y b.txt,crear_archivo,touch,synthetic_variation,crear_archivo_g11
-edu_0051,enséñame qué hay en esta carpeta,enseñame que hay en esta carpeta,listar_archivos,ls,manual,listar_archivos_g02
-edu_0052,ensename que ai en esta carpeta,ensename que ai en esta carpeta,listar_archivos,ls,synthetic_variation,listar_archivos_g02
-edu_0063,¿Qué archivos tengo aquí?,que archivos tengo aqui,listar_archivos,ls,manual,listar_archivos_g08
-edu_0064,Que archvos tengo aqui plis,que archvos tengo aqui plis,listar_archivos,ls,synthetic_variation,listar_archivos_g08
-edu_0069,¿Qué comando lista los ficheros de un directorio?,que comando lista los ficheros de un directorio,listar_archivos,ls,manual,listar_archivos_g11
-edu_0070,Q comando lista los fichros de un directorio?,q comando lista los fichros de un directorio,listar_archivos,ls,synthetic_variation,listar_archivos_g11
-edu_0073,Vaya al directorio documentos.,vaya al directorio documentos,cambiar_directorio,cd,manual,cambiar_directorio_g01
-edu_0074,Vaya al drectorio documentos.,vaya al drectorio documentos,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g01
-edu_0077,¿Cómo entro en una carpeta?,como entro en una carpeta,cambiar_directorio,cd,manual,cambiar_directorio_g03
-edu_0078,como entro en una carpta?,como entro en una carpta,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g03
-edu_0087,¿Cómo regreso a mi carpeta personal?,como regreso a mi carpeta personal,cambiar_directorio,cd,manual,cambiar_directorio_g08
-edu_0088,como regreso a mi carpta personal?,como regreso a mi carpta personal,cambiar_directorio,cd,synthetic_variation,cambiar_directorio_g08
-edu_0099,¿Dónde estoy?,donde estoy,consultar_ubicacion,pwd,manual,consultar_ubicacion_g02
-edu_0100,Donde estoi?,donde estoi,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g02
-edu_0109,Dime la ubicación actual en la terminal,dime la ubicacion actual en la terminal,consultar_ubicacion,pwd,manual,consultar_ubicacion_g07
-edu_0110,dime la ubicacion actul en la terminal,dime la ubicacion actul en la terminal,consultar_ubicacion,pwd,synthetic_variation,consultar_ubicacion_g07
-edu_0129,Necesito eliminar los archivos que ya no uso,necesito eliminar los archivos que ya no uso,eliminar_archivo,rm,manual,eliminar_archivo_g05
-edu_0130,nesecito eliminar los archivos que ya no uso,nesecito eliminar los archivos que ya no uso,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g05
-edu_0137,borra para siempre el archivo prueba.py,borra para siempre el archivo prueba.py,eliminar_archivo,rm,manual,eliminar_archivo_g09
-edu_0138,borra para siempre el archvo prueba.py,borra para siempre el archvo prueba.py,eliminar_archivo,rm,synthetic_variation,eliminar_archivo_g09
-edu_0153,Necesito una copia de seguridad de config.yaml,necesito una copia de seguridad de config.yaml,copiar_archivo,cp,manual,copiar_archivo_g05
-edu_0154,nesecito una copia de seguridad de config.yaml,nesecito una copia de seguridad de config.yaml,copiar_archivo,cp,synthetic_variation,copiar_archivo_g05
-edu_0157,Duplica el fichero main.py con el nombre main_backup.py,duplica el fichero main.py con el nombre main_backup.py,copiar_archivo,cp,manual,copiar_archivo_g07
-edu_0158,duplica el fichero main.py con el nonbre main_backup.py,duplica el fichero main.py con el nonbre main_backup.py,copiar_archivo,cp,synthetic_variation,copiar_archivo_g07
-edu_0161,pasa una copia de datos.csv a ~/compartido sin borrar el original,pasa una copia de datos.csv a ~/compartido sin borrar el original,copiar_archivo,cp,manual,copiar_archivo_g09
-edu_0162,pasa una copia de datos.csv a ~/compartido sin borar el original,pasa una copia de datos.csv a ~/compartido sin borar el original,copiar_archivo,cp,synthetic_variation,copiar_archivo_g09
-edu_0181,Cambia de sitio el fichero script.sh y ponlo en ~/bin,cambia de sitio el fichero script.sh y ponlo en ~/bin,mover_archivo,mv,manual,mover_archivo_g07
-edu_0182,Canbia de sitio el ficero script.sh y ponlo en ~/bin porfa,canbia de sitio el ficero script.sh y ponlo en ~/bin porfa,mover_archivo,mv,synthetic_variation,mover_archivo_g07
-edu_0187,saca el archivo datos.csv de descargas y déjalo en proyectos,saca el archivo datos.csv de descargas y dejalo en proyectos,mover_archivo,mv,manual,mover_archivo_g10
-edu_0188,saca el archibo datos.csv de descargas y dejalo en proyectos porfa,saca el archibo datos.csv de descargas y dejalo en proyectos porfa,mover_archivo,mv,synthetic_variation,mover_archivo_g10
-edu_0193,Muestre el contenido del archivo notas.txt.,muestre el contenido del archivo notas.txt,leer_archivo,cat,manual,leer_archivo_g01
-edu_0194,Muestre el contenido del archvo notas.txt.,muestre el contenido del archvo notas.txt,leer_archivo,cat,synthetic_variation,leer_archivo_g01
-edu_0207,¿Qué comando muestra lo que hay dentro de un archivo?,que comando muestra lo que hay dentro de un archivo,leer_archivo,cat,manual,leer_archivo_g08
-edu_0208,Que comado muestra lo que ai dentro de un archivo?,que comado muestra lo que ai dentro de un archivo,leer_archivo,cat,synthetic_variation,leer_archivo_g08
-edu_0213,lee el fichero /etc/hostname,lee el fichero /etc/hostname,leer_archivo,cat,manual,leer_archivo_g11
-edu_0214,oye lee el fichro /etc/hostname,oye lee el fichro /etc/hostname,leer_archivo,cat,synthetic_variation,leer_archivo_g11
-edu_0231,¿Qué comando borra la pantalla?,que comando borra la pantalla,limpiar_terminal,clear,manual,limpiar_terminal_g08
-edu_0232,q comando vorra la pantalla?,q comando vorra la pantalla,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g08
-edu_0237,limpia todo lo que se ve en la ventana del terminal,limpia todo lo que se ve en la ventana del terminal,limpiar_terminal,clear,manual,limpiar_terminal_g11
-edu_0238,limpia todo lo q se ve en la bentana del terminal,limpia todo lo q se ve en la bentana del terminal,limpiar_terminal,clear,synthetic_variation,limpiar_terminal_g11
+id,text,text_normalized,intent,command,source,group_id,base_id
+edu2_0001,Crea una carpeta llamada fotos,crea una carpeta llamada fotos,crear_directorio,mkdir,authored_base,crear_directorio_g001,crear_directorio_b001
+edu2_0002,crea una carpeta llamada fotos please,crea una carpeta llamada fotos please,crear_directorio,mkdir,authored_variant,crear_directorio_g001,crear_directorio_b001
+edu2_0035,añade una carpeta llamada imagenes al proyecto web,añade una carpeta llamada imagenes al proyecto web,crear_directorio,mkdir,authored_base,crear_directorio_g020,crear_directorio_b020
+edu2_0036,añade una carpeta yamada imagenes al proyecto web,añade una carpeta yamada imagenes al proyecto web,crear_directorio,mkdir,authored_variant,crear_directorio_g020,crear_directorio_b020
+edu2_0044,inicia una carpeta vacía para el repositorio nuevo,inicia una carpeta vacia para el repositorio nuevo,crear_directorio,mkdir,authored_base,crear_directorio_g025,crear_directorio_b025
+edu2_0045,inicia una carpet vacia para el repositorio nuevo,inicia una carpet vacia para el repositorio nuevo,crear_directorio,mkdir,authored_variant,crear_directorio_g025,crear_directorio_b025
+edu2_0052,Quiero que exista una carpeta llamada copias en mi usuario,quiero que exista una carpeta llamada copias en mi usuario,crear_directorio,mkdir,authored_base,crear_directorio_g029,crear_directorio_b029
+edu2_0053,quiero q exista una carpeta llamada copias en mi usuario porfa,quiero q exista una carpeta llamada copias en mi usuario porfa,crear_directorio,mkdir,authored_variant,crear_directorio_g029,crear_directorio_b029
+edu2_0058,"tengo que organizar mis apuntes, crea una carpeta para matemáticas",tengo que organizar mis apuntes crea una carpeta para matematicas,crear_directorio,mkdir,authored_base,crear_directorio_g032,crear_directorio_b032
+edu2_0059,"tengo que organizar mis apuntes, crea una carpta para matematicas",tengo que organizar mis apuntes crea una carpta para matematicas,crear_directorio,mkdir,authored_variant,crear_directorio_g032,crear_directorio_b032
+edu2_0081,quiero crear una carpeta para los pdf del curso,quiero crear una carpeta para los pdf del curso,crear_directorio,mkdir,authored_base,crear_directorio_g045,crear_directorio_b045
+edu2_0082,"profe, quiero crear una carpeta pa los pdf del curso",profe quiero crear una carpeta pa los pdf del curso,crear_directorio,mkdir,authored_variant,crear_directorio_g045,crear_directorio_b045
+edu2_0085,Haz una carpeta nueva y vacía llamada pruebas_unitarias,haz una carpeta nueva y vacia llamada pruebas_unitarias,crear_directorio,mkdir,authored_base,crear_directorio_g047,crear_directorio_b047
+edu2_0086,haz una carpta nueva y vacia llamada pruebas_unitarias,haz una carpta nueva y vacia llamada pruebas_unitarias,crear_directorio,mkdir,authored_variant,crear_directorio_g047,crear_directorio_b047
+edu2_0091,¿cómo creo una carpeta que no existe todavía?,como creo una carpeta que no existe todavia,crear_directorio,mkdir,authored_base,crear_directorio_g050,crear_directorio_b050
+edu2_0092,como creo una carpeta ke no existe todavia?,como creo una carpeta ke no existe todavia,crear_directorio,mkdir,authored_variant,crear_directorio_g050,crear_directorio_b050
+edu2_0097,crea carpeta tareas,crea carpeta tareas,crear_directorio,mkdir,authored_base,crear_directorio_g054,crear_directorio_b054
+edu2_0098,oye crea carpeta tareas,oye crea carpeta tareas,crear_directorio,mkdir,authored_variant,crear_directorio_g054,crear_directorio_b054
+edu2_0107,hay que crear una carpeta para el proyecto final,hay que crear una carpeta para el proyecto final,crear_directorio,mkdir,authored_base,crear_directorio_g059,crear_directorio_b059
+edu2_0108,"a ver, hay q crear una carpeta pa el proyecto final",a ver hay q crear una carpeta pa el proyecto final,crear_directorio,mkdir,authored_variant,crear_directorio_g059,crear_directorio_b059
+edu2_0113,Necesito un directorio aparte para los backups de la base de datos,necesito un directorio aparte para los backups de la base de datos,crear_directorio,mkdir,authored_base,crear_directorio_g062,crear_directorio_b062
+edu2_0114,Nesesito un directorio aparte para los backups de la base de datos,nesesito un directorio aparte para los backups de la base de datos,crear_directorio,mkdir,authored_variant,crear_directorio_g062,crear_directorio_b062
+edu2_0115,crea en /var/www un directorio llamado web,crea en /var/www un directorio llamado web,crear_directorio,mkdir,authored_base,crear_directorio_g063,crear_directorio_b063
+edu2_0120,"oye, ¿cómo se hacían las carpetas en la terminal?",oye como se hacian las carpetas en la terminal,crear_directorio,mkdir,authored_base,crear_directorio_g066,crear_directorio_b066
+edu2_0126,Quiero crear un fichero en blanco llamado lista.txt,quiero crear un fichero en blanco llamado lista.txt,crear_archivo,touch,authored_base,crear_archivo_g004,crear_archivo_b004
+edu2_0127,quiero crear un ficero en blanco llamado lista.txt,quiero crear un ficero en blanco llamado lista.txt,crear_archivo,touch,authored_variant,crear_archivo_g004,crear_archivo_b004
+edu2_0143,crea el archivo tareas.txt en la carpeta documentos,crea el archivo tareas.txt en la carpeta documentos,crear_archivo,touch,authored_base,crear_archivo_g014,crear_archivo_b014
+edu2_0144,crea el archivo tareas.txt en la carpeta documentos please,crea el archivo tareas.txt en la carpeta documentos please,crear_archivo,touch,authored_variant,crear_archivo_g014,crear_archivo_b014
+edu2_0149,genera un fichero en blanco de nombre test.py,genera un fichero en blanco de nombre test.py,crear_archivo,touch,authored_base,crear_archivo_g017,crear_archivo_b017
+edu2_0150,genera un fichero en blanco de nonbre test.py,genera un fichero en blanco de nonbre test.py,crear_archivo,touch,authored_variant,crear_archivo_g017,crear_archivo_b017
+edu2_0151,Hágame un archivo vacío que se llame informe.txt,hagame un archivo vacio que se llame informe.txt,crear_archivo,touch,authored_base,crear_archivo_g018,crear_archivo_b018
+edu2_0152,hagame un archivo vacio que se llame tarea.txt,hagame un archivo vacio que se llame tarea.txt,crear_archivo,touch,authored_variant,crear_archivo_g018,crear_archivo_b018
+edu2_0153,crea los archivos uno.txt y dos.txt,crea los archivos uno.txt y dos.txt,crear_archivo,touch,authored_base,crear_archivo_g019,crear_archivo_b019
+edu2_0154,crea los archivs uno.txt y dos.txt,crea los archivs uno.txt y dos.txt,crear_archivo,touch,authored_variant,crear_archivo_g019,crear_archivo_b019
+edu2_0158,¿Cómo hago un archivo vacío desde la terminal?,como hago un archivo vacio desde la terminal,crear_archivo,touch,authored_base,crear_archivo_g022,crear_archivo_b022
+edu2_0159,"a ver, como hago un archivo vacio desde la terminal?",a ver como hago un archivo vacio desde la terminal,crear_archivo,touch,authored_variant,crear_archivo_g022,crear_archivo_b022
+edu2_0171,añade el archivo README.md sin contenido,añade el archivo readme.md sin contenido,crear_archivo,touch,authored_base,crear_archivo_g029,crear_archivo_b029
+edu2_0172,añade el archvo readme.md sin contenido,añade el archvo readme.md sin contenido,crear_archivo,touch,authored_variant,crear_archivo_g029,crear_archivo_b029
+edu2_0173,Necesito un fichero llamado .gitkeep dentro de logs,necesito un fichero llamado .gitkeep dentro de logs,crear_archivo,touch,authored_base,crear_archivo_g030,crear_archivo_b030
+edu2_0175,genera el archivo de configuración settings.json,genera el archivo de configuracion settings.json,crear_archivo,touch,authored_base,crear_archivo_g032,crear_archivo_b032
+edu2_0176,genera el archvo de configuracion settings.json,genera el archvo de configuracion settings.json,crear_archivo,touch,authored_variant,crear_archivo_g032,crear_archivo_b032
+edu2_0203,¿cómo hago un fichero nuevo y vacío?,como hago un fichero nuevo y vacio,crear_archivo,touch,authored_base,crear_archivo_g047,crear_archivo_b047
+edu2_0204,como hago un ficero nuebo y vacio?,como hago un ficero nuebo y vacio,crear_archivo,touch,authored_variant,crear_archivo_g047,crear_archivo_b047
+edu2_0207,haz un fichero oculto llamado .config_local,haz un fichero oculto llamado .config_local,crear_archivo,touch,authored_base,crear_archivo_g049,crear_archivo_b049
+edu2_0232,haz un archivo llamado capitulo1.md,haz un archivo llamado capitulo1.md,crear_archivo,touch,authored_base,crear_archivo_g062,crear_archivo_b062
+edu2_0233,haz un archivo yamado capitulo1.md,haz un archivo yamado capitulo1.md,crear_archivo,touch,authored_variant,crear_archivo_g062,crear_archivo_b062
+edu2_0237,saca un archivo nuevo en blanco con nombre borrador.txt,saca un archivo nuevo en blanco con nombre borrador.txt,crear_archivo,touch,authored_base,crear_archivo_g065,crear_archivo_b065
+edu2_0238,saca un archivo nuevo en blanco con nombre borrador.txt gracias,saca un archivo nuevo en blanco con nombre borrador.txt gracias,crear_archivo,touch,authored_variant,crear_archivo_g065,crear_archivo_b065
+edu2_0254,Muestra los archivos ocultos también,muestra los archivos ocultos tambien,listar_archivos,ls,authored_base,listar_archivos_g008,listar_archivos_b008
+edu2_0255,Muesta los archivos ocultos tambien,muesta los archivos ocultos tambien,listar_archivos,ls,authored_variant,listar_archivos_g008,listar_archivos_b008
+edu2_0256,lista todo con detalles,lista todo con detalles,listar_archivos,ls,authored_base,listar_archivos_g009,listar_archivos_b009
+edu2_0257,lista todo con dealles,lista todo con dealles,listar_archivos,ls,authored_variant,listar_archivos_g009,listar_archivos_b009
+edu2_0258,¿Cuántos archivos hay en esta carpeta?,cuantos archivos hay en esta carpeta,listar_archivos,ls,authored_base,listar_archivos_g010,listar_archivos_b010
+edu2_0261,enséñame los ficheros de /var/log,enseñame los ficheros de /var/log,listar_archivos,ls,authored_base,listar_archivos_g012,listar_archivos_b012
+edu2_0262,enseñame los fichros de /var/log,enseñame los fichros de /var/log,listar_archivos,ls,authored_variant,listar_archivos_g012,listar_archivos_b012
+edu2_0274,Necesito ver todo lo que hay en el escritorio,necesito ver todo lo que hay en el escritorio,listar_archivos,ls,authored_base,listar_archivos_g019,listar_archivos_b019
+edu2_0275,necesito ver todo lo que hay en el escritorio plis,necesito ver todo lo que hay en el escritorio plis,listar_archivos,ls,authored_variant,listar_archivos_g019,listar_archivos_b019
+edu2_0285,quiero ver los nombres de los archivos que tengo,quiero ver los nombres de los archivos que tengo,listar_archivos,ls,authored_base,listar_archivos_g025,listar_archivos_b025
+edu2_0286,kiero ver los nombres de los archivos ke tengo,kiero ver los nombres de los archivos ke tengo,listar_archivos,ls,authored_variant,listar_archivos_g025,listar_archivos_b025
+edu2_0297,ver archivos ocultos,ver archivos ocultos,listar_archivos,ls,authored_base,listar_archivos_g032,listar_archivos_b032
+edu2_0298,haz un listado de la carpeta musica,haz un listado de la carpeta musica,listar_archivos,ls,authored_base,listar_archivos_g033,listar_archivos_b033
+edu2_0299,haz un listado de la carpeta musica porfa,haz un listado de la carpeta musica porfa,listar_archivos,ls,authored_variant,listar_archivos_g033,listar_archivos_b033
+edu2_0301,Quiero un listado con permisos de los archivos,quiero un listado con permisos de los archivos,listar_archivos,ls,authored_base,listar_archivos_g035,listar_archivos_b035
+edu2_0302,quiero un listado con permisos de los archivos please,quiero un listado con permisos de los archivos please,listar_archivos,ls,authored_variant,listar_archivos_g035,listar_archivos_b035
+edu2_0317,Enumere los archivos del directorio de trabajo,enumere los archivos del directorio de trabajo,listar_archivos,ls,authored_base,listar_archivos_g043,listar_archivos_b043
+edu2_0318,enumere los archivos del directorio de trabajo please,enumere los archivos del directorio de trabajo please,listar_archivos,ls,authored_variant,listar_archivos_g043,listar_archivos_b043
+edu2_0340,¿Qué carpetas hay en la raíz del sistema?,que carpetas hay en la raiz del sistema,listar_archivos,ls,authored_base,listar_archivos_g056,listar_archivos_b056
+edu2_0341,q carpetas hay en la raiz del sistema please?,q carpetas hay en la raiz del sistema please,listar_archivos,ls,authored_variant,listar_archivos_g056,listar_archivos_b056
+edu2_0343,muestra el contenido del directorio datos,muestra el contenido del directorio datos,listar_archivos,ls,authored_base,listar_archivos_g058,listar_archivos_b058
+edu2_0344,muestra el contenio del directorio datos,muestra el contenio del directorio datos,listar_archivos,ls,authored_variant,listar_archivos_g058,listar_archivos_b058
+edu2_0355,quiero listar las carpetas de proyectos,quiero listar las carpetas de proyectos,listar_archivos,ls,authored_base,listar_archivos_g065,listar_archivos_b065
+edu2_0356,kiero listar las carpetas de proyectos,kiero listar las carpetas de proyectos,listar_archivos,ls,authored_variant,listar_archivos_g065,listar_archivos_b065
+edu2_0369,llévame a mi carpeta personal,llevame a mi carpeta personal,cambiar_directorio,cd,authored_base,cambiar_directorio_g005,cambiar_directorio_b005
+edu2_0372,muévete a la carpeta descargas,muevete a la carpeta descargas,cambiar_directorio,cd,authored_base,cambiar_directorio_g007,cambiar_directorio_b007
+edu2_0373,muevete a la carpeta descargas plis,muevete a la carpeta descargas plis,cambiar_directorio,cd,authored_variant,cambiar_directorio_g007,cambiar_directorio_b007
+edu2_0392,accede a la carpeta compartida,accede a la carpeta compartida,cambiar_directorio,cd,authored_base,cambiar_directorio_g017,cambiar_directorio_b017
+edu2_0393,accede a la carpeta compartida porfa,accede a la carpeta compartida porfa,cambiar_directorio,cd,authored_variant,cambiar_directorio_g017,cambiar_directorio_b017
+edu2_0396,navega hasta la carpeta imagenes,navega hasta la carpeta imagenes,cambiar_directorio,cd,authored_base,cambiar_directorio_g019,cambiar_directorio_b019
+edu2_0397,navega hasta la carpeta imagenes gracias,navega hasta la carpeta imagenes gracias,cambiar_directorio,cd,authored_variant,cambiar_directorio_g019,cambiar_directorio_b019
+edu2_0405,dirígete a /home/maria/tfg,dirigete a /home/maria/tfg,cambiar_directorio,cd,authored_base,cambiar_directorio_g024,cambiar_directorio_b024
+edu2_0406,diriete a /home/maria/tfg,diriete a /home/maria/tfg,cambiar_directorio,cd,authored_variant,cambiar_directorio_g024,cambiar_directorio_b024
+edu2_0409,Colócate en la carpeta del proyecto,colocate en la carpeta del proyecto,cambiar_directorio,cd,authored_base,cambiar_directorio_g026,cambiar_directorio_b026
+edu2_0410,Colocate en la carpet del proyecto,colocate en la carpet del proyecto,cambiar_directorio,cd,authored_variant,cambiar_directorio_g026,cambiar_directorio_b026
+edu2_0414,haz que la terminal esté en la carpeta entregas,haz que la terminal este en la carpeta entregas,cambiar_directorio,cd,authored_base,cambiar_directorio_g029,cambiar_directorio_b029
+edu2_0415,has que la terminal este en la carpeta entregas,has que la terminal este en la carpeta entregas,cambiar_directorio,cd,authored_variant,cambiar_directorio_g029,cambiar_directorio_b029
+edu2_0426,Necesito acceder al directorio /opt/app,necesito acceder al directorio /opt/app,cambiar_directorio,cd,authored_base,cambiar_directorio_g035,cambiar_directorio_b035
+edu2_0427,necesito acceder al directoro /opt/app,necesito acceder al directoro /opt/app,cambiar_directorio,cd,authored_variant,cambiar_directorio_g035,cambiar_directorio_b035
+edu2_0430,Quiero cambiarme a la carpeta del curso,quiero cambiarme a la carpeta del curso,cambiar_directorio,cd,authored_base,cambiar_directorio_g037,cambiar_directorio_b037
+edu2_0431,quiero cambiarme a la carpeta del curso xfa,quiero cambiarme a la carpeta del curso xfa,cambiar_directorio,cd,authored_variant,cambiar_directorio_g037,cambiar_directorio_b037
+edu2_0444,sal de esta carpeta,sal de esta carpeta,cambiar_directorio,cd,authored_base,cambiar_directorio_g045,cambiar_directorio_b045
+edu2_0460,¿Cómo me sitúo en otra carpeta?,como me situo en otra carpeta,cambiar_directorio,cd,authored_base,cambiar_directorio_g055,cambiar_directorio_b055
+edu2_0464,cámbiame a la carpeta assets,cambiame a la carpeta assets,cambiar_directorio,cd,authored_base,cambiar_directorio_g058,cambiar_directorio_b058
+edu2_0474,quiero volver a la carpeta home ya,quiero volver a la carpeta home ya,cambiar_directorio,cd,authored_base,cambiar_directorio_g064,cambiar_directorio_b064
+edu2_0475,quiero volver a la carpta ome ya,quiero volver a la carpta ome ya,cambiar_directorio,cd,authored_variant,cambiar_directorio_g064,cambiar_directorio_b064
+edu2_0476,Sitúese en el directorio /usr/local/bin,situese en el directorio /usr/local/bin,cambiar_directorio,cd,authored_base,cambiar_directorio_g065,cambiar_directorio_b065
+edu2_0477,Situese en el diretorio /usr/local/bin,situese en el diretorio /usr/local/bin,cambiar_directorio,cd,authored_variant,cambiar_directorio_g065,cambiar_directorio_b065
+edu2_0481,¿En qué directorio estoy?,en que directorio estoy,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g001,consultar_ubicacion_b001
+edu2_0482,En que directorio estoi?,en que directorio estoi,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g001,consultar_ubicacion_b001
+edu2_0498,muestra la ubicación actual,muestra la ubicacion actual,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g010,consultar_ubicacion_b010
+edu2_0499,"profe, muestra la ubicacion actual",profe muestra la ubicacion actual,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g010,consultar_ubicacion_b010
+edu2_0502,Indíqueme el directorio en el que me encuentro,indiqueme el directorio en el que me encuentro,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g012,consultar_ubicacion_b012
+edu2_0503,indiqueme el diretorio en el que me encuentro,indiqueme el diretorio en el que me encuentro,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g012,consultar_ubicacion_b012
+edu2_0510,¿Cómo compruebo la ruta del directorio en el que trabajo?,como compruebo la ruta del directorio en el que trabajo,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g017,consultar_ubicacion_b017
+edu2_0511,Como compruebo la ruta del directorio en el ke travajo?,como compruebo la ruta del directorio en el ke travajo,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g017,consultar_ubicacion_b017
+edu2_0528,¿Cuál es mi posición en el árbol de directorios?,cual es mi posicion en el arbol de directorios,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g026,consultar_ubicacion_b026
+edu2_0532,Muéstreme la ruta del directorio de trabajo actual,muestreme la ruta del directorio de trabajo actual,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g029,consultar_ubicacion_b029
+edu2_0533,muestreme la ruta del directorio de trabajo actual plis,muestreme la ruta del directorio de trabajo actual plis,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g029,consultar_ubicacion_b029
+edu2_0534,¿dónde está la terminal situada ahora mismo?,donde esta la terminal situada ahora mismo,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g030,consultar_ubicacion_b030
+edu2_0535,dnd esta la terminal situada ahora mismo?,dnd esta la terminal situada ahora mismo,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g030,consultar_ubicacion_b030
+edu2_0548,¿cómo se llama la carpeta en la que estoy?,como se llama la carpeta en la que estoy,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g038,consultar_ubicacion_b038
+edu2_0549,como se yama la carpeta en la ke estoy?,como se yama la carpeta en la ke estoy,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g038,consultar_ubicacion_b038
+edu2_0552,¿En qué ubicación estoy ahora?,en que ubicacion estoy ahora,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g040,consultar_ubicacion_b040
+edu2_0553,en ke ubicacion estoy ahora?,en ke ubicacion estoy ahora,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g040,consultar_ubicacion_b040
+edu2_0562,¿en qué carpeta está ahora la consola?,en que carpeta esta ahora la consola,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g046,consultar_ubicacion_b046
+edu2_0567,Imprima la ruta absoluta del directorio actual,imprima la ruta absoluta del directorio actual,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g049,consultar_ubicacion_b049
+edu2_0568,imprima la ruta absoluta del diretorio actul,imprima la ruta absoluta del diretorio actul,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g049,consultar_ubicacion_b049
+edu2_0570,ubicación actual,ubicacion actual,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g051,consultar_ubicacion_b051
+edu2_0571,ubicacion actual gracias,ubicacion actual gracias,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g051,consultar_ubicacion_b051
+edu2_0594,¿en qué ruta me encuentro?,en que ruta me encuentro,consultar_ubicacion,pwd,authored_base,consultar_ubicacion_g064,consultar_ubicacion_b064
+edu2_0595,en ke ruta me encuentro?,en ke ruta me encuentro,consultar_ubicacion,pwd,authored_variant,consultar_ubicacion_g064,consultar_ubicacion_b064
+edu2_0612,necesito borrar foto_repetida.jpg,necesito borrar foto_repetida.jpg,eliminar_archivo,rm,authored_base,eliminar_archivo_g007,eliminar_archivo_b007
+edu2_0613,Borre el fichero datos_antiguos.csv,borre el fichero datos_antiguos.csv,eliminar_archivo,rm,authored_base,eliminar_archivo_g008,eliminar_archivo_b008
+edu2_0614,borre el fichro datos_antiguos.csv,borre el fichro datos_antiguos.csv,eliminar_archivo,rm,authored_variant,eliminar_archivo_g008,eliminar_archivo_b008
+edu2_0615,¿Qué comando elimina archivos?,que comando elimina archivos,eliminar_archivo,rm,authored_base,eliminar_archivo_g009,eliminar_archivo_b009
+edu2_0616,Ke comado elimina archivos?,ke comado elimina archivos,eliminar_archivo,rm,authored_variant,eliminar_archivo_g009,eliminar_archivo_b009
+edu2_0620,eliminar archivo prueba.c,eliminar archivo prueba.c,eliminar_archivo,rm,authored_base,eliminar_archivo_g012,eliminar_archivo_b012
+edu2_0623,elimina ~/descargas/instalador.deb,elimina ~/descargas/instalador.deb,eliminar_archivo,rm,authored_base,eliminar_archivo_g014,eliminar_archivo_b014
+edu2_0624,elimna ~/descargas/instalador.deb,elimna ~/descargas/instalador.deb,eliminar_archivo,rm,authored_variant,eliminar_archivo_g014,eliminar_archivo_b014
+edu2_0664,borrar archivos .pyc del proyecto,borrar archivos .pyc del proyecto,eliminar_archivo,rm,authored_base,eliminar_archivo_g035,eliminar_archivo_b035
+edu2_0665,borar archivos .pyc del proyecto,borar archivos .pyc del proyecto,eliminar_archivo,rm,authored_variant,eliminar_archivo_g035,eliminar_archivo_b035
+edu2_0666,"Elimina el fichero que creé por error, error.txt",elimina el fichero que cree por error error.txt,eliminar_archivo,rm,authored_base,eliminar_archivo_g036,eliminar_archivo_b036
+edu2_0667,"elimina el ficero que cree por error, error.txt",elimina el ficero que cree por error error.txt,eliminar_archivo,rm,authored_variant,eliminar_archivo_g036,eliminar_archivo_b036
+edu2_0672,"bórralo, el archivo tmp.txt ya no lo quiero",borralo el archivo tmp.txt ya no lo quiero,eliminar_archivo,rm,authored_base,eliminar_archivo_g039,eliminar_archivo_b039
+edu2_0673,"borralo, el archibo tmp.txt ya no lo quiero",borralo el archibo tmp.txt ya no lo quiero,eliminar_archivo,rm,authored_variant,eliminar_archivo_g039,eliminar_archivo_b039
+edu2_0679,elimina el documento carta.odt,elimina el documento carta.odt,eliminar_archivo,rm,authored_base,eliminar_archivo_g043,eliminar_archivo_b043
+edu2_0680,elimna el documento carta.odt,elimna el documento carta.odt,eliminar_archivo,rm,authored_variant,eliminar_archivo_g043,eliminar_archivo_b043
+edu2_0689,Quiero eliminar la copia que hice de notas.txt,quiero eliminar la copia que hice de notas.txt,eliminar_archivo,rm,authored_base,eliminar_archivo_g049,eliminar_archivo_b049
+edu2_0690,quiero eliminar la copia q hice de notas.txt xfa,quiero eliminar la copia q hice de notas.txt xfa,eliminar_archivo,rm,authored_variant,eliminar_archivo_g049,eliminar_archivo_b049
+edu2_0704,quita el fichero ~/notas/temporal.md,quita el fichero ~/notas/temporal.md,eliminar_archivo,rm,authored_base,eliminar_archivo_g057,eliminar_archivo_b057
+edu2_0705,kita el fichero ~/notas/temporal.md,kita el fichero ~/notas/temporal.md,eliminar_archivo,rm,authored_variant,eliminar_archivo_g057,eliminar_archivo_b057
+edu2_0706,borra ese archivo de texto que se llama x.txt,borra ese archivo de texto que se llama x.txt,eliminar_archivo,rm,authored_base,eliminar_archivo_g058,eliminar_archivo_b058
+edu2_0707,borra ese archivo de texto q se llama x.txt xfa,borra ese archivo de texto q se llama x.txt xfa,eliminar_archivo,rm,authored_variant,eliminar_archivo_g058,eliminar_archivo_b058
+edu2_0708,Necesito borrar un archivo que está en otra carpeta,necesito borrar un archivo que esta en otra carpeta,eliminar_archivo,rm,authored_base,eliminar_archivo_g059,eliminar_archivo_b059
+edu2_0709,"a ver, necesito borrar un archivo que esta en otra carpeta",a ver necesito borrar un archivo que esta en otra carpeta,eliminar_archivo,rm,authored_variant,eliminar_archivo_g059,eliminar_archivo_b059
+edu2_0723,Haz una copia del archivo informe.pdf,haz una copia del archivo informe.pdf,copiar_archivo,cp,authored_base,copiar_archivo_g002,copiar_archivo_b002
+edu2_0724,Haz una copia del archivo boletin.pdf,haz una copia del archivo boletin.pdf,copiar_archivo,cp,authored_variant,copiar_archivo_g002,copiar_archivo_b002
+edu2_0727,¿Cómo copio un archivo a otra carpeta?,como copio un archivo a otra carpeta,copiar_archivo,cp,authored_base,copiar_archivo_g004,copiar_archivo_b004
+edu2_0728,"una pregunta, como copio un archivo a otra carpeta?",una pregunta como copio un archivo a otra carpeta,copiar_archivo,cp,authored_variant,copiar_archivo_g004,copiar_archivo_b004
+edu2_0741,copia el archivo y deja el original donde está,copia el archivo y deja el original donde esta,copiar_archivo,cp,authored_base,copiar_archivo_g011,copiar_archivo_b011
+edu2_0742,copia el archivo y deja el original donde esta gracias,copia el archivo y deja el original donde esta gracias,copiar_archivo,cp,authored_variant,copiar_archivo_g011,copiar_archivo_b011
+edu2_0743,pásame una copia de apuntes.pdf a la carpeta compartida,pasame una copia de apuntes.pdf a la carpeta compartida,copiar_archivo,cp,authored_base,copiar_archivo_g012,copiar_archivo_b012
+edu2_0744,pasame una kopia de apuntes.pdf a la carpeta compartida,pasame una kopia de apuntes.pdf a la carpeta compartida,copiar_archivo,cp,authored_variant,copiar_archivo_g012,copiar_archivo_b012
+edu2_0771,copia el archivo de la práctica a la carpeta de entregas,copia el archivo de la practica a la carpeta de entregas,copiar_archivo,cp,authored_base,copiar_archivo_g028,copiar_archivo_b028
+edu2_0772,kopia el archivo de la practica a la carpeta de entregas,kopia el archivo de la practica a la carpeta de entregas,copiar_archivo,cp,authored_variant,copiar_archivo_g028,copiar_archivo_b028
+edu2_0793,copia el contenido de un archivo a otro archivo nuevo,copia el contenido de un archivo a otro archivo nuevo,copiar_archivo,cp,authored_base,copiar_archivo_g040,copiar_archivo_b040
+edu2_0794,copia el conteido de un archivo a otro archivo nuevo,copia el conteido de un archivo a otro archivo nuevo,copiar_archivo,cp,authored_variant,copiar_archivo_g040,copiar_archivo_b040
+edu2_0797,dame una copia de lista.txt en el escritorio,dame una copia de lista.txt en el escritorio,copiar_archivo,cp,authored_base,copiar_archivo_g042,copiar_archivo_b042
+edu2_0798,dame una kopia de lista.txt en el escritorio,dame una kopia de lista.txt en el escritorio,copiar_archivo,cp,authored_variant,copiar_archivo_g042,copiar_archivo_b042
+edu2_0815,copia el documento acta.docx en la carpeta reuniones,copia el documento acta.docx en la carpeta reuniones,copiar_archivo,cp,authored_base,copiar_archivo_g052,copiar_archivo_b052
+edu2_0816,copia el documento acta.docx en la carpeta reuniones xfa,copia el documento acta.docx en la carpeta reuniones xfa,copiar_archivo,cp,authored_variant,copiar_archivo_g052,copiar_archivo_b052
+edu2_0826,copiar notas.md a /tmp,copiar notas.md a /tmp,copiar_archivo,cp,authored_base,copiar_archivo_g058,copiar_archivo_b058
+edu2_0833,mete una copia de readme.txt en docs,mete una copia de readme.txt en docs,copiar_archivo,cp,authored_base,copiar_archivo_g063,copiar_archivo_b063
+edu2_0834,lleva una copia de musica.mp3 a la carpeta canciones,lleva una copia de musica.mp3 a la carpeta canciones,copiar_archivo,cp,authored_base,copiar_archivo_g064,copiar_archivo_b064
+edu2_0835,yeva una kopia de musica.mp3 a la carpeta canciones,yeva una kopia de musica.mp3 a la carpeta canciones,copiar_archivo,cp,authored_variant,copiar_archivo_g064,copiar_archivo_b064
+edu2_0836,copia el archivo informe.pdf en documentos,copia el archivo informe.pdf en documentos,copiar_archivo,cp,authored_base,copiar_archivo_g065,copiar_archivo_b065
+edu2_0837,"buenas, copia el archivo informe.pdf en documentos",buenas copia el archivo informe.pdf en documentos,copiar_archivo,cp,authored_variant,copiar_archivo_g065,copiar_archivo_b065
+edu2_0839,antes de cambiar nada quiero un respaldo de tfg.tex,antes de cambiar nada quiero un respaldo de tfg.tex,copiar_archivo,cp,authored_base,copiar_archivo_g067,copiar_archivo_b067
+edu2_0840,antes de cambiar nada kiero un respaldo de tfg.tex,antes de cambiar nada kiero un respaldo de tfg.tex,copiar_archivo,cp,authored_variant,copiar_archivo_g067,copiar_archivo_b067
+edu2_0845,traslada foto.jpg a la carpeta imagenes,traslada foto.jpg a la carpeta imagenes,mover_archivo,mv,authored_base,mover_archivo_g004,mover_archivo_b004
+edu2_0848,pasa el fichero tarea.docx a la carpeta entregas,pasa el fichero tarea.docx a la carpeta entregas,mover_archivo,mv,authored_base,mover_archivo_g006,mover_archivo_b006
+edu2_0849,pasa el fichero tarea.docx a la carpeta entregas plis,pasa el fichero tarea.docx a la carpeta entregas plis,mover_archivo,mv,authored_variant,mover_archivo_g006,mover_archivo_b006
+edu2_0857,mover archivo,mover archivo,mover_archivo,mv,authored_base,mover_archivo_g011,mover_archivo_b011
+edu2_0858,mover archvo,mover archvo,mover_archivo,mv,authored_variant,mover_archivo_g011,mover_archivo_b011
+edu2_0865,necesito trasladar el documento acta.odt a reuniones,necesito trasladar el documento acta.odt a reuniones,mover_archivo,mv,authored_base,mover_archivo_g015,mover_archivo_b015
+edu2_0866,necesito trasladar el documeto acta.odt a reuniones,necesito trasladar el documeto acta.odt a reuniones,mover_archivo,mv,authored_variant,mover_archivo_g015,mover_archivo_b015
+edu2_0871,coge foto.png de descargas y llévala a fotos,coge foto.png de descargas y llevala a fotos,mover_archivo,mv,authored_base,mover_archivo_g018,mover_archivo_b018
+edu2_0872,coge grafica.png de descargas y llevala a fotos,coge grafica.png de descargas y llevala a fotos,mover_archivo,mv,authored_variant,mover_archivo_g018,mover_archivo_b018
+edu2_0875,mueve el archivo a la carpeta de arriba,mueve el archivo a la carpeta de arriba,mover_archivo,mv,authored_base,mover_archivo_g020,mover_archivo_b020
+edu2_0876,"a ver, mueve el archivo a la carpeta de arriba",a ver mueve el archivo a la carpeta de arriba,mover_archivo,mv,authored_variant,mover_archivo_g020,mover_archivo_b020
+edu2_0881,¿Puedo mover un fichero a otro directorio?,puedo mover un fichero a otro directorio,mover_archivo,mv,authored_base,mover_archivo_g023,mover_archivo_b023
+edu2_0882,puedo mover un ficero a otro directorio?,puedo mover un ficero a otro directorio,mover_archivo,mv,authored_variant,mover_archivo_g023,mover_archivo_b023
+edu2_0886,quiero renombrar la foto IMG_001.jpg a playa.jpg,quiero renombrar la foto img_001.jpg a playa.jpg,mover_archivo,mv,authored_base,mover_archivo_g026,mover_archivo_b026
+edu2_0917,desplaza el fichero imagen.svg a assets,desplaza el fichero imagen.svg a assets,mover_archivo,mv,authored_base,mover_archivo_g043,mover_archivo_b043
+edu2_0920,"cámbiale el nombre a tarea1.c, ponle tarea_final.c",cambiale el nombre a tarea1.c ponle tarea_final.c,mover_archivo,mv,authored_base,mover_archivo_g045,mover_archivo_b045
+edu2_0927,renombra el fichero test.py a test_old.py,renombra el fichero test.py a test_old.py,mover_archivo,mv,authored_base,mover_archivo_g049,mover_archivo_b049
+edu2_0928,renonbra el fichero test.py a test_old.py,renonbra el fichero test.py a test_old.py,mover_archivo,mv,authored_variant,mover_archivo_g049,mover_archivo_b049
+edu2_0934,traslado de archivo a otra ubicación,traslado de archivo a otra ubicacion,mover_archivo,mv,authored_base,mover_archivo_g053,mover_archivo_b053
+edu2_0935,traslado de archivo a otra ubicacion porfa,traslado de archivo a otra ubicacion porfa,mover_archivo,mv,authored_variant,mover_archivo_g053,mover_archivo_b053
+edu2_0941,Quiero reorganizar: mueve el archivo tema1.pdf a la carpeta tema1,quiero reorganizar mueve el archivo tema1.pdf a la carpeta tema1,mover_archivo,mv,authored_base,mover_archivo_g057,mover_archivo_b057
+edu2_0942,quiero reorganizar: mueve el archibo tema1.pdf a la carpeta tema1,quiero reorganizar mueve el archibo tema1.pdf a la carpeta tema1,mover_archivo,mv,authored_variant,mover_archivo_g057,mover_archivo_b057
+edu2_0943,ponle de nombre definitivo.txt al archivo borrador.txt,ponle de nombre definitivo.txt al archivo borrador.txt,mover_archivo,mv,authored_base,mover_archivo_g058,mover_archivo_b058
+edu2_0944,ponle de nombre definitivo.txt al archivo borrador.txt plis,ponle de nombre definitivo.txt al archivo borrador.txt plis,mover_archivo,mv,authored_variant,mover_archivo_g058,mover_archivo_b058
+edu2_0963,lee el archivo config.yaml,lee el archivo config.yaml,leer_archivo,cat,authored_base,leer_archivo_g002,leer_archivo_b002
+edu2_0964,¿Cómo veo lo que hay escrito en un fichero?,como veo lo que hay escrito en un fichero,leer_archivo,cat,authored_base,leer_archivo_g003,leer_archivo_b003
+edu2_0965,Como beo lo que hay escrito en un fichero?,como beo lo que hay escrito en un fichero,leer_archivo,cat,authored_variant,leer_archivo_g003,leer_archivo_b003
+edu2_0970,abre el archivo tareas.txt para leerlo,abre el archivo tareas.txt para leerlo,leer_archivo,cat,authored_base,leer_archivo_g006,leer_archivo_b006
+edu2_0980,Necesito revisar el contenido de error.log,necesito revisar el contenido de error.log,leer_archivo,cat,authored_base,leer_archivo_g013,leer_archivo_b013
+edu2_0981,Necesito revisar el conteido de error.log,necesito revisar el conteido de error.log,leer_archivo,cat,authored_variant,leer_archivo_g013,leer_archivo_b013
+edu2_0982,dime qué tiene escrito el fichero receta.txt,dime que tiene escrito el fichero receta.txt,leer_archivo,cat,authored_base,leer_archivo_g014,leer_archivo_b014
+edu2_0983,dime que tiene escrto el fichro receta.txt,dime que tiene escrto el fichro receta.txt,leer_archivo,cat,authored_variant,leer_archivo_g014,leer_archivo_b014
+edu2_0984,¿Cómo leo un fichero de texto sin abrir un editor?,como leo un fichero de texto sin abrir un editor,leer_archivo,cat,authored_base,leer_archivo_g015,leer_archivo_b015
+edu2_0985,"profe, como leo un fichero de texto sin abrir un editor?",profe como leo un fichero de texto sin abrir un editor,leer_archivo,cat,authored_variant,leer_archivo_g015,leer_archivo_b015
+edu2_1001,lee el contenido de ../practica1/enunciado.txt,lee el contenido de ../practica1/enunciado.txt,leer_archivo,cat,authored_base,leer_archivo_g024,leer_archivo_b024
+edu2_1002,lee el conteido de ../practica1/enunciado.txt,lee el conteido de ../practica1/enunciado.txt,leer_archivo,cat,authored_variant,leer_archivo_g024,leer_archivo_b024
+edu2_1005,¿Me enseñas lo que pone en todo.txt?,me enseñas lo que pone en todo.txt,leer_archivo,cat,authored_base,leer_archivo_g026,leer_archivo_b026
+edu2_1006,quiero leer lo que escribí en diario.txt,quiero leer lo que escribi en diario.txt,leer_archivo,cat,authored_base,leer_archivo_g027,leer_archivo_b027
+edu2_1013,lee el archivo de configuración nginx.conf,lee el archivo de configuracion nginx.conf,leer_archivo,cat,authored_base,leer_archivo_g031,leer_archivo_b031
+edu2_1014,lee el archivo de configuracion nginx.conf porfa,lee el archivo de configuracion nginx.conf porfa,leer_archivo,cat,authored_variant,leer_archivo_g031,leer_archivo_b031
+edu2_1022,vuelca en pantalla el archivo salida.log,vuelca en pantalla el archivo salida.log,leer_archivo,cat,authored_base,leer_archivo_g036,leer_archivo_b036
+edu2_1023,vuelca en pantalla el archibo salida.log,vuelca en pantalla el archibo salida.log,leer_archivo,cat,authored_variant,leer_archivo_g036,leer_archivo_b036
+edu2_1030,Muéstrame lo que está escrito en leeme.txt,muestrame lo que esta escrito en leeme.txt,leer_archivo,cat,authored_base,leer_archivo_g040,leer_archivo_b040
+edu2_1031,muestrame lo ke esta escrito en leeme.txt,muestrame lo ke esta escrito en leeme.txt,leer_archivo,cat,authored_variant,leer_archivo_g040,leer_archivo_b040
+edu2_1051,muestra el contenido de requirements.txt,muestra el contenido de requirements.txt,leer_archivo,cat,authored_base,leer_archivo_g051,leer_archivo_b051
+edu2_1052,muestra el contenio de requirements.txt,muestra el contenio de requirements.txt,leer_archivo,cat,authored_variant,leer_archivo_g051,leer_archivo_b051
+edu2_1062,"muéstrame las líneas que tiene el log del sistema, syslog",muestrame las lineas que tiene el log del sistema syslog,leer_archivo,cat,authored_base,leer_archivo_g057,leer_archivo_b057
+edu2_1063,"muestrame las lineas ke tiene el log del sistema, syslog",muestrame las lineas ke tiene el log del sistema syslog,leer_archivo,cat,authored_variant,leer_archivo_g057,leer_archivo_b057
+edu2_1090,"Limpie la consola, por favor",limpie la consola por favor,limpiar_terminal,clear,authored_base,limpiar_terminal_g006,limpiar_terminal_b006
+edu2_1091,"oye limpie la consola, porfa",oye limpie la consola porfa,limpiar_terminal,clear,authored_variant,limpiar_terminal_g006,limpiar_terminal_b006
+edu2_1092,despeja la terminal,despeja la terminal,limpiar_terminal,clear,authored_base,limpiar_terminal_g007,limpiar_terminal_b007
+edu2_1093,despeja la termnal,despeja la termnal,limpiar_terminal,clear,authored_variant,limpiar_terminal_g007,limpiar_terminal_b007
+edu2_1096,¿Qué comando deja la pantalla vacía?,que comando deja la pantalla vacia,limpiar_terminal,clear,authored_base,limpiar_terminal_g009,limpiar_terminal_b009
+edu2_1097,que comando deja la pantaya vacia?,que comando deja la pantaya vacia,limpiar_terminal,clear,authored_variant,limpiar_terminal_g009,limpiar_terminal_b009
+edu2_1098,borra lo que se ve en la consola,borra lo que se ve en la consola,limpiar_terminal,clear,authored_base,limpiar_terminal_g010,limpiar_terminal_b010
+edu2_1099,vorra lo que se ve en la consola,vorra lo que se ve en la consola,limpiar_terminal,clear,authored_variant,limpiar_terminal_g010,limpiar_terminal_b010
+edu2_1118,¿Hay alguna forma de limpiar la terminal?,hay alguna forma de limpiar la terminal,limpiar_terminal,clear,authored_base,limpiar_terminal_g020,limpiar_terminal_b020
+edu2_1119,hay alguna forma de limpar la terminal?,hay alguna forma de limpar la terminal,limpiar_terminal,clear,authored_variant,limpiar_terminal_g020,limpiar_terminal_b020
+edu2_1122,quiero que desaparezca todo el texto de la consola,quiero que desaparezca todo el texto de la consola,limpiar_terminal,clear,authored_base,limpiar_terminal_g022,limpiar_terminal_b022
+edu2_1148,¿Puedes limpiar la pantalla?,puedes limpiar la pantalla,limpiar_terminal,clear,authored_base,limpiar_terminal_g038,limpiar_terminal_b038
+edu2_1149,puedes limpiar la pantalla xfa?,puedes limpiar la pantalla xfa,limpiar_terminal,clear,authored_variant,limpiar_terminal_g038,limpiar_terminal_b038
+edu2_1170,Quiero una consola vacía,quiero una consola vacia,limpiar_terminal,clear,authored_base,limpiar_terminal_g050,limpiar_terminal_b050
+edu2_1171,Quiero una consla basia,quiero una consla basia,limpiar_terminal,clear,authored_variant,limpiar_terminal_g050,limpiar_terminal_b050
+edu2_1172,¿Cómo borro todo lo que se ve en la terminal?,como borro todo lo que se ve en la terminal,limpiar_terminal,clear,authored_base,limpiar_terminal_g051,limpiar_terminal_b051
+edu2_1173,Como boro todo lo que se be en la terminal?,como boro todo lo que se be en la terminal,limpiar_terminal,clear,authored_variant,limpiar_terminal_g051,limpiar_terminal_b051
+edu2_1178,haz que no se vea nada en la pantalla,haz que no se vea nada en la pantalla,limpiar_terminal,clear,authored_base,limpiar_terminal_g054,limpiar_terminal_b054
+edu2_1179,haz que no se vea nada en la pantaya,haz que no se vea nada en la pantaya,limpiar_terminal,clear,authored_variant,limpiar_terminal_g054,limpiar_terminal_b054
+edu2_1185,borra todo lo de la pantalla y deja el prompt arriba,borra todo lo de la pantalla y deja el prompt arriba,limpiar_terminal,clear,authored_base,limpiar_terminal_g058,limpiar_terminal_b058
+edu2_1186,vorra todo lo de la pantalla y deja el prompt arriba,vorra todo lo de la pantalla y deja el prompt arriba,limpiar_terminal,clear,authored_variant,limpiar_terminal_g058,limpiar_terminal_b058
+edu2_1191,refresca la pantalla de la consola y déjala vacía,refresca la pantalla de la consola y dejala vacia,limpiar_terminal,clear,authored_base,limpiar_terminal_g062,limpiar_terminal_b062
+edu2_1196,borrar el contenido de la pantalla,borrar el contenido de la pantalla,limpiar_terminal,clear,authored_base,limpiar_terminal_g065,limpiar_terminal_b065
+edu2_1197,borrar el contenido de la pantalla please,borrar el contenido de la pantalla please,limpiar_terminal,clear,authored_variant,limpiar_terminal_g065,limpiar_terminal_b065
