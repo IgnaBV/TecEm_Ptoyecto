@@ -10,6 +10,7 @@ from app.api.v1.endpoints import (
     lab_personal,
     missions,
     progress,
+    ranking,
     tutor,
     users,
 )
@@ -24,3 +25,4 @@ api_router.include_router(lab_personal.router)
 api_router.include_router(tutor.router)
 api_router.include_router(missions.router)
 api_router.include_router(progress.router)
+api_router.include_router(ranking.router)

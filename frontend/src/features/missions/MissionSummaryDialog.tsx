@@ -1,9 +1,9 @@
-import { ArrowRight, Award, CircleCheck, List } from 'lucide-react'
+import { ArrowRight, Award, CircleCheck, List, Sparkles } from 'lucide-react'
 import { useId } from 'react'
 import { Button } from '../../components/ui/Button.tsx'
 import type { CompletionSummary } from '../../types/missions.ts'
 import { LabDialog } from '../lab/LabDialog.tsx'
-import { formatDuration } from './format.ts'
+import { formatDuration, formatRate } from './format.ts'
 
 interface MissionSummaryDialogProps {
   /** Resumen del backend; `null` = diálogo cerrado. Nunca se calcula en el cliente. */
@@ -97,6 +97,10 @@ export function MissionSummaryDialog({
             </div>
           </dl>
 
+          {summary.adaptive_bonus && summary.adaptive_bonus.status === 'applied' ? (
+            <AdaptiveBonusBreakdown summary={summary} />
+          ) : null}
+
           <div className="flex flex-col gap-2">
             <p className="flex items-center gap-2 font-mono text-xs text-accent">
               <Award aria-hidden="true" className="size-4" />
@@ -131,5 +135,38 @@ export function MissionSummaryDialog({
         </div>
       ) : null}
     </LabDialog>
+  )
+}
+
+
+/** Desglose de la bonificación adaptativa (Fase 7). Solo muestra datos del backend. */
+function AdaptiveBonusBreakdown({ summary }: { summary: CompletionSummary }) {
+  const bonus = summary.adaptive_bonus
+  if (!bonus) return null
+  const parts = [
+    { label: 'Esfuerzo estimado por la IA', value: bonus.difficulty_pct },
+    { label: 'Impulso por tu posición en el ranking', value: bonus.catch_up_pct },
+    { label: 'Sin pistas y con precisión', value: bonus.performance_pct },
+  ].filter((part) => part.value > 0)
+  return (
+    <div className="animate-scale-in rounded-md border border-accent/40 bg-accent-soft p-3">
+      <p className="flex items-center gap-2 font-mono text-xs text-accent">
+        <Sparkles aria-hidden="true" className="size-4" />
+        {`Bonificación adaptativa: +${bonus.bonus_xp} XP`}
+      </p>
+      <p className="mt-1 text-xs text-fg-muted">
+        {`${summary.base_xp ?? summary.xp_awarded - bonus.bonus_xp} XP base + ${bonus.bonus_xp} XP extra (${formatRate(bonus.total_pct)} de la misión).`}
+      </p>
+      {parts.length > 0 ? (
+        <ul className="mt-2 flex flex-col gap-1 text-xs">
+          {parts.map((part) => (
+            <li key={part.label} className="flex justify-between gap-3">
+              <span className="text-fg-muted">{part.label}</span>
+              <span className="font-mono text-fg">{`+${formatRate(part.value)}`}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   )
 }

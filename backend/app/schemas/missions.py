@@ -144,9 +144,29 @@ class AchievementUnlockedOut(BaseModel):
     description: str
 
 
+class AdaptiveBonusOut(BaseModel):
+    """Bonificacion adaptativa de la Fase 7 (docs/CONTRACT_PHASE7.md §5)."""
+
+    status: Literal["applied", "no_bonus", "model_unavailable", "prediction_failed"]
+    bonus_xp: int
+    predicted_attempts: float | None
+    source: str
+    difficulty_pct: float
+    catch_up_pct: float
+    performance_pct: float
+    total_pct: float
+    ranking_position: int | None
+    ranking_total: int | None
+    model_version: str | None
+    policy_version: str
+
+
 class CompletionSummaryOut(BaseModel):
     xp_awarded: int
     reward_status: RewardStatus
+    base_xp: int = 0
+    bonus_xp: int = 0
+    adaptive_bonus: AdaptiveBonusOut | None = None
     xp_total: int
     level: LevelInfoOut
     level_up: bool

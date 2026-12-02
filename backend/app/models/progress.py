@@ -28,7 +28,9 @@ class XpTransaction(Base):
     __tablename__ = "xp_transactions"
     __table_args__ = (
         CheckConstraint("amount > 0", name="ck_xp_transactions_amount"),
-        CheckConstraint("reason IN ('mission_completion')", name="ck_xp_transactions_reason"),
+        CheckConstraint(
+            "reason IN ('mission_completion', 'adaptive_bonus')", name="ck_xp_transactions_reason"
+        ),
         UniqueConstraint("operation_key", name="uq_xp_transactions_operation_key"),
         Index("ix_xp_transactions_user_id", "user_id"),
     )

@@ -1,6 +1,7 @@
 /** Tipos del catálogo, de los intentos y de la validación de misiones (contrato Fase 6 §10.1). */
 import type { LabExecuteResponse } from './lab.ts'
 import type { LevelInfo } from './progress.ts'
+import type { AdaptiveBonus } from './ranking.ts'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
@@ -135,8 +136,13 @@ export interface AchievementUnlocked {
 
 /** Resumen de finalización: solo viene cuando `completed` es true. */
 export interface CompletionSummary {
+  /** XP de esta validación: base + bonificación adaptativa. */
   xp_awarded: number
   reward_status: 'granted' | 'already_rewarded'
+  /** Fase 7: XP base de la misión y bonificación por separado (opcionales en respuestas antiguas). */
+  base_xp?: number
+  bonus_xp?: number
+  adaptive_bonus?: AdaptiveBonus | null
   xp_total: number
   level: LevelInfo
   level_up: boolean

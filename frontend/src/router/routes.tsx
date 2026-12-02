@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { LoadingScreen } from '../components/ui/LoadingScreen.tsx'
 import { Outlet, type RouteObject } from 'react-router'
 import { AuthProvider } from '../auth/AuthProvider.tsx'
 import { RequireAuth } from '../auth/RequireAuth.tsx'
@@ -6,7 +7,6 @@ import { ROUTES } from '../config/navigation.ts'
 import { AuthLayout } from '../layouts/AuthLayout.tsx'
 import { MainLayout } from '../layouts/MainLayout.tsx'
 import { HomePage } from '../pages/HomePage.tsx'
-import { LaboratorioIAPage } from '../pages/LaboratorioIAPage.tsx'
 import { LoginPage } from '../pages/LoginPage.tsx'
 import { MisionesPage } from '../pages/MisionesPage.tsx'
 import { NotFoundPage } from '../pages/NotFoundPage.tsx'
@@ -46,9 +46,7 @@ export const routes: RouteObject[] = [
               <RequireAuth>
                 <Suspense
                   fallback={
-                    <p role="status" className="font-mono text-sm text-fg-muted">
-                      Cargando la misión…
-                    </p>
+                    <LoadingScreen label="Cargando la misión…" />
                   }
                 >
                   <LazyMisionActivaPage />
@@ -80,7 +78,14 @@ export const routes: RouteObject[] = [
               </RequireAuth>
             ),
           },
-          { path: ROUTES.laboratorioIA.slice(1), element: <LaboratorioIAPage /> },
+          {
+            path: ROUTES.laboratorioIA.slice(1),
+            // Carga diferida: las gráficas y demos de IA solo se descargan al abrir la página.
+            lazy: async () => {
+              const { LaboratorioIAPage } = await import('../pages/LaboratorioIAPage.tsx')
+              return { Component: LaboratorioIAPage }
+            },
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

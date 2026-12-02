@@ -28,7 +28,7 @@ class RewardResult:
     xp_awarded: int  # 0 si ya se habia recompensado
     reward_status: Literal["granted", "already_rewarded"]
     base_xp: int  # xp_reward de la mision
-    bonus_xp: int = 0  # reservado para la Fase 7 (siempre 0 ahora)
+    bonus_xp: int = 0  # la bonificacion de la Fase 7 se registra aparte (adaptive_bonus.py)
 
 
 def mission_completion_key(user_id: int, mission_id: str) -> str:
@@ -71,11 +71,14 @@ def xp_total(db: Session, user_id: int) -> int:
     return int(total or 0)
 
 
-def xp_for_attempt(db: Session, attempt_id: str) -> int:
-    """XP entregado por un intento concreto (0 si no hubo recompensa)."""
-    total = db.scalar(
-        select(func.coalesce(func.sum(XpTransaction.amount), 0)).where(
-            XpTransaction.attempt_id == attempt_id
-        )
+def xp_for_attempt(db: Session, attempt_id: str, *, reason: str | None = None) -> int:
+    """XP entregado por un intento concreto (0 si no hubo recompensa).
+
+    Con ``reason`` solo suma ese motivo (p. ej. ``adaptive_bonus``, Fase 7).
+    """
+    query = select(func.coalesce(func.sum(XpTransaction.amount), 0)).where(
+        XpTransaction.attempt_id == attempt_id
     )
-    return int(total or 0)
+    if reason is not None:
+        query = query.where(XpTransaction.reason == reason)
+    return int(db.scalar(query) or 0)

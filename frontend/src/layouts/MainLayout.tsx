@@ -22,7 +22,11 @@ export function MainLayout() {
 
   return (
     <BackendHealthProvider>
-      <div className="min-h-dvh">
+      <div className="relative min-h-dvh">
+        <div className="app-backdrop" aria-hidden="true">
+          <span className="app-backdrop__halo app-backdrop__halo--a" />
+          <span className="app-backdrop__halo app-backdrop__halo--b" />
+        </div>
         <a
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-sm"
@@ -35,7 +39,7 @@ export function MainLayout() {
           <main
             id="contenido"
             tabIndex={-1}
-            className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6 lg:px-10 lg:py-12"
+            className="animate-fade-in mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6 lg:px-10 lg:py-12"
           >
             <Outlet />
           </main>

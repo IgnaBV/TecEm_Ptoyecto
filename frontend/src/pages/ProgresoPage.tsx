@@ -1,9 +1,13 @@
-import { ChartLine, Lock, Trophy } from 'lucide-react'
+import { Award, ChartLine, Gauge, Lock, Sparkles, Target, Trophy } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { AppWindow } from '../components/ui/AppWindow.tsx'
 import { Badge } from '../components/ui/Badge.tsx'
 import { Button } from '../components/ui/Button.tsx'
+import { Callout } from '../components/ui/Callout.tsx'
 import { PageHeader } from '../components/ui/PageHeader.tsx'
+import { SkeletonRegion, SkeletonWindow } from '../components/ui/Skeleton.tsx'
+import { StatTile } from '../components/ui/StatTile.tsx'
+import { AnalyticsSection } from '../features/progress/AnalyticsSection.tsx'
 import {
   formatCount,
   formatDateTime,
@@ -107,22 +111,37 @@ export function ProgresoPage() {
       />
 
       {state.status === 'loading' ? (
-        <p role="status" className="font-mono text-sm text-fg-muted">
-          Cargando tu progreso…
-        </p>
+        <SkeletonRegion label="Cargando tu progreso…" className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((key) => (
+              <SkeletonWindow key={key} lines={1} />
+            ))}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <SkeletonWindow lines={4} />
+            <SkeletonWindow lines={4} />
+          </div>
+        </SkeletonRegion>
       ) : null}
 
       {state.status === 'error' ? (
-        <div role="alert" className="flex flex-col items-start gap-3">
-          <p className="text-sm text-danger">{state.message}</p>
-          <Button variant="secondary" onClick={retry} className="px-3 py-2">
-            Reintentar
-          </Button>
-        </div>
+        <Callout
+          tone="danger"
+          title="No se pudo cargar tu progreso"
+          action={
+            <Button variant="secondary" size="sm" onClick={retry}>
+              Reintentar
+            </Button>
+          }
+        >
+          {state.message}
+        </Callout>
       ) : null}
 
       {state.status === 'ready' ? (
         <>
+          <DashboardKpis overview={state.data.overview} />
+          <AnalyticsSection />
           <div className="grid gap-4 lg:grid-cols-2">
             <LevelPanel overview={state.data.overview} />
             <AchievementsPanel achievements={state.data.achievements} />
@@ -327,5 +346,35 @@ function PerformancePanel({ summary }: { summary: PerformanceSummary }) {
         ))}
       </dl>
     </AppWindow>
+  )
+}
+
+
+/** Indicadores principales con contador animado (Fase 8). */
+function DashboardKpis({ overview }: { overview: ProgressOverview }) {
+  const rate = overview.performance.command_success_rate
+  return (
+    <div className="stagger grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <StatTile label="XP total" value={overview.xp_total} icon={Sparkles} hint={`Nivel ${overview.level.level}`} />
+      <StatTile
+        label="Misiones"
+        value={overview.missions_completed}
+        icon={Target}
+        hint={`de ${overview.missions_total} disponibles`}
+      />
+      <StatTile
+        label="Logros"
+        value={overview.achievements_earned}
+        icon={Award}
+        hint={`de ${overview.achievements_total}`}
+      />
+      <StatTile
+        label="Precisión"
+        value={rate === null ? null : rate * 100}
+        icon={Gauge}
+        format={(value) => `${Math.round(value)} %`}
+        hint="órdenes correctas"
+      />
+    </div>
   )
 }

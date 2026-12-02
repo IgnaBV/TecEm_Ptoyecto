@@ -143,3 +143,40 @@ class AIReport(BaseModel):
 class AIMetricsResponse(BaseModel):
     educational: AIReport
     adaptive: AIReport
+
+
+# ---------------------------------------------------------------------------
+# Laboratorio IA (Fase 8)
+# ---------------------------------------------------------------------------
+class AIDatasetsResponse(BaseModel):
+    """Resumen agregado de los datasets (sin filas ni frases)."""
+
+    educational: dict[str, Any] | None
+    adaptive: dict[str, Any] | None
+
+
+class FeatureDistributionOut(BaseModel):
+    name: str
+    minimum: float
+    p01: float
+    p25: float
+    median: float
+    p75: float
+    p99: float
+    maximum: float
+    mean: float
+
+
+class RealDataCompatibilityOut(BaseModel):
+    students: int
+    students_with_history: int
+    out_of_distribution: dict[str, int]
+    feature_status: dict[str, str]
+    harmonization: list[str]
+
+
+class AdaptiveInsightsResponse(BaseModel):
+    feature_importance: dict[str, float]
+    importance_method: str
+    training_distribution: list[FeatureDistributionOut]
+    compatibility: RealDataCompatibilityOut

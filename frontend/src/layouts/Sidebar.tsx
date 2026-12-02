@@ -25,7 +25,7 @@ export function Sidebar({ id, open, onClose }: SidebarProps) {
       <aside
         id={id}
         aria-label="Navegación principal"
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-line bg-surface p-4 transition-[translate,visibility] duration-200 ease-out lg:visible lg:top-16 lg:z-10 lg:translate-x-0 lg:border-r-0 lg:pr-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col border-r border-line bg-surface/80 p-4 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none transition-[translate,visibility] duration-200 ease-out lg:visible lg:top-16 lg:z-10 lg:translate-x-0 lg:border-r-0 lg:pr-0 ${
           open ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
@@ -71,7 +71,7 @@ export function Sidebar({ id, open, onClose }: SidebarProps) {
           </nav>
         </AppWindow>
 
-        <p className="mt-auto px-1 pt-4 font-mono text-[11px] text-fg-muted">fase_1 · base del proyecto</p>
+        <p className="mt-auto px-1 pt-4 font-mono text-[11px] text-fg-muted">rootquest v1.0 · fases 1–10</p>
       </aside>
     </>
   )

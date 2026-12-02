@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.models.mission import Mission, MissionAttempt
@@ -161,3 +161,16 @@ def performance_view(
         next_mission_id=next_mission_id(db, user_id),
     )
     return summary, report
+
+
+def select_completed_for(user_id: int, mission_id: str) -> Select[tuple[str]]:
+    """Consulta: id de un intento completado de ``mission_id`` (para saber si ya se hizo)."""
+    return (
+        select(MissionAttempt.id)
+        .where(
+            MissionAttempt.user_id == user_id,
+            MissionAttempt.mission_id == mission_id,
+            MissionAttempt.status == "completed",
+        )
+        .limit(1)
+    )

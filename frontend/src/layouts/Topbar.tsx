@@ -13,7 +13,7 @@ interface TopbarProps {
 /** Cabecera superior: logo, estado del backend y, en tablet/móvil, botón del menú. */
 export function Topbar({ controlsId, menuOpen, onOpenMenu }: TopbarProps) {
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 glass-strong border-b px-4 sm:px-6">
       <button
         type="button"
         onClick={onOpenMenu}

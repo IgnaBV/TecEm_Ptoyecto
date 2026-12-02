@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { Button } from '../components/ui/Button.tsx'
+import { LoadingScreen } from '../components/ui/LoadingScreen.tsx'
 import { useAuth } from '../hooks/useAuth.ts'
 import { loginPathFor } from './nextPath.ts'
 
@@ -10,18 +11,14 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation()
 
   if (auth.status === 'loading') {
-    return (
-      <p role="status" className="font-mono text-sm text-fg-muted">
-        Comprobando tu sesión…
-      </p>
-    )
+    return <LoadingScreen label="Comprobando tu sesión…" />
   }
 
   if (auth.status === 'error') {
     return (
-      <div role="alert" className="flex flex-col items-start gap-3">
+      <div role="alert" className="glass flex flex-col items-start gap-3 rounded-window border border-danger/40 p-4">
         <p className="text-sm text-danger">{auth.error}</p>
-        <Button variant="secondary" onClick={auth.retry} className="px-3 py-2">
+        <Button variant="secondary" size="sm" onClick={auth.retry}>
           Reintentar
         </Button>
       </div>

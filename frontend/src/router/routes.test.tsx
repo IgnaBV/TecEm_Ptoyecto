@@ -40,8 +40,10 @@ describe('router', () => {
     expect(screen.getByRole('heading', { name: 'Estado del backend' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Explorar misiones/ })).toHaveAttribute('href', '/misiones')
     expect(screen.getByRole('link', { name: /Abrir el laboratorio/ })).toHaveAttribute('href', '/laboratorio')
-    expect(screen.getByText('Plan para una fase posterior')).toBeInTheDocument()
+    expect(screen.queryByText(/Fase 1/)).toBeNull()
+    expect(screen.getByRole('heading', { level: 2, name: 'Así funciona cada misión' })).toBeInTheDocument()
     expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.getByRole('heading', { level: 3, name: 'Ranking adaptativo' })).toBeInTheDocument()
   })
 
   it('comparte una única petición de health entre la cabecera y la Home', async () => {
@@ -58,13 +60,12 @@ describe('router', () => {
   })
 
   it.each([
-    ['/ranking', 'Ranking', 'ranking.exe'],
-    ['/laboratorio-ia', 'Laboratorio IA', 'laboratorio_ia.exe'],
-  ])('renderiza %s como ventana provisional', async (path, title, process) => {
+    ['/ranking', 'Ranking'],
+    ['/laboratorio-ia', 'Laboratorio IA'],
+  ])('renderiza %s como página real (ya no es un placeholder)', async (path, title) => {
     renderAt(path)
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: title })).toHaveTextContent(process)
-    expect(screen.getByText('Disponible en una fase posterior')).toBeInTheDocument()
+    expect(screen.queryByText('Disponible en una fase posterior')).toBeNull()
   })
 
   it('renderiza /misiones con el catálogo real (no es un placeholder)', async () => {

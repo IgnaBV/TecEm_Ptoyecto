@@ -24,6 +24,7 @@ from app.schemas.missions import (
     MissionExecuteResponse,
     ValidationResponse,
 )
+from app.services.ai.registry import AIModelRegistry, get_ai_registry
 from app.services.missions import lifecycle, presenter
 from app.services.missions.lifecycle import MissionError
 
@@ -97,9 +98,18 @@ def execute_attempt_command(
     responses={409: {"description": "attempt_not_active"}},
     summary="Comprueba los objetivos y completa la misión si se cumplen",
 )
-def validate_attempt(attempt_id: str, auth: CsrfAuth, db: DbDep, settings: SettingsDep) -> ValidationResponse:
+def validate_attempt(
+    attempt_id: str,
+    auth: CsrfAuth,
+    db: DbDep,
+    settings: SettingsDep,
+    registry: Annotated[AIModelRegistry, Depends(get_ai_registry)],
+) -> ValidationResponse:
+    predictor = registry.adaptive.predictor if registry.adaptive.available else None
     try:
-        outcome = lifecycle.validate(db, auth.user.id, attempt_id, settings)
+        outcome = lifecycle.validate(
+            db, auth.user.id, attempt_id, settings, adaptive_predictor=predictor
+        )
     except MissionError as exc:
         raise _http_error(exc) from exc
     return presenter.validation_response(db, auth.user.id, outcome)

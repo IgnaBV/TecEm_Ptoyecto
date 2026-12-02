@@ -7,11 +7,14 @@ app/schemas/ai.py. Ninguna peticion entrena modelos.
 from typing import Annotated, NoReturn
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.schemas.ai import (
+    AdaptiveInsightsResponse,
     AdaptivePredictRequest,
     AdaptivePredictResponse,
+    AIDatasetsResponse,
     AIMetricsResponse,
     AIStatusResponse,
     EducationalPredictRequest,
@@ -23,6 +26,8 @@ from app.services.ai.errors import (
     ModelUnavailableError,
     PredictionInputError,
 )
+from app.database.session import get_db
+from app.services.ai.insights_service import adaptive_insights, datasets_summary
 from app.services.ai.inference_service import predict_adaptive, predict_educational
 from app.services.ai.metrics_service import get_ai_metrics
 from app.services.ai.registry import AIModelRegistry, get_ai_registry
@@ -88,3 +93,24 @@ def adaptive_predict(
 @router.get("/metrics", response_model=AIMetricsResponse, summary="Reportes de entrenamiento")
 def ai_metrics(settings: Annotated[Settings, Depends(get_settings)]) -> AIMetricsResponse:
     return get_ai_metrics(settings.ml_reports_path)
+
+
+@router.get(
+    "/datasets",
+    response_model=AIDatasetsResponse,
+    summary="Resumen de los datasets de ambos modelos (Fase 8)",
+)
+def ai_datasets(settings: Annotated[Settings, Depends(get_settings)]) -> AIDatasetsResponse:
+    return AIDatasetsResponse(**datasets_summary(settings.ml_reports_path))
+
+
+@router.get(
+    "/adaptive/insights",
+    response_model=AdaptiveInsightsResponse,
+    summary="Importancia de features, distribución de entrenamiento y compatibilidad de datos reales",
+)
+def ai_adaptive_insights(
+    settings: Annotated[Settings, Depends(get_settings)],
+    db: Annotated[Session, Depends(get_db)],
+) -> AdaptiveInsightsResponse:
+    return AdaptiveInsightsResponse(**adaptive_insights(db, settings.ml_reports_path))

@@ -305,6 +305,7 @@ def test_in_memory_database_has_no_backup() -> None:
 # Fase 6: migracion 0003_missions (docs/CONTRACT_PHASE6.md §1 y §2.6)
 # ---------------------------------------------------------------------------
 PHASE6_TABLES = {
+    "adaptive_rewards",
     "missions",
     "mission_attempts",
     "mission_help_events",
@@ -355,10 +356,10 @@ def test_upgrade_from_0002_keeps_lab_rows_and_marks_them_as_lab(tmp_path: Path, 
     migrations.ensure_schema(engine)
 
     assert _snapshot(engine) == before
-    assert migrations.current_revision(engine) == migrations.head_revision() == "0003_missions"
+    assert migrations.current_revision(engine) == migrations.head_revision() == "0004_ranking_adaptive"
     assert "kind" in _lab_columns(engine)
     assert _kinds(engine) == ["lab"]
-    assert any("pre-0003_missions" in backup.name for backup in _backups(db_path))
+    assert any("pre-0004_ranking_adaptive" in backup.name for backup in _backups(db_path))
     _assert_foreign_keys_clean(engine)
 
 
@@ -400,7 +401,8 @@ def test_downgrade_to_0002_refuses_when_mission_environments_exist(tmp_path: Pat
     with pytest.raises(RuntimeError, match="entorno"):
         migrations.downgrade_schema(engine, "0002_users_auth")
 
-    # Nada cambia: sigue en head, con la columna kind y con las tablas de la fase 6.
+    # El paso 0004 -> 0003 no pierde nada (no hay bonificaciones) y se aplica; el de 0003 se
+    # niega: la base queda valida en 0003, con la columna kind y con las tablas de la fase 6.
     assert migrations.current_revision(engine) == "0003_missions"
     assert "kind" in _lab_columns(engine)
     assert "missions" in migrations._user_tables(engine)
@@ -417,7 +419,8 @@ def test_downgrade_to_0002_removes_phase6_tables_and_keeps_lab_rows(tmp_path: Pa
 
     assert migrations.current_revision(engine) == "0002_users_auth"
     assert not ({"missions", "mission_attempts", "mission_help_events", "xp_transactions",
-                 "achievements", "user_achievements"} & migrations._user_tables(engine))
+                 "achievements", "user_achievements", "adaptive_rewards"}
+                & migrations._user_tables(engine))
     assert "kind" not in _lab_columns(engine)
     assert _snapshot(engine) == before
     _assert_foreign_keys_clean(engine)
@@ -478,3 +481,87 @@ def _describe_phase6(engine: Engine) -> dict[str, dict[str, object]]:
                 ),
             }
     return described
+
+
+
+# ---------------------------------------------------------------------------
+# Fase 7: migracion 0004_ranking_adaptive (docs/CONTRACT_PHASE7.md §3)
+# ---------------------------------------------------------------------------
+def _insert_mission_and_attempt(connection: Connection) -> None:
+    connection.exec_driver_sql(
+        "INSERT INTO missions (id, chapter, position, title, summary, difficulty, xp_reward, "
+        "available, catalog_version, updated_at) VALUES ('m1', 1, 1, 'M', 'S', 1, 100, 1, 1, ?)",
+        (NOW,),
+    )
+    connection.exec_driver_sql(
+        "INSERT INTO mission_attempts (id, user_id, mission_id, status, attempt_number, is_replay, "
+        "started_at, last_activity_at, objectives_total) VALUES ('a1', 1, 'm1', 'completed', 1, 0, ?, ?, 1)",
+        (NOW, NOW),
+    )
+
+
+def _insert_xp(connection: Connection, reason: str, key: str) -> None:
+    connection.exec_driver_sql(
+        "INSERT INTO xp_transactions (user_id, mission_id, attempt_id, amount, reason, operation_key, "
+        "created_at) VALUES (1, 'm1', 'a1', 10, ?, ?, ?)",
+        (reason, key, NOW),
+    )
+
+
+def test_upgrade_from_0003_keeps_xp_and_allows_adaptive_bonus(tmp_path: Path, make_engine) -> None:
+    engine = make_engine(tmp_path / "from0003.db")
+    command.upgrade(migrations.alembic_config(engine), "0003_missions")
+    with engine.begin() as connection:
+        _insert_user(connection)
+        _insert_mission_and_attempt(connection)
+        _insert_xp(connection, "mission_completion", "mission_completion:1:m1")
+        with pytest.raises(IntegrityError):
+            with connection.begin_nested():
+                _insert_xp(connection, "adaptive_bonus", "adaptive_bonus:1:m1")
+
+    migrations.ensure_schema(engine)
+
+    assert migrations.current_revision(engine) == "0004_ranking_adaptive"
+    with engine.begin() as connection:
+        _insert_xp(connection, "adaptive_bonus", "adaptive_bonus:1:m1")
+        rows = connection.exec_driver_sql(
+            "SELECT reason, amount FROM xp_transactions ORDER BY id"
+        ).fetchall()
+        with pytest.raises(IntegrityError):
+            with connection.begin_nested():
+                _insert_xp(connection, "otro_motivo", "x:1:m1")
+    assert [tuple(row) for row in rows] == [("mission_completion", 10), ("adaptive_bonus", 10)]
+    assert "adaptive_rewards" in migrations._user_tables(engine)
+    _assert_foreign_keys_clean(engine)
+
+
+def test_downgrade_to_0003_refuses_when_bonuses_exist(tmp_path: Path, make_engine) -> None:
+    engine = make_engine(tmp_path / "refuse0004.db")
+    migrations.ensure_schema(engine)
+    with engine.begin() as connection:
+        _insert_user(connection)
+        _insert_mission_and_attempt(connection)
+        _insert_xp(connection, "adaptive_bonus", "adaptive_bonus:1:m1")
+
+    with pytest.raises(RuntimeError, match="bonificacion"):
+        migrations.downgrade_schema(engine, "0003_missions")
+    assert migrations.current_revision(engine) == "0004_ranking_adaptive"
+
+
+def test_downgrade_to_0003_without_bonuses_and_back(tmp_path: Path, make_engine) -> None:
+    engine = make_engine(tmp_path / "down0003.db")
+    migrations.ensure_schema(engine)
+    with engine.begin() as connection:
+        _insert_user(connection)
+        _insert_mission_and_attempt(connection)
+        _insert_xp(connection, "mission_completion", "mission_completion:1:m1")
+
+    migrations.downgrade_schema(engine, "0003_missions")
+    assert migrations.current_revision(engine) == "0003_missions"
+    assert "adaptive_rewards" not in migrations._user_tables(engine)
+
+    migrations.ensure_schema(engine)
+    assert migrations.current_revision(engine) == migrations.head_revision()
+    with engine.connect() as connection:
+        count = connection.exec_driver_sql("SELECT COUNT(*) FROM xp_transactions").scalar_one()
+    assert count == 1

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.models.adaptive import AdaptiveReward
 from app.models.lab import LabSession
 from app.models.mission import Mission, MissionAttempt
 from app.schemas.missions import (
@@ -21,6 +22,7 @@ from app.schemas.missions import (
     AttemptView,
     ChapterOut,
     CatalogProgressOut,
+    AdaptiveBonusOut,
     CompletionSummaryOut,
     HintResponse,
     HintRevealedOut,
@@ -240,6 +242,9 @@ def validation_response(
         summary = CompletionSummaryOut(
             xp_awarded=data.xp_awarded,
             reward_status=data.reward_status,  # type: ignore[arg-type]
+            base_xp=data.base_xp,
+            bonus_xp=data.bonus_xp,
+            adaptive_bonus=adaptive_bonus_out(db, outcome.attempt.id),
             xp_total=data.xp_total,
             level=LevelInfoOut(**asdict(data.level)),
             level_up=data.level_up,
@@ -266,4 +271,26 @@ def hint_response(outcome: lifecycle.HintOutcome) -> HintResponse:
     return HintResponse(
         hints_revealed=[HintRevealedOut(level=level, text=text) for level, text in outcome.revealed],
         hints_total=outcome.total,
+    )
+
+
+def adaptive_bonus_out(db: Session, attempt_id: str) -> AdaptiveBonusOut | None:
+    """Decision de bonificacion registrada para el intento (None si no la hubo)."""
+    row = db.scalar(select(AdaptiveReward).where(AdaptiveReward.attempt_id == attempt_id))
+    if row is None:
+        return None
+    components = row.components or {}
+    return AdaptiveBonusOut(
+        status=row.status,  # type: ignore[arg-type]
+        bonus_xp=row.bonus_xp,
+        predicted_attempts=row.predicted_attempts,
+        source=str(components.get("source", "none")),
+        difficulty_pct=float(components.get("difficulty_pct", 0.0)),
+        catch_up_pct=float(components.get("catch_up_pct", 0.0)),
+        performance_pct=float(components.get("performance_pct", 0.0)),
+        total_pct=float(components.get("total_pct", 0.0)),
+        ranking_position=row.ranking_position,
+        ranking_total=row.ranking_total,
+        model_version=row.model_version,
+        policy_version=row.policy_version,
     )

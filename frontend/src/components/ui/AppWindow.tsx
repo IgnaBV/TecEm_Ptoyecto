@@ -15,11 +15,14 @@ interface AppWindowProps {
   titleExtra?: ReactNode
   className?: string
   bodyClassName?: string
+  /** Brillo de acento y ligera elevación al pasar el ratón (tarjetas interactivas). */
+  interactive?: boolean
 }
 
 /**
  * Ventana de "aplicación de escritorio": barra de título con nombre en mono
  * y controles decorativos `_ □ ×` (no interactivos, ocultos a lectores de pantalla).
+ * Fase 10: superficie de vidrio (translúcida con desenfoque) y entrada animada.
  */
 export function AppWindow({
   title,
@@ -29,14 +32,17 @@ export function AppWindow({
   titleExtra,
   className = '',
   bodyClassName = 'p-5 sm:p-6',
+  interactive = false,
 }: AppWindowProps) {
   const titleId = useId()
   return (
     <Tag
       aria-labelledby={labelledBy ?? titleId}
-      className={`overflow-hidden rounded-window border border-line bg-surface-raised shadow-lg shadow-black/30 ${className}`}
+      className={`glass animate-fade-up overflow-hidden rounded-window border shadow-xl shadow-black/30 transition-[box-shadow,border-color,translate] duration-300 ${
+        interactive ? 'hover:-translate-y-0.5 hover:border-accent/40 hover:glow-accent' : ''
+      } ${className}`}
     >
-      <div className="flex h-9 items-center justify-between gap-3 border-b border-line bg-surface-raised px-3">
+      <div className="glass-strong flex h-9 items-center justify-between gap-3 border-b px-3">
         <span id={titleId} className="truncate font-mono text-xs text-fg-muted">
           {title}
         </span>

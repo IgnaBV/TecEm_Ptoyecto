@@ -15,6 +15,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy import func, select, update
@@ -33,9 +34,10 @@ from app.services.missions.catalog import MissionSpec, get_mission
 from app.services.missions.environment import build_mission_filesystem
 from app.services.missions.evaluator import ObjectiveResult, evaluate_objectives, load_snapshot
 from app.services.missions.rate_limit import get_start_rate_limiter
-from app.services.progress import achievements, adaptive_features, rewards
+from app.services.progress import achievements, adaptive_bonus, adaptive_features, rewards
 from app.services.progress.achievements_catalog import AchievementSpec
 from app.services.progress.levels import LevelInfo, level_for
+from app.services.ranking.leaderboard import snapshot_for
 
 HINT_LEVELS_TOTAL = 3
 HINT_KIND = "hint"
@@ -107,6 +109,9 @@ class ExecuteOutcome:
 class CompletionData:
     xp_awarded: int
     reward_status: str
+    base_xp: int
+    bonus_xp: int
+    bonus: adaptive_bonus.BonusBreakdown | None
     xp_total: int
     level: LevelInfo
     level_up: bool
@@ -451,7 +456,9 @@ def execute(db: Session, user_id: int, attempt_id: str, command: str, settings: 
 # ---------------------------------------------------------------------------
 def _xp_before_attempt(db: Session, user_id: int, attempt_id: str) -> int:
     """XP que tenia el estudiante justo antes de la recompensa de ``attempt_id``."""
-    entry_id = db.scalar(select(XpTransaction.id).where(XpTransaction.attempt_id == attempt_id))
+    entry_id = db.scalar(
+        select(func.min(XpTransaction.id)).where(XpTransaction.attempt_id == attempt_id)
+    )
     if entry_id is None:
         return rewards.xp_total(db, user_id)
     total = db.scalar(
@@ -465,11 +472,15 @@ def _xp_before_attempt(db: Session, user_id: int, attempt_id: str) -> int:
 def _completed_outcome(db: Session, user_id: int, attempt: MissionAttempt, spec: MissionSpec) -> ValidateOutcome:
     """Resumen de un intento ya completado, reconstruido desde la base de datos."""
     xp_awarded = rewards.xp_for_attempt(db, attempt.id)
+    bonus_xp = rewards.xp_for_attempt(db, attempt.id, reason=adaptive_bonus.REASON_ADAPTIVE_BONUS)
     xp_total = rewards.xp_total(db, user_id)
     before, after = level_for(_xp_before_attempt(db, user_id, attempt.id)), level_for(xp_total)
     summary = CompletionData(
         xp_awarded=xp_awarded,
         reward_status="granted" if xp_awarded > 0 else "already_rewarded",
+        base_xp=xp_awarded - bonus_xp,
+        bonus_xp=bonus_xp,
+        bonus=None,
         xp_total=xp_total,
         level=after,
         level_up=after.level > before.level,
@@ -491,8 +502,19 @@ def _completed_outcome(db: Session, user_id: int, attempt: MissionAttempt, spec:
     )
 
 
-def validate(db: Session, user_id: int, attempt_id: str, settings: Settings) -> ValidateOutcome:
-    """Comprueba los objetivos y, si se cumplen, completa el intento de forma atomica."""
+def validate(
+    db: Session,
+    user_id: int,
+    attempt_id: str,
+    settings: Settings,
+    *,
+    adaptive_predictor: Any | None = None,
+) -> ValidateOutcome:
+    """Comprueba los objetivos y, si se cumplen, completa el intento de forma atomica.
+
+    ``adaptive_predictor`` es el predictor adaptativo cargado (o None): con el se calcula
+    la bonificacion de la Fase 7 en la primera compleccion de cada mision.
+    """
     limits = _limits(settings)
     attempt = get_attempt(db, user_id, attempt_id, settings)
     spec = _spec_or_raise(attempt.mission_id)
@@ -524,6 +546,8 @@ def validate(db: Session, user_id: int, attempt_id: str, settings: Settings) -> 
         )
 
     now = utc_now()
+    # Posicion en el ranking ANTES de sumar la XP de esta mision (politica de la Fase 7).
+    ranking = snapshot_for(db, user_id)
     try:
         xp_before = rewards.xp_total(db, user_id)
         # El UPDATE condicional es el punto de exclusion: solo una peticion lo gana.
@@ -547,6 +571,11 @@ def validate(db: Session, user_id: int, attempt_id: str, settings: Settings) -> 
             raise AttemptNotActiveError()
         completed_attempt = _reload(db, attempt.id)
         reward = rewards.grant_mission_completion(db, completed_attempt, now)
+        bonus: adaptive_bonus.BonusBreakdown | None = None
+        if reward.reward_status == "granted":
+            bonus = adaptive_bonus.award(
+                db, completed_attempt, ranking=ranking, predictor=adaptive_predictor, now=now
+            )
         unlocked = achievements.evaluate_on_completion(db, completed_attempt, now)
         _archive_environment(db, completed_attempt.lab_session_id, now)
         xp_total = rewards.xp_total(db, user_id)
@@ -556,9 +585,13 @@ def validate(db: Session, user_id: int, attempt_id: str, settings: Settings) -> 
         raise
 
     before, after = level_for(xp_before), level_for(xp_total)
+    bonus_xp = bonus.bonus_xp if bonus is not None else 0
     summary = CompletionData(
-        xp_awarded=reward.xp_awarded,
+        xp_awarded=reward.xp_awarded + bonus_xp,
         reward_status=reward.reward_status,
+        base_xp=reward.xp_awarded,
+        bonus_xp=bonus_xp,
+        bonus=bonus,
         xp_total=xp_total,
         level=after,
         level_up=after.level > before.level,
