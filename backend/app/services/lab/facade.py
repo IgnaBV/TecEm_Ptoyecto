@@ -57,7 +57,7 @@ def _environment(lab_session: LabSession) -> LabEnvironment:
     """Tipo de entorno: sin dueno es invitado; con dueno, 'mission' o 'personal' segun kind."""
     if lab_session.user_id is None:
         return "guest"
-    return "mission" if lab_session.kind == "mission" else "personal"
+    return "mission" if lab_session.kind in ("mission", "challenge") else "personal"
 
 
 def session_state(db: Session, lab_session: LabSession, limits: LabLimits) -> LabSessionState:

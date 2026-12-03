@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     ai,
     auth,
+    classroom,
     health,
     lab,
     lab_personal,
@@ -26,3 +27,4 @@ api_router.include_router(tutor.router)
 api_router.include_router(missions.router)
 api_router.include_router(progress.router)
 api_router.include_router(ranking.router)
+api_router.include_router(classroom.router)

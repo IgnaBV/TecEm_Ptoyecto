@@ -18,7 +18,7 @@ from app.database.session import _build_engine
 
 NOW = datetime(2026, 12, 1, 10, 0, 0, tzinfo=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 PREVIOUS = "0004_ranking_adaptive"
-HEAD = "0006_assistance_levels"
+HEAD = "0007_classes_challenges"
 
 
 @pytest.fixture

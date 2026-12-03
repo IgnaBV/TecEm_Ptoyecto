@@ -42,7 +42,7 @@ class LabSession(Base):
 
     __tablename__ = "lab_sessions"
     __table_args__ = (
-        CheckConstraint("kind IN ('lab', 'mission')", name="ck_lab_sessions_kind"),
+        CheckConstraint("kind IN ('lab', 'mission', 'challenge')", name="ck_lab_sessions_kind"),
         # Un unico laboratorio personal activo por estudiante; los entornos de mision no cuentan (§1).
         Index(
             "uq_lab_sessions_active_user",

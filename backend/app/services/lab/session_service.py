@@ -167,7 +167,7 @@ def purge_expired_sessions(db: Session, limits: LabLimits) -> int:
 
 # Constructor del entorno inicial: recibe la sesion ya creada y devuelve su VFS cargado.
 EnvironmentBuilder = Callable[[Session, str, LabLimits], VirtualFileSystem]
-LabKind = Literal["lab", "mission"]
+LabKind = Literal["lab", "mission", "challenge"]
 
 
 def _new_lab_session(

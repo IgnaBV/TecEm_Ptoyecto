@@ -32,8 +32,15 @@ def run_migrations_online() -> None:
             connection=connection,
             target_metadata=target_metadata,
             render_as_batch=True,
+            # SQLite si admite DDL transaccional; sin esto Alembic confirma tras cada revision.
+            transactional_ddl=True if is_sqlite else None,
         )
         with context.begin_transaction():
+            if is_sqlite:
+                # pysqlite no abre transaccion hasta la primera sentencia DML: sin este BEGIN
+                # el DDL se confirma solo y una bajada encadenada que falla a mitad (p. ej.
+                # 0007 baja y 0006 se niega) dejaria la base en una revision intermedia.
+                connection.exec_driver_sql("BEGIN")
             context.run_migrations()
         if is_sqlite:
             connection.exec_driver_sql("PRAGMA foreign_keys=ON")

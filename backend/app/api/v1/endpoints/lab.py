@@ -86,7 +86,7 @@ def _http_error(exc: LabSessionError) -> HTTPException:
 
 def _reject_mission_environment(lab_session: LabSession) -> None:
     """Los entornos de mision solo se gobiernan desde los endpoints de la mision."""
-    if lab_session.kind == "mission":
+    if lab_session.kind in ("mission", "challenge"):
         raise _http_error(MissionEnvironmentError())
 
 

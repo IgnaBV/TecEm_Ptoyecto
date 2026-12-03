@@ -356,10 +356,10 @@ def test_upgrade_from_0002_keeps_lab_rows_and_marks_them_as_lab(tmp_path: Path, 
     migrations.ensure_schema(engine)
 
     assert _snapshot(engine) == before
-    assert migrations.current_revision(engine) == migrations.head_revision() == "0006_assistance_levels"
+    assert migrations.current_revision(engine) == migrations.head_revision() == "0007_classes_challenges"
     assert "kind" in _lab_columns(engine)
     assert _kinds(engine) == ["lab"]
-    assert any("pre-0006_assistance_levels" in backup.name for backup in _backups(db_path))
+    assert any("pre-0007_classes_challenges" in backup.name for backup in _backups(db_path))
     _assert_foreign_keys_clean(engine)
 
 
@@ -401,9 +401,9 @@ def test_downgrade_to_0002_refuses_when_mission_environments_exist(tmp_path: Pat
     with pytest.raises(RuntimeError, match="entorno"):
         migrations.downgrade_schema(engine, "0002_users_auth")
 
-    # El paso 0004 -> 0003 no pierde nada (no hay bonificaciones) y se aplica; el de 0003 se
-    # niega: la base queda valida en 0003, con la columna kind y con las tablas de la fase 6.
-    assert migrations.current_revision(engine) == "0003_missions"
+    # La bajada encadenada es una sola transaccion (alembic/env.py): cuando 0003 se niega se
+    # deshacen tambien los pasos ya aplicados y la base sigue en head, sin perder nada.
+    assert migrations.current_revision(engine) == migrations.head_revision()
     assert "kind" in _lab_columns(engine)
     assert "missions" in migrations._user_tables(engine)
 
@@ -521,7 +521,7 @@ def test_upgrade_from_0003_keeps_xp_and_allows_adaptive_bonus(tmp_path: Path, ma
 
     migrations.ensure_schema(engine)
 
-    assert migrations.current_revision(engine) == migrations.head_revision() == "0006_assistance_levels"
+    assert migrations.current_revision(engine) == migrations.head_revision() == "0007_classes_challenges"
     with engine.begin() as connection:
         _insert_xp(connection, "adaptive_bonus", "adaptive_bonus:1:m1")
         rows = connection.exec_driver_sql(
@@ -545,7 +545,8 @@ def test_downgrade_to_0003_refuses_when_bonuses_exist(tmp_path: Path, make_engin
 
     with pytest.raises(RuntimeError, match="bonificacion"):
         migrations.downgrade_schema(engine, "0003_missions")
-    assert migrations.current_revision(engine) == "0004_ranking_adaptive"
+    # Atomica: los pasos 0007..0005 aplicados antes de la negativa se deshacen.
+    assert migrations.current_revision(engine) == migrations.head_revision()
 
 
 def test_downgrade_to_0003_without_bonuses_and_back(tmp_path: Path, make_engine) -> None:

@@ -21,6 +21,7 @@ from app.schemas.tutor import (
 from app.api.v1.endpoints.lab import AuthorizedSession, DbDep, LimitsDep
 from app.models.lab import LabSession
 from app.services.ai.registry import AIModelRegistry, get_ai_registry
+from app.services.classroom import attempts as challenge_attempts
 from app.services.missions.lifecycle import AttemptNotActiveError
 from app.services.progress.help_events import HelpKind, claim_assistance, record_help
 from app.services.tutor.assistance import PendingClaim
@@ -42,13 +43,34 @@ RegistryDep = Annotated[AIModelRegistry, Depends(get_ai_registry)]
 LimiterDep = Annotated[TutorRateLimiter, Depends(get_rate_limiter)]
 
 
-def get_tutor_service(lab_session: AuthorizedSession) -> TutorService:
-    """Politica elegida por el tipo de entorno autorizado (nunca por la peticion)."""
+_TUTOR_DISABLED = {
+    "code": "tutor_disabled",
+    "message": "El docente desactivó el tutor en este reto.",
+}
+
+
+def get_tutor_service(lab_session: AuthorizedSession, db: DbDep) -> TutorService:
+    """Politica elegida por el tipo de entorno autorizado (nunca por la peticion).
+
+    En un reto de clase la fija el docente (CONTRACT_PHASE8_X §7): ``off`` rechaza con
+    403, ``conceptual`` usa la politica de mision y ``full`` la del laboratorio libre.
+    """
+    if lab_session.kind == "challenge":
+        mode = challenge_attempts.tutor_mode(db, lab_session)
+        if mode == "off":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=_TUTOR_DISABLED)
+        return TutorService(FREE_POLICY if mode == "full" else MISSION_POLICY)
     return TutorService(policy_for(lab_session))
 
 
 def policy_for(lab_session: LabSession) -> TutorPolicy:
-    return MISSION_POLICY if lab_session.kind == "mission" else FREE_POLICY
+    return MISSION_POLICY if lab_session.kind in ("mission", "challenge") else FREE_POLICY
+
+
+def _record_challenge_use(db: Session, lab_session: LabSession) -> None:
+    """Cuenta la consulta en el intento del reto (analitica del docente y bono de autonomia)."""
+    if lab_session.kind == "challenge":
+        challenge_attempts.record_tutor_use(db, lab_session)
 
 
 ServiceDep = Annotated[TutorService, Depends(get_tutor_service)]
@@ -137,6 +159,7 @@ def tutor_message(
         _enforce_rate_limit(limiter, lab_session.id, settings)
         response = service.answer_topic(db, lab_session, limits, payload.topic, config)  # type: ignore[arg-type]
         record_help(db, lab_session, "tutor_topic")
+        _record_challenge_use(db, lab_session)
         return response
     if len(payload.message) > settings.TUTOR_MAX_MESSAGE_LENGTH:
         raise _message_too_long(payload.message, settings.TUTOR_MAX_MESSAGE_LENGTH)
@@ -145,6 +168,7 @@ def tutor_message(
         db, lab_session, limits, payload.message, registry, config,
         accept_assistance=payload.accept_assistance,
     )
+    _record_challenge_use(db, lab_session)
     if outcome.claim is not None:
         _register_claim(db, outcome.claim)
         return outcome.response
@@ -183,6 +207,7 @@ def tutor_explain_error(
     if outcome.claim is not None:
         _register_claim(db, outcome.claim)
     record_help(db, lab_session, "tutor_explain_error")
+    _record_challenge_use(db, lab_session)
     return outcome.response
 
 

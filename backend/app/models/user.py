@@ -11,13 +11,13 @@ from app.database.session import Base
 
 
 class User(Base):
-    """Cuenta de estudiante. La contrasena solo se guarda como hash Argon2id."""
+    """Cuenta de usuario (estudiante, docente o administrador). La contrasena solo se guarda como hash Argon2id."""
 
     __tablename__ = "users"
     __table_args__ = (
         UniqueConstraint("username", name="uq_users_username"),
         UniqueConstraint("email", name="uq_users_email"),
-        CheckConstraint("role IN ('STUDENT', 'ADMIN')", name="ck_users_role"),
+        CheckConstraint("role IN ('STUDENT', 'TEACHER', 'ADMIN')", name="ck_users_role"),
         CheckConstraint("status IN ('ACTIVE', 'DISABLED')", name="ck_users_status"),
     )
 
