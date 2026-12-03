@@ -88,6 +88,42 @@ export interface AttemptStats {
   hints_used: number
 }
 
+/** Estados de la bonificación por autonomía (contrato Fase 6.1 §3.4). El backend decide el orden. */
+export const AUTONOMY_STATES = [
+  'available',
+  'in_progress',
+  'too_many_errors',
+  'assisted',
+  'unavailable',
+  'earned',
+  'not_earned',
+  'replay',
+] as const
+export type AutonomyState = (typeof AUTONOMY_STATES)[number]
+
+/** Bonificación por autonomía (+5 %) de un intento: `AutonomyOut` del backend (contrato Fase 6.1 §3.4). */
+export interface AttemptAutonomy {
+  state: AutonomyState
+  /** `true` mientras no se haya usado ayuda sobre la misión (pistas o tutor). */
+  eligible: boolean
+  assisted: boolean
+  /** Errores de la misión (`mission_errors`). */
+  errors: number
+  error_budget: number
+  /** Órdenes evaluadas de la misión (`mission_commands`). Descriptivo. */
+  commands_evaluated: number
+  bonus_pct: number
+  /** `true` si el predictor adaptativo está cargado. */
+  policy_active: boolean
+}
+
+/** Nivel de una pista del catálogo: 1 orientación, 2 comando, 3 sintaxis (contrato Fase 6.1 §2). */
+export const HINT_LEVEL_LABELS: Readonly<Record<number, string>> = {
+  1: 'Orientación',
+  2: 'Comando',
+  3: 'Sintaxis',
+}
+
 /** Intento de misión tal como lo devuelve el backend. */
 export interface AttemptView {
   attempt_id: string
@@ -106,6 +142,7 @@ export interface AttemptView {
   hints_revealed: HintRevealed[]
   hints_total: number
   stats: AttemptStats
+  autonomy: AttemptAutonomy
 }
 
 /** GET /missions/active */

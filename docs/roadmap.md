@@ -211,6 +211,23 @@ Contrato: [CONTRACT_PHASE6.md](CONTRACT_PHASE6.md). Informe: [informe-fase-6.md]
 - El tutor en modo misión se decide en el backend.
 - La demostración de 22 pasos se verificó con el backend y el frontend reales.
 
+## Fase 6.1: Tutor consciente de misiones y bonificación por autonomía **[COMPLETADA]**
+
+**Objetivos**:
+- El tutor conoce la misión activa: sus objetivos pendientes, el sistema de archivos y los errores del estudiante.
+- Distingue tres tipos de consulta, usando reglas deterministas junto con el clasificador existente:
+  - conceptual, que no tiene coste;
+  - contextual;
+  - petición de solución.
+- Pistas progresivas en tres niveles por objetivo (orientación, comando y sintaxis), sin dar nunca la orden completa.
+- Antes de cualquier ayuda que haga perder el +5 % de autonomía se pide una confirmación. La XP base nunca cambia.
+- La elegibilidad es por misión y no se recupera reiniciando ni abandonando. Se usa un presupuesto de errores en lugar de una proporción que se podía manipular.
+- La ayuda se registra de forma atómica antes de entregarse, para que sea coherente con la recompensa aunque las peticiones lleguen a la vez.
+
+Contrato: [CONTRACT_PHASE6_1.md](CONTRACT_PHASE6_1.md). Informe: [informe-fase-6-1.md](informe-fase-6-1.md).
+
+**Criterios de aceptación (cumplidos)**: backend 1132 passed + 1 xfail conocido, ML 223, frontend 511; typecheck, lint, build y `pip check` correctos; demostración en el navegador verificada.
+
 ## Fase 7: Ranking y gamificación adaptativa **[COMPLETADA]**
 
 **Objetivos**:

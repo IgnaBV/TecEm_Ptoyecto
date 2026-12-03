@@ -124,12 +124,33 @@ class MissionHelpEvent(Base):
     __tablename__ = "mission_help_events"
     __table_args__ = (
         CheckConstraint(
-            "kind IN ('hint', 'tutor_message', 'tutor_topic', 'tutor_explain_error')",
+            "kind IN ('hint', 'tutor_message', 'tutor_topic', 'tutor_explain_error', "
+            "'tutor_contextual', 'tutor_solution')",
             name="ck_mission_help_events_kind",
+        ),
+        CheckConstraint(
+            "assist_level IS NULL OR assist_level BETWEEN 1 AND 3",
+            name="ck_mission_help_events_assist_level",
         ),
         # Cada nivel de pista se registra una sola vez por intento.
         UniqueConstraint("attempt_id", "hint_level", name="uq_mission_help_events_hint_level"),
         Index("ix_mission_help_events_attempt_id", "attempt_id"),
+        # Progresion por objetivo (docs/CONTRACT_PHASE6_1.md §2): un nivel por objetivo y
+        # una sola solucion por intento. Solo aplican a sus tipos de evento.
+        Index(
+            "uq_help_contextual_level",
+            "attempt_id",
+            "objective_key",
+            "assist_level",
+            unique=True,
+            sqlite_where=text("kind = 'tutor_contextual'"),
+        ),
+        Index(
+            "uq_help_solution",
+            "attempt_id",
+            unique=True,
+            sqlite_where=text("kind = 'tutor_solution'"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -138,4 +159,6 @@ class MissionHelpEvent(Base):
     )
     kind: Mapped[str] = mapped_column(String(24), nullable=False)
     hint_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    objective_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    assist_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

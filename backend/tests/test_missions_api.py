@@ -211,9 +211,13 @@ def test_hints_reveal_one_level_at_a_time_up_to_three(client: TestClient) -> Non
     auth = register(client)
     attempt = _start_ok(client, auth, "m01-primera-terminal")
     path = f"{MISSIONS_API}/attempts/{attempt['attempt_id']}/hint"
+    # Sin aceptar la ayuda, una pista a un estudiante elegible responde 409 y no registra nada.
+    refused = client.post(path, headers=csrf(auth))
+    assert refused.status_code == 409
+    assert refused.json()["detail"]["code"] == "assistance_confirmation_required"
     levels = []
     for _ in range(4):
-        response = client.post(path, headers=csrf(auth))
+        response = client.post(path, json={"accept_assistance": True}, headers=csrf(auth))
         assert response.status_code == 200
         levels = [item["level"] for item in response.json()["hints_revealed"]]
     assert levels == [1, 2, 3]
@@ -250,7 +254,11 @@ def test_abandon_returns_the_attempt_and_is_idempotent(client: TestClient) -> No
 def test_attempt_view_reports_hints_and_stats(client: TestClient) -> None:
     auth = register(client)
     attempt = _start_ok(client, auth, "m01-primera-terminal")
-    client.post(f"{MISSIONS_API}/attempts/{attempt['attempt_id']}/hint", headers=csrf(auth))
+    client.post(
+        f"{MISSIONS_API}/attempts/{attempt['attempt_id']}/hint",
+        json={"accept_assistance": True},
+        headers=csrf(auth),
+    )
     execute(client, auth, attempt["attempt_id"], "cd no-existe")
     view = client.get(f"{MISSIONS_API}/attempts/{attempt['attempt_id']}").json()
     assert view["hints_revealed"][0]["level"] == 1

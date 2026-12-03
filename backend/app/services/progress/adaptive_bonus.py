@@ -10,8 +10,9 @@ y versionada (``POLICY_VERSION``), con tres componentes sobre la XP base de la m
 - ``catch_up``: ayuda a quien va detras en el ranking. Con 3 o mas estudiantes,
   ``20 % * max(0, 0,5 - standing) / 0,5`` (standing 0 = ultimo, 1 = primero): la mitad
   superior no recibe este componente.
-- ``performance``: +5 % si el intento termina sin pistas y con al menos un 80 % de
-  ordenes correctas.
+- ``autonomy``: +5 % si la mision se completa sin ayuda sobre ella (``autonomy.py``, por
+  mision y no por intento), con errores dentro del presupuesto ``max(2, objetivos)`` y con
+  al menos una orden evaluada. Ver docs/CONTRACT_PHASE6_1.md §3.
 
 Total limitado al 40 % y redondeado a multiplos de 5 XP. Solo se aplica en la primera
 compleccion de cada mision (las repeticiones no dan XP), y solo si el modelo esta
@@ -34,22 +35,21 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.adaptive import AdaptiveReward
-from app.models.mission import Mission, MissionAttempt, MissionHelpEvent
+from app.models.mission import Mission, MissionAttempt
 from app.models.progress import XpTransaction
-from app.services.progress import adaptive_features, compatibility
+from app.services.progress import adaptive_features, autonomy, compatibility
 from app.services.ranking.leaderboard import RankingSnapshot
 
 logger = logging.getLogger("rootquest.adaptive")
 
-POLICY_VERSION = "1.0"
+POLICY_VERSION = "1.1"
 REASON_ADAPTIVE_BONUS = "adaptive_bonus"
 
 DIFFICULTY_MAX = 0.25
 DIFFICULTY_ATTEMPTS_FOR_MAX = 4.0  # intentos por encima de 1 que dan el maximo
 CATCH_UP_MAX = 0.20
 CATCH_UP_MIN_STUDENTS = 3
-PERFORMANCE_BONUS = 0.05
-PERFORMANCE_MIN_ACCURACY = 0.8
+PERFORMANCE_BONUS = autonomy.BONUS_PCT  # componente de autonomia (+5 %)
 TOTAL_CAP = 0.40
 ROUNDING_STEP = 5
 
@@ -71,14 +71,24 @@ class BonusBreakdown:
     model_version: str | None
     harmonized_features: dict[str, float] | None = None
     transformations: dict[str, str] = field(default_factory=dict)
+    autonomy_facts: autonomy.AutonomyFacts | None = None
 
     def components(self) -> dict[str, Any]:
+        facts = self.autonomy_facts
         return {
             "source": self.source,
             "difficulty_pct": self.difficulty_pct,
             "catch_up_pct": self.catch_up_pct,
+            # Desde la politica 1.1 es el componente de autonomia (ver "autonomy").
             "performance_pct": self.performance_pct,
             "total_pct": self.total_pct,
+            "autonomy": {
+                "assisted": None if facts is None else facts.assisted,
+                "errors": None if facts is None else facts.errors,
+                "error_budget": None if facts is None else facts.error_budget,
+                "commands": None if facts is None else facts.commands,
+                "pct": self.performance_pct,
+            },
             "features": self.harmonized_features,
             "transformations": self.transformations,
         }
@@ -101,13 +111,6 @@ def catch_up_component(ranking: RankingSnapshot | None) -> float:
     return round(CATCH_UP_MAX * gap, 4)
 
 
-def performance_component(commands_total: int, commands_success: int, hints_used: int) -> float:
-    if commands_total <= 0 or hints_used > 0:
-        return 0.0
-    accuracy = commands_success / commands_total
-    return PERFORMANCE_BONUS if accuracy >= PERFORMANCE_MIN_ACCURACY else 0.0
-
-
 def to_bonus_xp(base_xp: int, total_pct: float) -> int:
     raw = base_xp * min(TOTAL_CAP, max(0.0, total_pct))
     return int(round(raw / ROUNDING_STEP)) * ROUNDING_STEP
@@ -128,12 +131,14 @@ def compute_bonus(
     snapshot: dict[str, Any] | None,
     ranking: RankingSnapshot | None,
     predictor: Any | None,
-    commands_total: int = 0,
-    commands_success: int = 0,
-    hints_used: int = 0,
-    include_performance: bool = True,
+    autonomy_facts: autonomy.AutonomyFacts | None = None,
+    include_autonomy: bool = True,
 ) -> BonusBreakdown:
-    """Aplica la politica. No toca la base de datos."""
+    """Aplica la politica. No toca la base de datos.
+
+    ``autonomy_facts`` son los hechos de la MISION (``autonomy.facts_for``); sin ellos no hay
+    componente de autonomia.
+    """
     model_version = getattr(predictor, "version", None) if predictor is not None else None
     if predictor is None:
         return BonusBreakdown(
@@ -166,9 +171,7 @@ def compute_bonus(
     difficulty_pct = difficulty_component(predicted)
     catch_up_pct = catch_up_component(ranking)
     performance_pct = (
-        performance_component(commands_total, commands_success, hints_used)
-        if include_performance
-        else 0.0
+        autonomy_facts.pct() if include_autonomy and autonomy_facts is not None else 0.0
     )
     total_pct = round(min(TOTAL_CAP, difficulty_pct + catch_up_pct + performance_pct), 4)
     bonus_xp = to_bonus_xp(base_xp, total_pct)
@@ -186,6 +189,7 @@ def compute_bonus(
         model_version=_opt_str(model_version),
         harmonized_features=harmonized.features if harmonized is not None else None,
         transformations=transformations,
+        autonomy_facts=autonomy_facts if include_autonomy else None,
     )
 
 
@@ -195,16 +199,6 @@ def _opt_str(value: Any) -> str | None:
 
 def adaptive_bonus_key(user_id: int, mission_id: str) -> str:
     return f"{REASON_ADAPTIVE_BONUS}:{user_id}:{mission_id}"
-
-
-def _hints_used(db: Session, attempt_id: str) -> int:
-    return len(
-        db.scalars(
-            select(MissionHelpEvent.id).where(
-                MissionHelpEvent.attempt_id == attempt_id, MissionHelpEvent.kind == "hint"
-            )
-        ).all()
-    )
 
 
 def award(
@@ -223,15 +217,15 @@ def award(
     mission = db.get(Mission, attempt.mission_id)
     if mission is None:
         raise ValueError(f"la mision {attempt.mission_id!r} no existe en el catalogo")
+    # Autonomia a nivel de mision (todos los intentos no repetidos). Un repetido no cobra.
+    facts = None if attempt.is_replay else autonomy.facts_for(db, attempt)
     breakdown = compute_bonus(
         base_xp=mission.xp_reward,
         mission_difficulty=mission.difficulty,
         snapshot=attempt.features_snapshot,
         ranking=ranking,
         predictor=predictor,
-        commands_total=attempt.commands_total,
-        commands_success=attempt.commands_success,
-        hints_used=_hints_used(db, attempt.id),
+        autonomy_facts=facts,
     )
     try:
         with db.begin_nested():
@@ -288,7 +282,7 @@ def preview(
 ) -> BonusBreakdown | None:
     """Bonificacion estimada si el estudiante empezara ahora ``mission_id``.
 
-    No incluye el componente de rendimiento (depende de como se resuelva el intento).
+    No incluye el componente de autonomia (depende de como se resuelva el intento).
     """
     mission = db.get(Mission, mission_id)
     if mission is None:
@@ -302,7 +296,7 @@ def preview(
         snapshot=report.to_dict(),
         ranking=ranking,
         predictor=predictor,
-        include_performance=False,
+        include_autonomy=False,
     )
 
 

@@ -22,7 +22,11 @@ export const MISSION_LOCKED = 'mission_locked'
 export const MISSION_NOT_FOUND = 'mission_not_found'
 export const ACTIVE_ATTEMPT_EXISTS = 'active_attempt_exists'
 export const ATTEMPT_NOT_ACTIVE = 'attempt_not_active'
+export const ASSISTANCE_CONFIRMATION_REQUIRED = 'assistance_confirmation_required'
 export const MISSION_RATE_LIMITED = 'mission_rate_limited'
+
+/** Texto para el 409 `attempt_not_active` (en misiones y en el tutor). */
+export const ATTEMPT_NOT_ACTIVE_MESSAGE = 'Este intento ya no está activo.'
 
 const MISSIONS_PREFIX = '/missions'
 
@@ -97,10 +101,19 @@ export async function validateAttempt(attemptId: string, signal?: AbortSignal): 
   return ensure(data, isValidationResponse, path)
 }
 
-/** POST /missions/attempts/{id}/hint: revela la siguiente pista (idempotente por nivel). */
-export async function requestHint(attemptId: string, signal?: AbortSignal): Promise<HintResponse> {
+/**
+ * POST /missions/attempts/{id}/hint: revela la siguiente pista (idempotente por nivel).
+ * Con `acceptAssistance` confirma que la pista cuesta la bonificación por autonomía
+ * (contrato Fase 6.1 §5). Sin confirmación, un 409 `assistance_confirmation_required`.
+ */
+export async function requestHint(
+  attemptId: string,
+  options: { acceptAssistance?: boolean } = {},
+  signal?: AbortSignal,
+): Promise<HintResponse> {
   const path = attemptPath(attemptId, '/hint')
-  const data = await apiClient.post(path, undefined, signal ? { signal } : {})
+  const body = options.acceptAssistance === true ? { accept_assistance: true } : undefined
+  const data = await apiClient.post(path, body, signal ? { signal } : {})
   return ensure(data, isHintResponse, path)
 }
 
@@ -151,6 +164,11 @@ export function isMissionLockedError(error: unknown): boolean {
 /** 409 `attempt_not_active`: el intento ya no está activo (completado, abandonado o caducado). */
 export function isAttemptNotActiveError(error: unknown): boolean {
   return missionErrorCode(error) === ATTEMPT_NOT_ACTIVE
+}
+
+/** 409 `assistance_confirmation_required`: la pista necesita confirmar la ayuda sobre la misión. */
+export function isAssistanceConfirmationRequiredError(error: unknown): boolean {
+  return missionErrorCode(error) === ASSISTANCE_CONFIRMATION_REQUIRED
 }
 
 /** 429 `mission_rate_limited`: demasiados inicios de misión en la última hora. */

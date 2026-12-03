@@ -9,6 +9,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.exceptions import RequestValidationError
+from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.schemas.tutor import (
@@ -20,13 +21,16 @@ from app.schemas.tutor import (
 from app.api.v1.endpoints.lab import AuthorizedSession, DbDep, LimitsDep
 from app.models.lab import LabSession
 from app.services.ai.registry import AIModelRegistry, get_ai_registry
-from app.services.progress.help_events import record_help
+from app.services.missions.lifecycle import AttemptNotActiveError
+from app.services.progress.help_events import HelpKind, claim_assistance, record_help
+from app.services.tutor.assistance import PendingClaim
 from app.services.tutor.rate_limit import TutorRateLimiter, get_rate_limiter
 from app.services.tutor.service import (
     FREE_POLICY,
     MISSION_POLICY,
     TutorConfig,
     TutorExecutionNotFoundError,
+    TutorOutcome,
     TutorPolicy,
     TutorService,
 )
@@ -69,6 +73,35 @@ def _enforce_rate_limit(limiter: TutorRateLimiter, session_id: str, settings: Se
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=_RATE_LIMITED)
 
 
+def message_help_kind(response: TutorResponse) -> HelpKind | None:
+    """Evento no penalizable de una respuesta de mensaje sin ayuda registrable (§6).
+
+    Las ayudas penalizables nunca llegan aqui: se registran con ``claim_assistance``.
+    """
+    if response.response_type == "assistance_confirmation":
+        return None
+    if response.assistance in (None, "conceptual"):
+        return "tutor_message"
+    return None
+
+
+def _register_claim(db: Session, claim: PendingClaim) -> None:
+    """Registra la ayuda penalizable antes de entregarla; 409 si el intento ya no esta activo (§6)."""
+    outcome = claim_assistance(
+        db,
+        claim.attempt_id,
+        claim.kind,
+        objective_key=claim.objective_key,
+        assist_level=claim.assist_level,
+    )
+    if outcome == "inactive":
+        error = AttemptNotActiveError()
+        raise HTTPException(
+            status_code=error.status_code,
+            detail={"code": error.code, "message": error.message},
+        )
+
+
 def _message_too_long(message: str, limit: int) -> RequestValidationError:
     return RequestValidationError(
         [
@@ -108,9 +141,17 @@ def tutor_message(
     if len(payload.message) > settings.TUTOR_MAX_MESSAGE_LENGTH:
         raise _message_too_long(payload.message, settings.TUTOR_MAX_MESSAGE_LENGTH)
     _enforce_rate_limit(limiter, lab_session.id, settings)
-    response = service.answer_message(db, lab_session, limits, payload.message, registry, config)
-    record_help(db, lab_session, "tutor_message")
-    return response
+    outcome: TutorOutcome = service.answer_message_outcome(
+        db, lab_session, limits, payload.message, registry, config,
+        accept_assistance=payload.accept_assistance,
+    )
+    if outcome.claim is not None:
+        _register_claim(db, outcome.claim)
+        return outcome.response
+    kind = message_help_kind(outcome.response)
+    if kind is not None:
+        record_help(db, lab_session, kind)
+    return outcome.response
 
 
 @router.post(
@@ -133,13 +174,16 @@ def tutor_explain_error(
 ) -> TutorResponse:
     _enforce_rate_limit(limiter, lab_session.id, settings)
     try:
-        response = service.explain_error(
-            db, lab_session, limits, payload.execution_id, TutorConfig.from_settings(settings)
+        outcome = service.explain_error_outcome(
+            db, lab_session, limits, payload.execution_id, TutorConfig.from_settings(settings),
+            accept_assistance=payload.accept_assistance,
         )
     except TutorExecutionNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=_EXECUTION_NOT_FOUND) from exc
+    if outcome.claim is not None:
+        _register_claim(db, outcome.claim)
     record_help(db, lab_session, "tutor_explain_error")
-    return response
+    return outcome.response
 
 
 @router.get(

@@ -179,6 +179,25 @@ def has_negation(text: str) -> bool:
     return _NEGATION_RE.search(normalize(text)) is not None
 
 
+# §3.6 bis: "para que sirve X", "que hace X", "que es X", "como se usa X" con X un comando.
+_COMMAND_QUESTION_RE = re.compile(
+    r"^(?:para que (?:sirve|se usa|se utiliza)|que (?:hace|es)|como (?:se usa|se utiliza|uso|utilizo))"
+    r"\s+(?:el comando\s+|la orden\s+)?([a-z]+)\s*[?.!]*$"
+)
+
+
+def detect_command_question(text: str) -> str | None:
+    """Nombre del comando si ``text`` es una pregunta conceptual sobre el (§3.6 bis).
+
+    Solo cuentan los comandos de ``COMMAND_REGISTRY``: "¿para qué sirve volar?" devuelve None.
+    """
+    norm = normalize(text).strip().lstrip(" ¿¡").strip()
+    match = _COMMAND_QUESTION_RE.match(norm)
+    if match is None or match.group(1) not in COMMAND_REGISTRY:
+        return None
+    return match.group(1)
+
+
 def is_how_question(text: str) -> bool:
     """Pregunta de tipo "cómo..." o con signo de interrogacion (§8.1)."""
     if "?" in text:

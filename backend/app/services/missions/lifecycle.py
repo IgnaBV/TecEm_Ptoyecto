@@ -34,7 +34,8 @@ from app.services.missions.catalog import MissionSpec, get_mission
 from app.services.missions.environment import build_mission_filesystem
 from app.services.missions.evaluator import ObjectiveResult, evaluate_objectives, load_snapshot
 from app.services.missions.rate_limit import get_start_rate_limiter
-from app.services.progress import achievements, adaptive_bonus, adaptive_features, rewards
+from app.services.progress import achievements, adaptive_bonus, adaptive_features, autonomy, rewards
+from app.services.progress import help_events
 from app.services.progress.achievements_catalog import AchievementSpec
 from app.services.progress.levels import LevelInfo, level_for
 from app.services.ranking.leaderboard import snapshot_for
@@ -88,6 +89,16 @@ class AttemptNotActiveError(MissionError):
     status_code = 409
     code = "attempt_not_active"
     message = "El intento ya no está activo."
+
+
+class AssistanceConfirmationRequiredError(MissionError):
+    status_code = 409
+    code = "assistance_confirmation_required"
+    message = (
+        "Esta pista te orientará directamente sobre la misión. Si decides recibirla, dejarás de "
+        "ser elegible para la bonificación por autonomía del 5 %. Tu XP base y las demás "
+        "bonificaciones no se verán afectadas."
+    )
 
 
 class MissionRateLimitedError(MissionError):
@@ -621,27 +632,35 @@ def revealed_hint_levels(db: Session, attempt_id: str) -> list[int]:
     return sorted(level for level in levels if level is not None)
 
 
-def hint(db: Session, user_id: int, attempt_id: str, settings: Settings) -> HintOutcome:
-    """Revela la siguiente pista (1 a 3). Con las tres reveladas no crea eventos."""
+def hint(
+    db: Session,
+    user_id: int,
+    attempt_id: str,
+    settings: Settings,
+    *,
+    accept_assistance: bool = False,
+) -> HintOutcome:
+    """Revela la siguiente pista (1 a 3). Con las tres reveladas no crea eventos.
+
+    Una pista es ayuda sobre la mision: si el estudiante sigue siendo elegible para la
+    bonificacion por autonomia y no acepta explicitamente, responde 409
+    ``assistance_confirmation_required`` sin registrar nada. Las repeticiones no cobran
+    autonomia, asi que no piden confirmacion.
+    """
     attempt = get_attempt(db, user_id, attempt_id, settings)
     _require_active(attempt)
     spec = _spec_or_raise(attempt.mission_id)
     levels = revealed_hint_levels(db, attempt.id)
     if len(levels) < HINT_LEVELS_TOTAL:
-        try:
-            with db.begin_nested():
-                db.add(
-                    MissionHelpEvent(
-                        attempt_id=attempt.id,
-                        kind=HINT_KIND,
-                        hint_level=len(levels) + 1,
-                        created_at=utc_now(),
-                    )
-                )
-                db.flush()
-        except IntegrityError:
-            pass  # reintento concurrente: ese nivel ya estaba registrado
-        db.commit()
+        if not accept_assistance and not attempt.is_replay and not autonomy.mission_assisted(
+            db, attempt.user_id, attempt.mission_id
+        ):
+            raise AssistanceConfirmationRequiredError()
+        outcome = help_events.claim_assistance(
+            db, attempt.id, HINT_KIND, hint_level=len(levels) + 1
+        )
+        if outcome == "inactive":
+            raise AttemptNotActiveError()
         levels = revealed_hint_levels(db, attempt.id)
     revealed = [(level, spec.hints[level - 1]) for level in levels]
     return HintOutcome(revealed=revealed, total=HINT_LEVELS_TOTAL)

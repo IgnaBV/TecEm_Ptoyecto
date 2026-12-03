@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface TutorSheetProps {
   id: string
@@ -59,7 +60,9 @@ export function TutorSheet({ id, labelledBy, onClose, suspended = false, childre
     }
   }, [])
 
-  return (
+  // Se monta en document.body: el <main> de MainLayout tiene animate-fade-in (transform),
+  // lo que crea un contexto de apilamiento y dejaría la hoja por debajo del sidebar (z-40).
+  return createPortal(
     <div
       ref={panelRef}
       id={id}
@@ -70,6 +73,7 @@ export function TutorSheet({ id, labelledBy, onClose, suspended = false, childre
       className="fixed inset-0 z-50 flex flex-col bg-surface"
     >
       {children}
-    </div>
+    </div>,
+    document.body,
   )
 }

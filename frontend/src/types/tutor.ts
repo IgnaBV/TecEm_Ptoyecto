@@ -12,11 +12,18 @@ export const TUTOR_RESPONSE_TYPES = [
   'abstention',
   'unsupported_command',
   'quick_help',
+  'mission_guidance',
+  'solution_guidance',
+  'assistance_confirmation',
 ] as const
 export type TutorResponseType = (typeof TUTOR_RESPONSE_TYPES)[number]
 
 export const TUTOR_TOPICS = ['commands', 'navigation', 'create'] as const
 export type TutorTopic = (typeof TUTOR_TOPICS)[number]
+
+/** Tipo de ayuda pedida al tutor dentro de una misión (contrato Fase 6.1 §1). */
+export const TUTOR_ASSISTANCE = ['conceptual', 'contextual', 'solution_request'] as const
+export type TutorAssistance = (typeof TUTOR_ASSISTANCE)[number]
 
 /** Longitud máxima de un mensaje (`TUTOR_MAX_MESSAGE_LENGTH`). */
 export const TUTOR_MAX_MESSAGE_LENGTH = 300
@@ -49,10 +56,28 @@ export interface TutorResponse {
   can_insert: boolean
   context_used: boolean
   diagnosis: TutorDiagnosis | null
+  /** `null` en el laboratorio libre. */
+  assistance: TutorAssistance | null
+  /** `true` solo si esta respuesta ha hecho perder la bonificación por autonomía. */
+  autonomy_affected: boolean
+  /** Objetivo al que se refiere la orientación de misión (`null` fuera de misión). */
+  objective_key: string | null
+  objective_description: string | null
+  /** Nivel de la progresión de ayuda del objetivo (1 orientación, 2 comando, 3 sintaxis). */
+  assistance_level: AssistanceLevel | null
+  /** En un diagnóstico de error: se puede pedir la orientación sobre el objetivo ("Ver cómo avanzar"). */
+  assistance_offer: boolean
 }
 
-/** Petición de POST …/tutor/message: uno y solo uno de los dos campos. */
-export type TutorMessageRequest = { message: string } | { topic: TutorTopic }
+/** Nivel de la progresión de ayuda por objetivo (contrato Fase 6.1 §2). */
+export const ASSISTANCE_LEVELS = [1, 2, 3] as const
+export type AssistanceLevel = (typeof ASSISTANCE_LEVELS)[number]
+
+/**
+ * Petición de POST …/tutor/message: `{message}` (con `accept_assistance` opcional para
+ * confirmar la ayuda sobre la misión) o `{topic}`.
+ */
+export type TutorMessageRequest = { message: string; accept_assistance?: boolean } | { topic: TutorTopic }
 
 export type TutorSuggestion =
   | { id: string; label: string; action: 'explain_error'; execution_id: string | null }
@@ -85,6 +110,12 @@ function includes<T extends string>(list: readonly T[], value: unknown): value i
 
 function optionalString(value: unknown): string | null {
   return typeof value === 'string' && value !== '' ? value : null
+}
+
+function toAssistanceLevel(value: unknown): AssistanceLevel | null {
+  return typeof value === 'number' && (ASSISTANCE_LEVELS as readonly number[]).includes(value)
+    ? (value as AssistanceLevel)
+    : null
 }
 
 function stringList(value: unknown): string[] {
@@ -129,6 +160,12 @@ export function toTutorResponse(value: unknown): TutorResponse | null {
     can_insert: value['can_insert'] === true && command !== null,
     context_used: value['context_used'] === true,
     diagnosis: toDiagnosis(value['diagnosis']),
+    assistance: includes(TUTOR_ASSISTANCE, value['assistance']) ? value['assistance'] : null,
+    autonomy_affected: value['autonomy_affected'] === true,
+    objective_key: optionalString(value['objective_key']),
+    objective_description: optionalString(value['objective_description']),
+    assistance_level: toAssistanceLevel(value['assistance_level']),
+    assistance_offer: value['assistance_offer'] === true,
   }
 }
 

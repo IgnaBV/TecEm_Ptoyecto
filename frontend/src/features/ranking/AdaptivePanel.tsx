@@ -38,7 +38,7 @@ function rows(bonus: AdaptiveBonus): ComponentRow[] {
     {
       key: 'performance',
       label: 'Rendimiento',
-      help: '+5 % si terminas sin pistas y con al menos un 80 % de órdenes correctas.',
+      help: 'Autonomía: +5 % si completas la misión sin ayuda sobre ella y sin superar el límite de errores.',
       value: bonus.performance_pct,
     },
   ]
@@ -73,7 +73,7 @@ export function AdaptivePanel({ overview }: { overview: AdaptiveOverview }) {
           <div className="flex items-end gap-3">
             <p className="text-4xl font-bold tracking-tight text-accent tabular-nums">{`+${preview.bonus_xp}`}</p>
             <p className="pb-1.5 text-sm text-fg-muted">
-              XP extra estimados ({formatRate(preview.total_pct)}; el rendimiento puede sumar un 5 % más)
+              XP extra estimados ({formatRate(preview.total_pct)}; la autonomía puede sumar un 5 % más)
             </p>
           </div>
           <ul className="flex flex-col gap-2.5">

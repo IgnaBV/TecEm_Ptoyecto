@@ -21,8 +21,12 @@ TutorResponseType = Literal[
     "abstention",
     "unsupported_command",
     "quick_help",
+    "mission_guidance",
+    "solution_guidance",
+    "assistance_confirmation",
 ]
 TutorSource = Literal["model", "rules"]
+TutorAssistance = Literal["conceptual", "contextual", "solution_request"]
 
 EXECUTION_ID_PATTERN = r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
 ExecutionId = Annotated[str, StringConstraints(pattern=EXECUTION_ID_PATTERN)]
@@ -40,6 +44,8 @@ class TutorMessageRequest(BaseModel):
 
     message: str | None = Field(default=None, max_length=MESSAGE_HARD_MAX_LENGTH)
     topic: TutorTopic | None = None
+    # Solo en misiones: confirma una ayuda que revela la solucion (docs/CONTRACT_PHASE6_1.md §3.5).
+    accept_assistance: bool = False
 
     @field_validator("message")
     @classmethod
@@ -64,6 +70,8 @@ class TutorExplainErrorRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     execution_id: ExecutionId | None = None
+    # Solo en misiones: pide la orientacion sobre el objetivo relacionado (docs/CONTRACT_PHASE6_1.md §4).
+    accept_assistance: bool = False
 
 
 class TutorDiagnosis(BaseModel):
@@ -93,6 +101,15 @@ class TutorResponse(BaseModel):
     can_insert: bool = False
     context_used: bool = False
     diagnosis: TutorDiagnosis | None = None
+    # Solo en misiones (None en el laboratorio libre; docs/CONTRACT_PHASE6_1.md §3.6).
+    assistance: TutorAssistance | None = None
+    autonomy_affected: bool = False
+    # Orientacion sobre un objetivo de la mision (docs/CONTRACT_PHASE6_1.md §2).
+    objective_key: str | None = None
+    objective_description: str | None = None
+    assistance_level: int | None = Field(default=None, ge=1, le=3)
+    # Ofrece la orientacion tras un error relacionado con un objetivo pendiente (§4).
+    assistance_offer: bool = False
 
 
 class TutorSuggestion(BaseModel):

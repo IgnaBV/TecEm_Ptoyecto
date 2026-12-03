@@ -139,6 +139,9 @@ export function MissionSummaryDialog({
 }
 
 
+/** Texto del componente de autonomía (contrato Fase 6.1 §7). */
+const AUTONOMY_TEXT = 'Autonomía: +5 % si completas la misión sin ayuda sobre ella y sin superar el límite de errores.'
+
 /** Desglose de la bonificación adaptativa (Fase 7). Solo muestra datos del backend. */
 function AdaptiveBonusBreakdown({ summary }: { summary: CompletionSummary }) {
   const bonus = summary.adaptive_bonus
@@ -146,7 +149,7 @@ function AdaptiveBonusBreakdown({ summary }: { summary: CompletionSummary }) {
   const parts = [
     { label: 'Esfuerzo estimado por la IA', value: bonus.difficulty_pct },
     { label: 'Impulso por tu posición en el ranking', value: bonus.catch_up_pct },
-    { label: 'Sin pistas y con precisión', value: bonus.performance_pct },
+    { label: AUTONOMY_TEXT, value: bonus.performance_pct },
   ].filter((part) => part.value > 0)
   return (
     <div className="animate-scale-in rounded-md border border-accent/40 bg-accent-soft p-3">

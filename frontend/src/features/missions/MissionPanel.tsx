@@ -1,11 +1,55 @@
 import { Ban, Lightbulb, LoaderCircle, RotateCcw, CircleCheck, Circle } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { AppWindow } from '../../components/ui/AppWindow.tsx'
 import { Badge } from '../../components/ui/Badge.tsx'
 import { Button } from '../../components/ui/Button.tsx'
 import type { MissionValidationStatus } from '../../hooks/useMissionAttempt.ts'
 import type { AttemptView } from '../../types/missions.ts'
+import { hintLabelText } from '../tutor/tutorLabels.ts'
 import { ATTEMPT_STATUS_META } from './missionStatus.ts'
+import { MissionConfirmDialog } from './MissionConfirmDialog.tsx'
+
+/** Texto fijo de la bonificación por autonomía (contrato Fase 6.1 §7). */
+const AUTONOMY_EXPLANATION =
+  'La consigues si completas la misión por primera vez sin pistas ni ayuda del tutor sobre la misión y sin superar el límite de errores. Preguntar qué hace un comando no cuenta.'
+
+/** Confirmación antes de la primera pista con ayuda (contrato Fase 6.1 §5). */
+const HINT_CONFIRMATION_TITLE = '¿Quieres ayuda con la misión?'
+const HINT_CONFIRMATION_MESSAGE =
+  'Esta ayuda te orientará directamente sobre la misión. Si decides recibirla, dejarás de ser elegible para la bonificación por autonomía del 5 %. Tu XP base y las demás bonificaciones no se verán afectadas.'
+
+type AutonomyView = AttemptView['autonomy']
+
+/** Texto y tono del estado de autonomía (contrato Fase 6.1 §7). El backend decide el estado. */
+function autonomyStateText(autonomy: AutonomyView): { text: string; tone: string } {
+  switch (autonomy.state) {
+    case 'available':
+      return { text: 'Disponible: aún no hay órdenes para evaluar.', tone: 'text-fg' }
+    case 'in_progress':
+      return {
+        text: `En progreso: ${autonomy.errors} de ${autonomy.error_budget} errores permitidos. Se confirma al completar la misión.`,
+        tone: 'text-fg',
+      }
+    case 'too_many_errors':
+      return {
+        text: `Precisión insuficiente: ${autonomy.errors} errores (máximo ${autonomy.error_budget}). Tu XP base no cambia.`,
+        tone: 'text-warning',
+      }
+    case 'assisted':
+      return {
+        text: 'Asistencia utilizada en esta misión. Puedes seguir aprendiendo y obtener toda la experiencia base.',
+        tone: 'text-warning',
+      }
+    case 'unavailable':
+      return { text: 'No disponible con la política de recompensas actual.', tone: 'text-fg-muted' }
+    case 'earned':
+      return { text: 'Obtenida al completar la misión.', tone: 'text-success' }
+    case 'not_earned':
+      return { text: 'No obtenida en esta misión.', tone: 'text-fg-muted' }
+    case 'replay':
+      return { text: '', tone: 'text-fg-muted' }
+  }
+}
 
 interface MissionPanelProps {
   attempt: AttemptView
@@ -14,7 +58,11 @@ interface MissionPanelProps {
   onRetryValidation: () => void
   actionError: string | null
   hintPending: boolean
-  onRequestHint: () => void
+  /** Pide la siguiente pista; `acceptAssistance` = el estudiante ha confirmado la ayuda sobre la misión. */
+  onRequestHint: (acceptAssistance: boolean) => void
+  /** El backend ha pedido confirmar la ayuda antes de dar la pista (409). */
+  hintConfirmationRequired: boolean
+  onDismissHintConfirmation: () => void
   onRequestRestart: () => void
   onRequestAbandon: () => void
 }
@@ -31,15 +79,42 @@ export function MissionPanel({
   actionError,
   hintPending,
   onRequestHint,
+  hintConfirmationRequired,
+  onDismissHintConfirmation,
   onRequestRestart,
   onRequestAbandon,
 }: MissionPanelProps) {
   const objectivesHeadingId = useId()
+  const [hintDialogOpen, setHintDialogOpen] = useState(false)
   const isActive = attempt.status === 'active'
   const hintsLeft = attempt.hints_total - attempt.hints_revealed.length
   const hintsExhausted = hintsLeft <= 0
   const statusMeta = ATTEMPT_STATUS_META[attempt.status]
   const StatusIcon = statusMeta.icon
+  const autonomy = attempt.autonomy
+  const autonomyPct = Math.round(autonomy.bonus_pct * 100)
+  const autonomyState = autonomyStateText(autonomy)
+  // En repeticiones no hay XP, así que tampoco hay bonificación que perder.
+  const showAutonomy = autonomy.state !== 'replay'
+  // La primera pista con ayuda sobre la misión pide confirmación antes de revelarse.
+  const askBeforeHint = autonomy.eligible && !attempt.is_replay && !hintsExhausted
+  const autonomyHeadingId = useId()
+
+  const requestHintClick = () => {
+    if (askBeforeHint) setHintDialogOpen(true)
+    else onRequestHint(false)
+  }
+
+  const acceptHint = () => {
+    setHintDialogOpen(false)
+    onDismissHintConfirmation()
+    onRequestHint(true)
+  }
+
+  const declineHint = () => {
+    setHintDialogOpen(false)
+    onDismissHintConfirmation()
+  }
 
   return (
     <AppWindow title="mision.exe" className="flex flex-col" bodyClassName="flex flex-col gap-5 p-5 sm:p-6">
@@ -94,7 +169,7 @@ export function MissionPanel({
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="secondary"
-            onClick={onRequestHint}
+            onClick={requestHintClick}
             disabled={!isActive || hintPending || hintsExhausted}
             className="px-3 py-1.5 text-xs"
           >
@@ -104,18 +179,34 @@ export function MissionPanel({
           <span className="font-mono text-xs text-fg-muted">
             Pistas {attempt.hints_revealed.length}/{attempt.hints_total}
           </span>
+          {showAutonomy && autonomy.eligible ? (
+            <span className="text-xs text-fg-muted">Usar una pista hace perder la bonificación por autonomía.</span>
+          ) : null}
         </div>
         {attempt.hints_revealed.length > 0 ? (
-          <ol className="flex flex-col gap-1.5 text-sm text-fg">
-            {attempt.hints_revealed.map((hint) => (
-              <li key={hint.level} className="flex gap-2">
-                <span className="font-mono text-xs text-accent">{`Pista ${hint.level}:`}</span>
-                <span>{hint.text}</span>
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="flex flex-col gap-1.5 text-sm text-fg">
+              {attempt.hints_revealed.map((hint) => (
+                <li key={hint.level} className="flex flex-col gap-0.5">
+                  <span className="font-mono text-xs text-accent">{hintLabelText(hint.level)}</span>
+                  <span>{hint.text}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="text-xs text-fg-muted">Tu XP base no cambia.</p>
+          </>
         ) : null}
       </section>
+
+      {showAutonomy ? (
+        <section aria-labelledby={autonomyHeadingId} className="flex flex-col gap-2 border-t border-line pt-4">
+          <h2 id={autonomyHeadingId} className="font-mono text-xs tracking-wider text-fg-muted uppercase">
+            {`Bonificación por autonomía (+${autonomyPct} %)`}
+          </h2>
+          <p className="text-sm text-fg-muted">{AUTONOMY_EXPLANATION}</p>
+          <p className={`text-sm font-medium ${autonomyState.tone}`}>{autonomyState.text}</p>
+        </section>
+      ) : null}
 
       {actionError ? (
         <p role="alert" className="text-sm text-danger">
@@ -135,6 +226,20 @@ export function MissionPanel({
           </Button>
         </div>
       ) : null}
+
+      <MissionConfirmDialog
+        open={hintDialogOpen || hintConfirmationRequired}
+        title={HINT_CONFIRMATION_TITLE}
+        icon={Lightbulb}
+        confirmLabel="Recibir ayuda"
+        cancelLabel="Continuar por mi cuenta"
+        pendingLabel="Pidiendo pista…"
+        description={HINT_CONFIRMATION_MESSAGE}
+        pending={hintPending}
+        error={null}
+        onCancel={declineHint}
+        onConfirm={acceptHint}
+      />
     </AppWindow>
   )
 }

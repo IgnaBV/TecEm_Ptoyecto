@@ -9,6 +9,7 @@ import {
   isTutorSessionError,
   sendTutorMessage,
 } from '../services/tutorService.ts'
+import { ATTEMPT_NOT_ACTIVE_MESSAGE, isAttemptNotActiveError } from '../services/missionsService.ts'
 import type { LabCredentials } from '../types/lab.ts'
 import {
   TUTOR_MAX_MESSAGE_LENGTH,
@@ -19,25 +20,46 @@ import {
 } from '../types/tutor.ts'
 import type { LabConnection } from './useLabSession.ts'
 
+/** Elección del estudiante ante una confirmación de ayuda sobre la misión. */
+export type AssistanceChoice = 'accepted' | 'declined'
+
 export type TutorEntry =
   | { id: number; role: 'user'; text: string }
-  | { id: number; role: 'tutor'; response: TutorResponse }
+  | {
+      id: number
+      role: 'tutor'
+      response: TutorResponse
+      /** Pregunta original de una confirmación de ayuda: se reenvía si el estudiante acepta. */
+      question?: string
+      /** Solo en confirmaciones: qué eligió el estudiante. */
+      assistance?: AssistanceChoice
+      /** En una explicación de error: la ejecución explicada ("Ver cómo avanzar" la reutiliza). */
+      explainExecutionId?: string | null
+      /** En una explicación con oferta: el estudiante ya pidió la orientación. */
+      guidanceRequested?: boolean
+    }
+
+type TutorAnswerEntry = Extract<TutorEntry, { role: 'tutor' }>
 
 /** Lo que se pidió al tutor (se conserva para poder reintentarlo). */
 export type TutorRequest =
-  | { kind: 'message'; message: string }
+  | { kind: 'message'; message: string; acceptAssistance?: boolean }
   | { kind: 'topic'; topic: TutorTopic }
-  | { kind: 'explain'; executionId: string | null }
+  | { kind: 'explain'; executionId: string | null; acceptAssistance?: boolean }
 
 export interface TutorError {
   message: string
   request: TutorRequest
+  /** `false` si reintentar no tiene sentido (p. ej. el intento ya no está activo). Por defecto, `true`. */
+  retryable?: boolean
 }
 
 export type TutorAvailability = 'checking' | 'available' | 'no_model' | 'offline'
 export type TutorSuggestionsStatus = 'idle' | 'loading' | 'ready' | 'error'
 
 export const EXPLAIN_LAST_ERROR_LABEL = 'Explicar el último error'
+/** Texto de la petición de orientación tras un diagnóstico (contrato Fase 6.1 §4). */
+export const GUIDANCE_LABEL = 'Ver cómo avanzar'
 /** Entradas que se conservan en memoria por conversación. */
 export const MAX_TUTOR_ENTRIES = 100
 
@@ -53,6 +75,10 @@ export interface UseTutorOptions {
   getCredentials: () => LabCredentials | null
   /** La sesión ya no es válida (401/403/404): el laboratorio debe reconectar. */
   onSessionInvalid?: () => void
+  /** Una respuesta ha hecho perder la bonificación por autonomía: conviene refrescar el intento. */
+  onAutonomyAffected?: () => void
+  /** El intento ya no está activo (409 `attempt_not_active`): conviene refrescarlo. */
+  onAttemptNotActive?: () => void
 }
 
 export interface TutorApi {
@@ -66,6 +92,12 @@ export interface TutorApi {
   /** Envía una pregunta. Devuelve `false` si no se envió (vacía, demasiado larga u ocupado). */
   send: (message: string) => boolean
   askTopic: (topic: TutorTopic, label: string) => boolean
+  /** Acepta la ayuda sobre la misión: reenvía la pregunta original con `accept_assistance`. */
+  acceptAssistance: (entryId: number) => boolean
+  /** Rechaza la ayuda sobre la misión: no se envía nada al tutor. */
+  declineAssistance: (entryId: number) => void
+  /** "Ver cómo avanzar": repite la explicación del error con `accept_assistance: true`. */
+  requestGuidance: (entryId: number) => boolean
   explainError: (executionId: string | null, label?: string) => boolean
   pickSuggestion: (suggestion: TutorSuggestion) => boolean
   retry: () => void
@@ -111,11 +143,19 @@ const emptySuggestions = (key: string | null): SuggestionsState => ({
 function call(credentials: LabCredentials, request: TutorRequest, signal: AbortSignal): Promise<TutorResponse> {
   switch (request.kind) {
     case 'message':
-      return sendTutorMessage(credentials, { message: request.message }, signal)
+      return sendTutorMessage(
+        credentials,
+        request.acceptAssistance === true
+          ? { message: request.message, accept_assistance: true }
+          : { message: request.message },
+        signal,
+      )
     case 'topic':
       return sendTutorMessage(credentials, { topic: request.topic }, signal)
     case 'explain':
-      return explainTutorError(credentials, request.executionId, signal)
+      return explainTutorError(credentials, request.executionId, signal, {
+        acceptAssistance: request.acceptAssistance === true,
+      })
   }
 }
 
@@ -132,6 +172,8 @@ export function useTutor({
   historyLength,
   getCredentials,
   onSessionInvalid,
+  onAutonomyAffected,
+  onAttemptNotActive,
 }: UseTutorOptions): TutorApi {
   const key = sessionId === null ? null : `${sessionId}#${epoch}`
   const [conversation, setConversation] = useState<ConversationState>(() => emptyConversation(key))
@@ -143,10 +185,14 @@ export function useTutor({
   const controllerRef = useRef<AbortController | null>(null)
   const nextIdRef = useRef(1)
   const onSessionInvalidRef = useRef(onSessionInvalid)
+  const onAutonomyAffectedRef = useRef(onAutonomyAffected)
+  const onAttemptNotActiveRef = useRef(onAttemptNotActive)
 
   useEffect(() => {
     onSessionInvalidRef.current = onSessionInvalid
-  }, [onSessionInvalid])
+    onAutonomyAffectedRef.current = onAutonomyAffected
+    onAttemptNotActiveRef.current = onAttemptNotActive
+  }, [onSessionInvalid, onAutonomyAffected, onAttemptNotActive])
 
   // Cambio de sesión o de época: se olvida la petición en curso.
   useEffect(() => {
@@ -198,27 +244,45 @@ export function useTutor({
         .then(
           (response) => {
             if (controller.signal.aborted) return
+            const question =
+              request.kind === 'message' && response.response_type === 'assistance_confirmation'
+                ? request.message
+                : undefined
+            const explainExecutionId =
+              request.kind === 'explain' ? (request.executionId ?? response.diagnosis?.execution_id ?? null) : undefined
             update(requestKey, (state) => ({
               ...state,
               sending: false,
               offline: false,
               modelUnavailable:
                 response.status === 'model_unavailable' ? true : response.source === 'model' ? false : state.modelUnavailable,
-              entries: [...state.entries, { id: nextIdRef.current++, role: 'tutor' as const, response }].slice(
-                -MAX_TUTOR_ENTRIES,
-              ),
+              entries: [
+                ...state.entries,
+                {
+                  id: nextIdRef.current++,
+                  role: 'tutor' as const,
+                  response,
+                  ...(question === undefined ? {} : { question }),
+                  ...(explainExecutionId === undefined ? {} : { explainExecutionId }),
+                },
+              ].slice(-MAX_TUTOR_ENTRIES),
             }))
+            if (response.autonomy_affected) onAutonomyAffectedRef.current?.()
           },
           (err: unknown) => {
             if (controller.signal.aborted) return
+            const notActive = isAttemptNotActiveError(err)
             update(requestKey, (state) => ({
               ...state,
               sending: false,
               offline: isTutorOfflineError(err),
-              error: { message: describeTutorError(err), request },
+              error: notActive
+                ? { message: ATTEMPT_NOT_ACTIVE_MESSAGE, request, retryable: false }
+                : { message: describeTutorError(err), request },
             }))
             if (isExecutionNotFoundError(err)) refreshSuggestions()
             if (isTutorSessionError(err)) onSessionInvalidRef.current?.()
+            if (notActive) onAttemptNotActiveRef.current?.()
           },
         )
         .finally(() => {
@@ -242,6 +306,54 @@ export function useTutor({
   )
 
   const askTopic = useCallback((topic: TutorTopic, label: string) => run({ kind: 'topic', topic }, label), [run])
+
+  const entries = current.entries
+  const patchTutorEntry = useCallback(
+    (entryId: number, patch: Partial<TutorAnswerEntry>) => {
+      update(keyRef.current, (state) => ({
+        ...state,
+        entries: state.entries.map((item) =>
+          item.role === 'tutor' && item.id === entryId ? { ...item, ...patch } : item,
+        ),
+      }))
+    },
+    [update],
+  )
+
+  const acceptAssistance = useCallback(
+    (entryId: number): boolean => {
+      const entry = entries.find(
+        (item): item is TutorAnswerEntry => item.role === 'tutor' && item.id === entryId,
+      )
+      if (!entry || entry.question === undefined || entry.assistance !== undefined) return false
+      const started = run({ kind: 'message', message: entry.question, acceptAssistance: true }, null)
+      if (started) patchTutorEntry(entryId, { assistance: 'accepted' })
+      return started
+    },
+    [entries, run, patchTutorEntry],
+  )
+
+  const declineAssistance = useCallback(
+    (entryId: number) => {
+      const entry = entries.find((item): item is TutorAnswerEntry => item.role === 'tutor' && item.id === entryId)
+      if (entry && entry.assistance === undefined) patchTutorEntry(entryId, { assistance: 'declined' })
+    },
+    [entries, patchTutorEntry],
+  )
+
+  const requestGuidance = useCallback(
+    (entryId: number): boolean => {
+      const entry = entries.find((item): item is TutorAnswerEntry => item.role === 'tutor' && item.id === entryId)
+      if (!entry || !entry.response.assistance_offer || entry.guidanceRequested === true) return false
+      const started = run(
+        { kind: 'explain', executionId: entry.explainExecutionId ?? null, acceptAssistance: true },
+        GUIDANCE_LABEL,
+      )
+      if (started) patchTutorEntry(entryId, { guidanceRequested: true })
+      return started
+    },
+    [entries, run, patchTutorEntry],
+  )
 
   const explainError = useCallback(
     (executionId: string | null, label: string = EXPLAIN_LAST_ERROR_LABEL) =>
@@ -322,6 +434,9 @@ export function useTutor({
     lastError: currentSuggestions.data?.last_error ?? null,
     send,
     askTopic,
+    acceptAssistance,
+    declineAssistance,
+    requestGuidance,
     explainError,
     pickSuggestion,
     retry,

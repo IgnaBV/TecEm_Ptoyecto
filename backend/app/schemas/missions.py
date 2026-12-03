@@ -92,6 +92,35 @@ class AttemptStatsOut(BaseModel):
     hints_used: int
 
 
+AutonomyState = Literal[
+    "available",
+    "in_progress",
+    "too_many_errors",
+    "assisted",
+    "unavailable",
+    "earned",
+    "not_earned",
+    "replay",
+]
+
+
+class AutonomyOut(BaseModel):
+    """Bonificacion por autonomia de la mision (docs/CONTRACT_PHASE6_1.md §3.4).
+
+    Lo calcula el backend (app/services/progress/autonomy.py). Nunca se presenta la
+    bonificacion como garantizada: el estado indica si se puede obtener o no.
+    """
+
+    state: AutonomyState
+    eligible: bool = Field(description="False si hubo ayuda que revela la solucion en la mision")
+    assisted: bool
+    errors: int = Field(description="Errores de las ordenes en los intentos no repetidos")
+    error_budget: int
+    commands_evaluated: int
+    bonus_pct: float
+    policy_active: bool = Field(description="True si el predictor adaptativo esta cargado")
+
+
 class AttemptView(BaseModel):
     attempt_id: str
     mission: MissionSummaryOut
@@ -108,6 +137,7 @@ class AttemptView(BaseModel):
     hints_revealed: list[HintRevealedOut]
     hints_total: int
     stats: AttemptStatsOut
+    autonomy: AutonomyOut
 
 
 class ActiveAttemptResponse(BaseModel):
@@ -184,6 +214,17 @@ class ValidationResponse(BaseModel):
     objectives_completed: int
     objectives_total: int
     summary: CompletionSummaryOut | None
+
+
+class HintRequest(BaseModel):
+    """Cuerpo opcional de la pista. Sin cuerpo equivale a ``accept_assistance = false``."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    accept_assistance: bool = Field(
+        default=False,
+        description="True si el estudiante acepta la ayuda sobre la mision tras la confirmacion",
+    )
 
 
 class HintResponse(BaseModel):

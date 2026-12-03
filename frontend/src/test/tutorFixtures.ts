@@ -20,6 +20,12 @@ export function tutorResponse(overrides: Partial<TutorResponse> = {}): TutorResp
     can_insert: true,
     context_used: true,
     diagnosis: null,
+    assistance: null,
+    autonomy_affected: false,
+    objective_key: null,
+    objective_description: null,
+    assistance_level: null,
+    assistance_offer: false,
     ...overrides,
   }
 }

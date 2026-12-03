@@ -19,6 +19,7 @@ from app.schemas.missions import (
     ActiveAttemptResponse,
     AchievementUnlockedOut,
     AttemptStatsOut,
+    AutonomyOut,
     AttemptView,
     ChapterOut,
     CatalogProgressOut,
@@ -41,7 +42,7 @@ from app.services.lab.limits import as_utc
 from app.services.missions import lifecycle
 from app.services.missions.catalog import CHAPTER_TITLES, MISSIONS, MissionSpec, get_mission
 from app.services.missions.evaluator import ObjectiveResult
-from app.services.progress import performance
+from app.services.progress import adaptive_bonus, autonomy, performance
 
 
 def difficulty_label(difficulty: int) -> str:
@@ -163,6 +164,21 @@ def _stats(db: Session, attempt: MissionAttempt) -> AttemptStatsOut:
     )
 
 
+def _autonomy(db: Session, attempt: MissionAttempt, *, policy_active: bool) -> AutonomyOut:
+    """Estado de la bonificacion por autonomia (docs/CONTRACT_PHASE6_1.md §3.4)."""
+    view = autonomy.autonomy_view(db, attempt, policy_active=policy_active)
+    return AutonomyOut(
+        state=view.state,
+        eligible=view.eligible,
+        assisted=view.assisted,
+        errors=view.errors,
+        error_budget=view.error_budget,
+        commands_evaluated=view.commands_evaluated,
+        bonus_pct=view.bonus_pct,
+        policy_active=view.policy_active,
+    )
+
+
 def _objective_states(results: list[ObjectiveResult]) -> list[ObjectiveStateOut]:
     return [
         ObjectiveStateOut(key=item.key, description=item.description, completed=item.completed)
@@ -170,7 +186,14 @@ def _objective_states(results: list[ObjectiveResult]) -> list[ObjectiveStateOut]
     ]
 
 
-def attempt_view(db: Session, user_id: int, attempt: MissionAttempt, settings: Settings) -> AttemptView:
+def attempt_view(
+    db: Session,
+    user_id: int,
+    attempt: MissionAttempt,
+    settings: Settings,
+    *,
+    policy_active: bool,
+) -> AttemptView:
     spec = get_mission(attempt.mission_id)
     if spec is None:
         raise lifecycle.MissionNotFoundError()
@@ -199,14 +222,17 @@ def attempt_view(db: Session, user_id: int, attempt: MissionAttempt, settings: S
         ],
         hints_total=lifecycle.HINT_LEVELS_TOTAL,
         stats=_stats(db, attempt),
+        autonomy=_autonomy(db, attempt, policy_active=policy_active),
     )
 
 
-def active(db: Session, user_id: int, settings: Settings) -> ActiveAttemptResponse:
+def active(db: Session, user_id: int, settings: Settings, *, policy_active: bool) -> ActiveAttemptResponse:
     attempt = lifecycle.get_active(db, user_id, settings)
     if attempt is None:
         return ActiveAttemptResponse(attempt=None)
-    return ActiveAttemptResponse(attempt=attempt_view(db, user_id, attempt, settings))
+    return ActiveAttemptResponse(
+        attempt=attempt_view(db, user_id, attempt, settings, policy_active=policy_active)
+    )
 
 
 def execute_response(outcome: lifecycle.ExecuteOutcome) -> MissionExecuteResponse:

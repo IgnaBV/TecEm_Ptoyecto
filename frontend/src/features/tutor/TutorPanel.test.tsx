@@ -18,6 +18,9 @@ function fakeTutor(overrides: Partial<TutorApi> = {}): TutorApi {
     lastError: null,
     send: vi.fn(() => true),
     askTopic: vi.fn(() => true),
+    acceptAssistance: vi.fn(() => true),
+    declineAssistance: vi.fn(),
+    requestGuidance: vi.fn(() => true),
     explainError: vi.fn(() => true),
     pickSuggestion: vi.fn(() => true),
     retry: vi.fn(),
@@ -482,5 +485,215 @@ describe('TutorPanel · desplazamiento y sugerencias compactas', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('button', { name: '¿Qué comandos puedo usar?' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Explicar el último error' })).toBeInTheDocument()
+  })
+})
+
+describe('TutorPanel · ayuda sobre la misión', () => {
+  const confirmation = (
+    id = 1,
+    extra: { question?: string; assistance?: 'accepted' | 'declined' } = {},
+  ): TutorEntry => ({
+    id,
+    role: 'tutor',
+    response: tutorResponse({
+      status: 'clarification_required',
+      response_type: 'assistance_confirmation',
+      assistance: 'contextual',
+      title: '¿Quieres ayuda con la misión?',
+      message: 'Si te ayudo, contará como una pista y perderás la bonificación por autonomía (+5 %).',
+      command: null,
+      can_insert: false,
+    }),
+    ...extra,
+  })
+
+  it('una confirmación muestra los dos botones y su etiqueta discreta', () => {
+    renderPanel({ tutor: { entries: [confirmation(1, { question: '¿qué comando necesito?' })] } })
+    expect(responseArticle('assistance_confirmation')).toHaveTextContent('Ayuda sobre la misión')
+    expect(screen.getByRole('button', { name: 'Recibir ayuda' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Continuar por mi cuenta' })).toBeEnabled()
+  })
+
+  it('"Recibir ayuda" llama a acceptAssistance con el id de la confirmación', async () => {
+    const user = userEvent.setup()
+    const { api } = renderPanel({ tutor: { entries: [confirmation(7, { question: 'dame los comandos' })] } })
+    await user.click(screen.getByRole('button', { name: 'Recibir ayuda' }))
+    expect(api.acceptAssistance).toHaveBeenCalledWith(7)
+    expect(api.declineAssistance).not.toHaveBeenCalled()
+  })
+
+  it('"Continuar por mi cuenta" llama a declineAssistance y no envía nada', async () => {
+    const user = userEvent.setup()
+    const { api } = renderPanel({ tutor: { entries: [confirmation(3, { question: 'dame los comandos' })] } })
+    await user.click(screen.getByRole('button', { name: 'Continuar por mi cuenta' }))
+    expect(api.declineAssistance).toHaveBeenCalledWith(3)
+    expect(api.send).not.toHaveBeenCalled()
+    expect(api.acceptAssistance).not.toHaveBeenCalled()
+  })
+
+  it('una confirmación ya resuelta no muestra botones', () => {
+    renderPanel({ tutor: { entries: [confirmation(1, { question: 'x', assistance: 'declined' })] } })
+    expect(screen.queryByRole('button', { name: 'Recibir ayuda' })).toBeNull()
+    expect(screen.getByText('Has elegido intentarlo solo.')).toBeInTheDocument()
+  })
+
+  it('los botones de la confirmación se desactivan mientras el tutor responde', () => {
+    renderPanel({ tutor: { status: 'sending', entries: [confirmation(1, { question: 'x' })] } })
+    expect(screen.getByRole('button', { name: 'Recibir ayuda' })).toBeDisabled()
+  })
+
+  it.each([
+    ['mission_guidance', 'contextual'],
+    ['solution_guidance', 'solution_request'],
+  ] as const)('%s se etiqueta como "Ayuda sobre la misión"', (type, assistance) => {
+    renderPanel({ tutor: { entries: [tutorEntry(tutorResponse({ response_type: type, assistance }))] } })
+    expect(responseArticle(type)).toHaveTextContent('Ayuda sobre la misión')
+  })
+
+  it('muestra el aviso de bonificación perdida solo cuando autonomy_affected es true', () => {
+    const warning = 'Has utilizado asistencia en esta misión: ya no optas a la bonificación por autonomía (+5 %). Tu XP base no cambia.'
+    const { unmount } = render(
+      <TutorPanel
+        tutor={fakeTutor({
+          entries: [tutorEntry(tutorResponse({ response_type: 'mission_guidance', assistance: 'contextual', autonomy_affected: true }))],
+        })}
+        headingId="tutor-heading"
+        onInsert={vi.fn()}
+        insertNotice={null}
+        onDismissInsertNotice={vi.fn()}
+      />,
+    )
+    expect(screen.getByText(warning)).toBeInTheDocument()
+    unmount()
+
+    renderPanel({ tutor: { entries: [tutorEntry(tutorResponse({ response_type: 'mission_guidance', assistance: 'contextual' }))] } })
+    expect(screen.queryByText(warning)).toBeNull()
+  })
+
+  it('una respuesta conceptual de misión no muestra la etiqueta de ayuda ni el aviso', () => {
+    renderPanel({ tutor: { entries: [tutorEntry(tutorResponse({ assistance: 'conceptual' }))] } })
+    expect(screen.queryByText('Ayuda sobre la misión')).toBeNull()
+    expect(screen.queryByText(/Has perdido la bonificación/)).toBeNull()
+  })
+})
+
+
+describe('TutorPanel · orientación de misión y ayuda rápida', () => {
+  it('mission_guidance muestra el encabezado con el objetivo y el nivel', () => {
+    renderPanel({
+      tutor: {
+        entries: [
+          tutorEntry(
+            tutorResponse({
+              response_type: 'mission_guidance',
+              assistance: 'contextual',
+              objective_key: 'dir',
+              objective_description: 'Crear la carpeta proyectos',
+              assistance_level: 2,
+              command: null,
+              can_insert: false,
+              message: 'El comando mkdir permite crear directorios.',
+            }),
+          ),
+        ],
+      },
+    })
+    expect(
+      screen.getByText('Objetivo: «Crear la carpeta proyectos» · Nivel 2 de 3 (Comando)'),
+    ).toBeInTheDocument()
+  })
+
+  it('en el nivel 3 muestra la sintaxis genérica', () => {
+    renderPanel({
+      tutor: {
+        entries: [
+          tutorEntry(
+            tutorResponse({
+              response_type: 'mission_guidance',
+              assistance: 'contextual',
+              objective_description: 'Crear la carpeta proyectos',
+              assistance_level: 3,
+              command: null,
+              can_insert: false,
+              syntax: 'mkdir NOMBRE',
+            }),
+          ),
+        ],
+      },
+    })
+    expect(screen.getByText('Nivel 3 de 3 (Sintaxis)', { exact: false })).toBeInTheDocument()
+    expect(screen.getByText('mkdir NOMBRE')).toBeInTheDocument()
+  })
+
+  it('un nivel de orientación sin objetivo muestra solo el nivel', () => {
+    renderPanel({
+      tutor: {
+        entries: [
+          tutorEntry(
+            tutorResponse({
+              response_type: 'mission_guidance',
+              assistance: 'contextual',
+              objective_description: null,
+              assistance_level: 1,
+              command: null,
+              can_insert: false,
+            }),
+          ),
+        ],
+      },
+    })
+    expect(screen.getByText('Nivel 1 de 3 (Orientación)')).toBeInTheDocument()
+  })
+
+  it('"Ver cómo avanzar" aparece en un diagnóstico con oferta y llama a requestGuidance', async () => {
+    const user = userEvent.setup()
+    const { api } = renderPanel({
+      tutor: {
+        entries: [tutorEntry(tutorResponse({ response_type: 'error_explanation', command: null, can_insert: false, assistance_offer: true }), 4)],
+      },
+    })
+    await user.click(screen.getByRole('button', { name: 'Ver cómo avanzar' }))
+    expect(api.requestGuidance).toHaveBeenCalledWith(4)
+  })
+
+  it('un diagnóstico sin oferta no muestra "Ver cómo avanzar"', () => {
+    renderPanel({
+      tutor: { entries: [tutorEntry(tutorResponse({ response_type: 'error_explanation', command: null, can_insert: false }))] },
+    })
+    expect(screen.queryByRole('button', { name: 'Ver cómo avanzar' })).toBeNull()
+  })
+
+  it('"Ver cómo avanzar" desaparece una vez pedida la orientación', () => {
+    const entry: TutorEntry = {
+      id: 4,
+      role: 'tutor',
+      response: tutorResponse({ response_type: 'error_explanation', command: null, can_insert: false, assistance_offer: true }),
+      guidanceRequested: true,
+    }
+    renderPanel({ tutor: { entries: [entry] } })
+    expect(screen.queryByRole('button', { name: 'Ver cómo avanzar' })).toBeNull()
+  })
+
+  it('un 409 attempt_not_active muestra el error sin "Reintentar"', () => {
+    renderPanel({
+      tutor: {
+        error: {
+          message: 'Este intento ya no está activo.',
+          request: { kind: 'message', message: 'x' },
+          retryable: false,
+        },
+      },
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('Este intento ya no está activo.')
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull()
+  })
+
+  it('un error recuperable sigue ofreciendo "Reintentar"', () => {
+    renderPanel({
+      tutor: {
+        error: { message: 'Fallo de red', request: { kind: 'message', message: 'x' } },
+      },
+    })
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
   })
 })

@@ -18,6 +18,7 @@ import {
   getActiveAttempt,
   getCatalog,
   getMission,
+  isAssistanceConfirmationRequiredError,
   isAttemptNotActiveError,
   isMissionLockedError,
   isMissionRateLimitedError,
@@ -169,5 +170,26 @@ describe('missionsService: códigos de error', () => {
     mockFetch(async () => errorResponse(429, { code: 'mission_rate_limited', message: 'Demasiados intentos' }))
     const error = await capture(startMission('m01-primera-terminal'))
     expect(isMissionRateLimitedError(error)).toBe(true)
+  })
+})
+
+describe('missionsService: confirmación de ayuda en pistas', () => {
+  it('requestHint con acceptAssistance envía accept_assistance', async () => {
+    const fetchMock = mockFetch(async () => jsonResponse(hintResponse(1)))
+    await requestHint('att-1', { acceptAssistance: true })
+    expect(lastCall(fetchMock).body).toEqual({ accept_assistance: true })
+  })
+
+  it('requestHint sin confirmación no envía cuerpo', async () => {
+    const fetchMock = mockFetch(async () => jsonResponse(hintResponse(1)))
+    await requestHint('att-1')
+    expect(lastCall(fetchMock).body).toBeUndefined()
+  })
+
+  it('reconoce el 409 assistance_confirmation_required, distinto de attempt_not_active', async () => {
+    mockFetch(async () => errorResponse(409, { code: 'assistance_confirmation_required', message: 'Confirma la ayuda' }))
+    const error = await capture(requestHint('att-1'))
+    expect(isAssistanceConfirmationRequiredError(error)).toBe(true)
+    expect(isAttemptNotActiveError(error)).toBe(false)
   })
 })

@@ -17,7 +17,7 @@ from app.main import create_app
 from app.models.adaptive import AdaptiveReward
 from app.models.progress import XpTransaction
 from app.services.ai.registry import get_ai_registry
-from app.services.progress import adaptive_bonus, compatibility
+from app.services.progress import adaptive_bonus, autonomy, compatibility
 from app.services.ranking.leaderboard import RankingSnapshot, _standing
 from tests.ai_fakes import FakeAdaptivePredictor, make_registry
 from tests.missions_support import API, csrf, register, solve
@@ -71,11 +71,13 @@ def test_catch_up_without_ranking_is_zero() -> None:
     assert adaptive_bonus.catch_up_component(None) == 0.0
 
 
-def test_performance_component_requires_accuracy_and_no_hints() -> None:
-    assert adaptive_bonus.performance_component(10, 8, 0) == adaptive_bonus.PERFORMANCE_BONUS
-    assert adaptive_bonus.performance_component(10, 7, 0) == 0.0
-    assert adaptive_bonus.performance_component(10, 10, 1) == 0.0
-    assert adaptive_bonus.performance_component(0, 0, 0) == 0.0
+def test_autonomy_component_requires_no_assistance_budget_and_commands() -> None:
+    # Politica 1.1 (docs/CONTRACT_PHASE6_1.md §3.3): por mision, no por precision.
+    assert autonomy.autonomy_component(False, 2, 2, 4) == adaptive_bonus.PERFORMANCE_BONUS
+    assert autonomy.autonomy_component(False, 0, 2, 1) == adaptive_bonus.PERFORMANCE_BONUS
+    assert autonomy.autonomy_component(False, 3, 2, 10) == 0.0  # supera el presupuesto
+    assert autonomy.autonomy_component(True, 0, 2, 4) == 0.0  # ayuda sobre la mision
+    assert autonomy.autonomy_component(False, 0, 2, 0) == 0.0  # sin ordenes evaluadas
 
 
 def test_bonus_is_rounded_to_five_and_capped_at_forty_percent() -> None:

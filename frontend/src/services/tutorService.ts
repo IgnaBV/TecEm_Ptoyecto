@@ -8,6 +8,7 @@ import {
 import type { LabCredentials } from '../types/lab.ts'
 import { ApiError, apiClient } from './apiClient.ts'
 import { describeLabError, isInvalidSessionError, labAuthHeaders, labErrorCode } from './labService.ts'
+import { ATTEMPT_NOT_ACTIVE_MESSAGE, isAttemptNotActiveError } from './missionsService.ts'
 
 /** Códigos de error propios del tutor (contrato §3). */
 export const TUTOR_RATE_LIMITED = 'tutor_rate_limited'
@@ -50,14 +51,22 @@ export async function sendTutorMessage(
   return ensure(data, toTutorResponse, path)
 }
 
-/** POST …/tutor/explain-error; con `null` el backend usa el último error reciente. */
+/**
+ * POST …/tutor/explain-error; con `null` el backend usa el último error reciente.
+ * Con `acceptAssistance` pide además la orientación sobre el objetivo ("Ver cómo avanzar").
+ */
 export async function explainTutorError(
   credentials: LabCredentials,
   executionId: string | null,
   signal?: AbortSignal,
+  options: { acceptAssistance?: boolean } = {},
 ): Promise<TutorResponse> {
   const path = tutorPath(credentials.sessionId, '/explain-error')
-  const data = await apiClient.post(path, { execution_id: executionId }, authOptions(credentials, signal))
+  const body =
+    options.acceptAssistance === true
+      ? { execution_id: executionId, accept_assistance: true }
+      : { execution_id: executionId }
+  const data = await apiClient.post(path, body, authOptions(credentials, signal))
   return ensure(data, toTutorResponse, path)
 }
 
@@ -98,6 +107,7 @@ export function isTutorOfflineError(error: unknown): boolean {
 export function describeTutorError(error: unknown): string {
   if (isRateLimitedError(error)) return RATE_LIMITED_MESSAGE
   if (isExecutionNotFoundError(error)) return EXECUTION_NOT_FOUND_MESSAGE
+  if (isAttemptNotActiveError(error)) return ATTEMPT_NOT_ACTIVE_MESSAGE
   if (error instanceof ApiError && error.kind === 'network') return TUTOR_OFFLINE_MESSAGE
   return describeLabError(error)
 }

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from app.core.config import get_settings
@@ -19,6 +19,15 @@ from app.schemas.tutor import TutorDiagnosis, TutorResponse
 from app.services.ai.ml_path import ensure_ml_package_importable
 from app.services.lab.commands import COMMAND_REGISTRY
 from app.services.lab.limits import LabLimits
+from app.services.missions.conditions import (
+    CommandSucceeded,
+    CwdIs,
+    FileContentEquals,
+    PathAbsent,
+    PathExists,
+    Visited,
+)
+from app.services.tutor.mission_context import ObjectiveView, primary_condition
 from app.services.tutor.parameters import build_command
 from app.services.tutor.validation import NO_TRASH_WARNING, ValidationResult, check_syntax
 
@@ -186,6 +195,7 @@ def make(
     candidates: Iterable[str] = (),
     context_used: bool = False,
     diagnosis: TutorDiagnosis | None = None,
+    assistance: str | None = None,
 ) -> TutorResponse:
     cmd = _command(command)
     return TutorResponse(
@@ -193,6 +203,7 @@ def make(
         response_type=response_type,  # type: ignore[arg-type]
         source=source,  # type: ignore[arg-type]
         intent=intent,
+        assistance=assistance,  # type: ignore[arg-type]
         title=clean(title) or "",
         message=clean(message) or "",
         explanation=clean(explanation),
@@ -377,6 +388,293 @@ def unsupported(finding: Any, limits: LabLimits) -> TutorResponse:
         title="Comando no disponible",
         message=f"`{finding.name}` todavía no está disponible en el laboratorio.",
         notes=[finding.hint, SUPPORTED_NOTE_PREFIX + supported] if finding.hint else [SUPPORTED_NOTE_PREFIX + supported],
+    )
+
+
+# ---------------------------------------------------------------------------
+# Ayuda sobre la mision (docs/CONTRACT_PHASE6_1.md §1, §2, §4 y §5)
+# ---------------------------------------------------------------------------
+CONFIRMATION_TITLE = "¿Quieres ayuda con la misión?"
+CONFIRMATION_MESSAGE = (
+    "Esta ayuda te orientará directamente sobre la misión. Si decides recibirla, dejarás de ser "
+    "elegible para la bonificación por autonomía del 5 %. Tu XP base y las demás bonificaciones "
+    "no se verán afectadas."
+)
+ALL_DONE_MESSAGE = "Ya cumples todos los objetivos. Pulsa Validar para comprobar la misión."
+ALREADY_ASSISTED_NOTE = (
+    "Has utilizado asistencia en esta misión. Puedes seguir aprendiendo y obtener toda la "
+    "experiencia base."
+)
+LAST_FAILED_NOTE = "Tu última orden falló: puedes pedir que te explique el error."
+SOLUTION_NOTE = "Si necesitas más, pregunta por un objetivo concreto."
+NEGATION_MESSAGE = (
+    "De acuerdo, no te daré la solución. ¿Quieres saber qué hace un comando, cómo se escribe "
+    "o qué significa un error?"
+)
+UNCERTAIN_MESSAGE = (
+    "¿Quieres saber qué hace un comando o quieres orientación para avanzar en un objetivo? "
+    "La orientación sobre la misión cuenta como ayuda."
+)
+MISSION_DEFINITION = (
+    "Una misión es un reto del laboratorio formado por uno o varios objetivos. Cuando cumples "
+    "todos sus objetivos, puedes validar la misión para comprobar que está terminada."
+)
+OBJECTIVE_DEFINITION = (
+    "Un objetivo es una condición concreta que la misión pide cumplir en el laboratorio, por "
+    "ejemplo crear una carpeta o situarte en otro directorio. Una misión se termina cuando se "
+    "cumplen todos sus objetivos."
+)
+SYNTAX_EXPLANATION = "Sustituye las palabras en MAYÚSCULAS por el nombre o la ruta que pide el objetivo."
+OFFER_NOTE_ELIGIBLE = (
+    "Puedo orientarte sobre cómo avanzar en el objetivo. Si la recibes, dejarás de ser elegible "
+    "para la bonificación por autonomía del 5 %."
+)
+OFFER_NOTE = "Puedo orientarte sobre cómo avanzar en el objetivo."
+
+_PURPOSE_DIRECTORY = "crear un espacio donde organizar tus archivos"
+_PURPOSE_FILE = "crear un archivo nuevo en el lugar indicado"
+_PURPOSE_ABSENT = "hacer que un elemento deje de estar en ese lugar"
+_PURPOSE_CONTENT = "conseguir un archivo con el contenido indicado"
+_PURPOSE_CWD = "situarte en otra carpeta"
+_PURPOSE_FALLBACK = "completar el paso que pide este objetivo"
+# Frase de proposito (infinitivo) de cada comando del registro. Se usa cuando el catalogo educativo
+# no tiene descripcion para el comando (p. ej. ``help``). Sin nombres de comando en el texto.
+_COMMAND_PURPOSE: dict[str, str] = {
+    "mkdir": "crear un directorio",
+    "touch": "crear un archivo vacío",
+    "ls": "ver el contenido de un directorio",
+    "cd": "cambiar de directorio",
+    "pwd": "averiguar en qué directorio estás",
+    "rm": "borrar un archivo",
+    "cp": "copiar un archivo",
+    "mv": "mover o renombrar un elemento",
+    "cat": "leer el contenido de un archivo",
+    "clear": "limpiar la pantalla de la terminal",
+    "help": "consultar la ayuda de los comandos disponibles",
+}
+
+
+def _command_names(names: Sequence[str]) -> str:
+    quoted = [f"`{name}`" for name in names]
+    if len(quoted) <= 1:
+        return "".join(quoted)
+    return ", ".join(quoted[:-1]) + " o " + quoted[-1]
+
+
+def _verb_phrase(command: str) -> str | None:
+    """Frase de proposito de un comando (infinitivo: "crear un directorio").
+
+    Prefiere la descripcion del catalogo educativo; si no la tiene, usa ``_COMMAND_PURPOSE``.
+    """
+    for entry in catalog().values():
+        if entry.get("command") == command and entry.get("description"):
+            return entry["description"]
+    return _COMMAND_PURPOSE.get(command)
+
+
+def _purpose(objective: ObjectiveView) -> str:
+    """Frase de proposito del nivel 1: deriva de la condicion principal, sin nombrar comandos."""
+    match primary_condition(objective.conditions):
+        case PathExists(node_type="directory"):
+            return _PURPOSE_DIRECTORY
+        case PathExists():
+            return _PURPOSE_FILE
+        case PathAbsent():
+            return _PURPOSE_ABSENT
+        case FileContentEquals():
+            return _PURPOSE_CONTENT
+        case CwdIs() | Visited():
+            return _PURPOSE_CWD
+        case CommandSucceeded(command=command):
+            return _verb_phrase(command) or _PURPOSE_FALLBACK
+    return _PURPOSE_FALLBACK
+
+
+def assistance_confirmation(assistance: str) -> TutorResponse:
+    """Pregunta antes de dar una ayuda que cuenta como pista (no registra nada)."""
+    return make(
+        status="clarification_required",
+        response_type="assistance_confirmation",
+        source="rules",
+        title=CONFIRMATION_TITLE,
+        message=CONFIRMATION_MESSAGE,
+        assistance=assistance,
+    )
+
+
+def negation_clarification() -> TutorResponse:
+    """Pide no dar la solucion: aclaracion sin penalizacion (§1.1)."""
+    return make(
+        status="clarification_required",
+        response_type="clarification",
+        source="rules",
+        title="De acuerdo",
+        message=NEGATION_MESSAGE,
+        assistance="conceptual",
+    )
+
+
+def uncertain_clarification() -> TutorResponse:
+    """Menciona la mision pero no se entiende que pide: aclaracion sin penalizacion (§1.6)."""
+    return make(
+        status="clarification_required",
+        response_type="clarification",
+        source="rules",
+        title="¿Qué necesitas?",
+        message=UNCERTAIN_MESSAGE,
+        assistance="conceptual",
+    )
+
+
+def definition(term: str) -> TutorResponse:
+    """Definicion breve de mision u objetivo, con reglas (§1.2)."""
+    is_mission = term == "mision"
+    return make(
+        status="answered",
+        response_type="quick_help",
+        source="rules",
+        title="Qué es una misión" if is_mission else "Qué es un objetivo",
+        message=MISSION_DEFINITION if is_mission else OBJECTIVE_DEFINITION,
+        assistance="conceptual",
+    )
+
+
+def all_objectives_done() -> TutorResponse:
+    """Sin objetivos pendientes: se trata como conceptual (no penaliza)."""
+    return make(
+        status="answered",
+        response_type="quick_help",
+        source="rules",
+        title="Objetivos cumplidos",
+        message=ALL_DONE_MESSAGE,
+        assistance="conceptual",
+    )
+
+
+def guidance_message(objective: ObjectiveView, level: int) -> tuple[str, str | None, str | None]:
+    """Texto, sintaxis y explicacion del nivel de orientacion de un objetivo (§2).
+
+    Nunca incluye una orden completa ni ejemplos: solo nombres de comando y sintaxis generica.
+    """
+    commands = objective.commands
+    if level == 1 or not commands:
+        return (f"Para el objetivo «{objective.description}» primero necesitas {_purpose(objective)}.", None, None)
+    first = commands[0]
+    if level == 2:
+        verb = _verb_phrase(first) or _PURPOSE_FALLBACK
+        if len(commands) == 1:
+            return (f"El comando `{first}` permite {verb}.", None, None)
+        return (f"Puedes usar {_command_names(commands)}. El comando `{first}` permite {verb}.", None, None)
+    syntax = syntax_for_command(first)
+    return (
+        f"Para el objetivo «{objective.description}» usa la sintaxis del comando `{first}`.",
+        syntax,
+        SYNTAX_EXPLANATION,
+    )
+
+
+def mission_guidance(
+    objective: ObjectiveView,
+    level: int,
+    *,
+    last_failed: bool,
+    already_assisted: bool,
+) -> TutorResponse:
+    """Orientacion del nivel ``level`` (1 a 3) sobre un objetivo pendiente (§2).
+
+    Nunca rellena ``command``, ``example`` ni ``can_insert``.
+    """
+    message, syntax, explanation = guidance_message(objective, level)
+    notes: list[str] = []
+    if last_failed:
+        notes.append(LAST_FAILED_NOTE)
+    if already_assisted:
+        notes.append(ALREADY_ASSISTED_NOTE)
+    response = make(
+        status="answered",
+        response_type="mission_guidance",
+        source="rules",
+        title="Siguiente paso de la misión",
+        message=message,
+        explanation=explanation,
+        syntax=syntax,
+        notes=notes,
+        context_used=True,
+        assistance="contextual",
+    )
+    return with_objective(response, objective, level)
+
+
+def with_objective(response: TutorResponse, objective: ObjectiveView, level: int) -> TutorResponse:
+    return response.model_copy(
+        update={
+            "objective_key": objective.key,
+            "objective_description": objective.description,
+            "assistance_level": level,
+        }
+    )
+
+
+def solution_guidance(objectives: Sequence[ObjectiveView], *, already_assisted: bool) -> TutorResponse:
+    """Plan conceptual de los objetivos pendientes, sin comandos ni sintaxis (§3.4 de la v1).
+
+    Cada paso es "{concepto} para «{descripcion}»". Se omiten los objetivos sin concepto.
+    """
+    concrete = [objective for objective in objectives if objective.concept]
+    steps = [
+        ("primero " if index == 0 else "después ")
+        + f"{objective.concept} para «{objective.description}»"
+        for index, objective in enumerate(concrete)
+    ]
+    message = (
+        "No puedo darte la solución completa, pero sí un plan: "
+        + ", ".join(steps)
+        + ". Revisa los comandos que has aprendido."
+    )
+    notes = [SOLUTION_NOTE]
+    if already_assisted:
+        notes.append(ALREADY_ASSISTED_NOTE)
+    return make(
+        status="answered",
+        response_type="solution_guidance",
+        source="rules",
+        title="Plan para la misión",
+        message=message,
+        notes=notes,
+        context_used=True,
+        assistance="solution_request",
+    )
+
+
+def error_guidance(
+    explanation: TutorResponse, objective: ObjectiveView, level: int, *, already_assisted: bool
+) -> TutorResponse:
+    """Explicacion del error con la orientacion del objetivo (§4, accept_assistance).
+
+    Conserva el diagnostico; la explicacion del error pasa a ``explanation``.
+    """
+    guidance = mission_guidance(objective, level, last_failed=False, already_assisted=already_assisted)
+    return guidance.model_copy(
+        update={
+            "explanation": explanation.message,
+            "notes": [*explanation.notes, *guidance.notes],
+            "warnings": explanation.warnings,
+            "candidates": explanation.candidates,
+            "diagnosis": explanation.diagnosis,
+        }
+    )
+
+
+def command_concept(name: str) -> TutorResponse:
+    """Pregunta conceptual sobre un comando del registro (§3.6 bis). Sin orden ni ejemplo."""
+    spec = COMMAND_REGISTRY[name]
+    return make(
+        status="answered",
+        response_type="generic_example",
+        source="rules",
+        title=f"El comando `{name}`",
+        message=f"El comando `{name}` sirve para: {spec.summary}",
+        syntax=syntax_for_command(name),
     )
 
 

@@ -17,6 +17,7 @@ from app.database.session import get_db
 from app.schemas.missions import (
     ActiveAttemptResponse,
     AttemptView,
+    HintRequest,
     HintResponse,
     MissionCatalogResponse,
     MissionDetailOut,
@@ -32,6 +33,12 @@ router = APIRouter(prefix="/missions", tags=["missions"])
 
 DbDep = Annotated[Session, Depends(get_db)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
+RegistryDep = Annotated[AIModelRegistry, Depends(get_ai_registry)]
+
+
+def _policy_active(registry: AIModelRegistry) -> bool:
+    """True si el predictor adaptativo esta cargado (la bonificacion depende de el)."""
+    return registry.adaptive.available
 
 
 def _http_error(exc: MissionError) -> HTTPException:
@@ -54,8 +61,10 @@ def list_missions(auth: OptionalAuth, db: DbDep) -> MissionCatalogResponse:
     responses={401: {"description": "Sin sesión iniciada"}},
     summary="Intento activo del estudiante o null",
 )
-def get_active_attempt(auth: CurrentAuth, db: DbDep, settings: SettingsDep) -> ActiveAttemptResponse:
-    return presenter.active(db, auth.user.id, settings)
+def get_active_attempt(
+    auth: CurrentAuth, db: DbDep, settings: SettingsDep, registry: RegistryDep
+) -> ActiveAttemptResponse:
+    return presenter.active(db, auth.user.id, settings, policy_active=_policy_active(registry))
 
 
 @router.get(
@@ -64,12 +73,16 @@ def get_active_attempt(auth: CurrentAuth, db: DbDep, settings: SettingsDep) -> A
     responses={401: {"description": "Sin sesión iniciada"}, 404: {"description": "Intento inexistente o ajeno"}},
     summary="Estado de un intento propio",
 )
-def get_attempt(attempt_id: str, auth: CurrentAuth, db: DbDep, settings: SettingsDep) -> AttemptView:
+def get_attempt(
+    attempt_id: str, auth: CurrentAuth, db: DbDep, settings: SettingsDep, registry: RegistryDep
+) -> AttemptView:
     try:
         attempt = lifecycle.get_attempt(db, auth.user.id, attempt_id, settings)
     except MissionError as exc:
         raise _http_error(exc) from exc
-    return presenter.attempt_view(db, auth.user.id, attempt, settings)
+    return presenter.attempt_view(
+        db, auth.user.id, attempt, settings, policy_active=_policy_active(registry)
+    )
 
 
 @router.post(
@@ -118,12 +131,28 @@ def validate_attempt(
 @router.post(
     "/attempts/{attempt_id}/hint",
     response_model=HintResponse,
-    responses={409: {"description": "attempt_not_active"}},
+    responses={
+        409: {
+            "description": (
+                "attempt_not_active, o assistance_confirmation_required si el estudiante es "
+                "elegible para la bonificacion por autonomia y no acepta la ayuda"
+            )
+        }
+    },
     summary="Revela la siguiente pista del intento (1 a 3)",
 )
-def reveal_hint(attempt_id: str, auth: CsrfAuth, db: DbDep, settings: SettingsDep) -> HintResponse:
+def reveal_hint(
+    attempt_id: str,
+    auth: CsrfAuth,
+    db: DbDep,
+    settings: SettingsDep,
+    payload: HintRequest | None = None,
+) -> HintResponse:
+    accept = payload.accept_assistance if payload is not None else False
     try:
-        outcome = lifecycle.hint(db, auth.user.id, attempt_id, settings)
+        outcome = lifecycle.hint(
+            db, auth.user.id, attempt_id, settings, accept_assistance=accept
+        )
     except MissionError as exc:
         raise _http_error(exc) from exc
     return presenter.hint_response(outcome)
@@ -135,12 +164,16 @@ def reveal_hint(attempt_id: str, auth: CsrfAuth, db: DbDep, settings: SettingsDe
     responses={409: {"description": "attempt_not_active"}},
     summary="Reconstruye el entorno de la misión; los contadores se conservan",
 )
-def restart_attempt(attempt_id: str, auth: CsrfAuth, db: DbDep, settings: SettingsDep) -> AttemptView:
+def restart_attempt(
+    attempt_id: str, auth: CsrfAuth, db: DbDep, settings: SettingsDep, registry: RegistryDep
+) -> AttemptView:
     try:
         attempt = lifecycle.restart(db, auth.user.id, attempt_id, settings)
     except MissionError as exc:
         raise _http_error(exc) from exc
-    return presenter.attempt_view(db, auth.user.id, attempt, settings)
+    return presenter.attempt_view(
+        db, auth.user.id, attempt, settings, policy_active=_policy_active(registry)
+    )
 
 
 @router.post(
@@ -148,12 +181,16 @@ def restart_attempt(attempt_id: str, auth: CsrfAuth, db: DbDep, settings: Settin
     response_model=AttemptView,
     summary="Abandona el intento activo (idempotente, sin XP)",
 )
-def abandon_attempt(attempt_id: str, auth: CsrfAuth, db: DbDep, settings: SettingsDep) -> AttemptView:
+def abandon_attempt(
+    attempt_id: str, auth: CsrfAuth, db: DbDep, settings: SettingsDep, registry: RegistryDep
+) -> AttemptView:
     try:
         attempt = lifecycle.abandon(db, auth.user.id, attempt_id, settings)
     except MissionError as exc:
         raise _http_error(exc) from exc
-    return presenter.attempt_view(db, auth.user.id, attempt, settings)
+    return presenter.attempt_view(
+        db, auth.user.id, attempt, settings, policy_active=_policy_active(registry)
+    )
 
 
 @router.get(
@@ -187,6 +224,7 @@ def start_mission(
     auth: CsrfAuth,
     db: DbDep,
     settings: SettingsDep,
+    registry: RegistryDep,
 ) -> AttemptView:
     try:
         attempt, created = lifecycle.start(db, auth.user.id, mission_id, settings)
@@ -194,4 +232,6 @@ def start_mission(
         raise _http_error(exc) from exc
     if not created:
         response.status_code = status.HTTP_200_OK
-    return presenter.attempt_view(db, auth.user.id, attempt, settings)
+    return presenter.attempt_view(
+        db, auth.user.id, attempt, settings, policy_active=_policy_active(registry)
+    )

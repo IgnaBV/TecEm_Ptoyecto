@@ -1,9 +1,10 @@
 import { TriangleAlert, Info } from 'lucide-react'
 import { sanitize, toSingleLine } from '../lab/sanitize.ts'
+import { Button } from '../../components/ui/Button.tsx'
 import type { TutorEntry } from '../../hooks/useTutor.ts'
 import type { TutorResponse } from '../../types/tutor.ts'
 import { CommandBlock } from './CommandBlock.tsx'
-import { responseKindLabel } from './tutorLabels.ts'
+import { guidanceHeaderText, responseKindLabel } from './tutorLabels.ts'
 import { renderTutorText } from './tutorText.ts'
 
 const KIND_TONE: Partial<Record<TutorResponse['response_type'], string>> = {
@@ -18,6 +19,13 @@ interface TutorMessageViewProps {
   entry: TutorEntry
   /** Inserta un comando recomendado en la terminal (sin ejecutarlo). */
   onInsert?: ((command: string) => void) | undefined
+  /** Solo para confirmaciones de ayuda sobre la misión. */
+  onAcceptAssistance?: (() => void) | undefined
+  onDeclineAssistance?: (() => void) | undefined
+  /** Solo para diagnósticos con oferta de orientación ("Ver cómo avanzar"). */
+  onRequestGuidance?: (() => void) | undefined
+  /** Desactiva los botones de la confirmación (p. ej. mientras el tutor responde). */
+  actionsDisabled?: boolean
 }
 
 function Text({ value, className = '' }: { value: string; className?: string }) {
@@ -25,7 +33,14 @@ function Text({ value, className = '' }: { value: string; className?: string }) 
 }
 
 /** Un mensaje de la conversación: la pregunta del usuario o la respuesta del tutor. */
-export function TutorMessageView({ entry, onInsert }: TutorMessageViewProps) {
+export function TutorMessageView({
+  entry,
+  onInsert,
+  onAcceptAssistance,
+  onDeclineAssistance,
+  onRequestGuidance,
+  actionsDisabled = false,
+}: TutorMessageViewProps) {
   if (entry.role === 'user') {
     return (
       <li className="flex justify-end" data-testid="tutor-user-message">
@@ -41,6 +56,10 @@ export function TutorMessageView({ entry, onInsert }: TutorMessageViewProps) {
   const kind = responseKindLabel(response)
   const canInsert = response.can_insert && response.command !== null
   const diagnosis = response.diagnosis
+  const isConfirmation = response.response_type === 'assistance_confirmation'
+  const choice = entry.role === 'tutor' ? entry.assistance : undefined
+  const guidanceHeader = response.response_type === 'mission_guidance' ? guidanceHeaderText(response) : null
+  const offersGuidance = response.assistance_offer && !entry.guidanceRequested
 
   return (
     <li data-testid="tutor-response" data-response-type={response.response_type}>
@@ -51,6 +70,7 @@ export function TutorMessageView({ entry, onInsert }: TutorMessageViewProps) {
         <p className={`font-mono text-[11px] uppercase tracking-wide ${KIND_TONE[response.response_type] ?? 'text-fg-muted'}`}>
           {kind}
         </p>
+        {guidanceHeader ? <p className="mt-0.5 font-mono text-[11px] text-fg-muted">{guidanceHeader}</p> : null}
         {response.title ? <h3 className="mt-0.5 font-semibold text-fg">{toSingleLine(response.title)}</h3> : null}
         <Text value={response.message} className="mt-1 leading-relaxed" />
 
@@ -65,6 +85,38 @@ export function TutorMessageView({ entry, onInsert }: TutorMessageViewProps) {
         ) : null}
 
         {response.explanation ? <Text value={response.explanation} className="mt-1.5 text-sm leading-relaxed text-fg-muted" /> : null}
+
+        {offersGuidance && onRequestGuidance ? (
+          <div className="mt-3">
+            <Button variant="secondary" onClick={onRequestGuidance} disabled={actionsDisabled} className="px-3 py-1.5 text-xs">
+              Ver cómo avanzar
+            </Button>
+          </div>
+        ) : null}
+
+        {isConfirmation && onAcceptAssistance && onDeclineAssistance ? (
+          choice === undefined ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="primary" onClick={onAcceptAssistance} disabled={actionsDisabled} className="px-3 py-1.5 text-xs">
+                Recibir ayuda
+              </Button>
+              <Button variant="secondary" onClick={onDeclineAssistance} disabled={actionsDisabled} className="px-3 py-1.5 text-xs">
+                Continuar por mi cuenta
+              </Button>
+            </div>
+          ) : (
+            <p className="mt-3 text-xs text-fg-muted">
+              {choice === 'accepted' ? 'Has pedido ayuda sobre la misión.' : 'Has elegido intentarlo solo.'}
+            </p>
+          )
+        ) : null}
+
+        {response.autonomy_affected ? (
+          <p className="mt-2 flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 px-2.5 py-1.5 text-xs text-warning">
+            <TriangleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+            <span>Has utilizado asistencia en esta misión: ya no optas a la bonificación por autonomía (+5 %). Tu XP base no cambia.</span>
+          </p>
+        ) : null}
 
         {response.command ? (
           <CommandBlock command={response.command} label="Comando" onInsert={canInsert ? onInsert : undefined} />

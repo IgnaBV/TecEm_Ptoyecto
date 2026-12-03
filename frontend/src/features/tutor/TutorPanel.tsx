@@ -116,7 +116,15 @@ export function TutorPanel({ tutor, headingId, onInsert, insertNotice, onDismiss
         {tutor.entries.length === 0 ? <p className="text-sm text-fg-muted">{TUTOR_WELCOME}</p> : null}
         <ul ref={listRef} aria-live="polite" aria-label="Conversación con el tutor" className="flex flex-col gap-2.5">
           {tutor.entries.map((entry) => (
-            <TutorMessageView key={entry.id} entry={entry} onInsert={onInsert} />
+            <TutorMessageView
+              key={entry.id}
+              entry={entry}
+              onInsert={onInsert}
+              onAcceptAssistance={() => tutor.acceptAssistance(entry.id)}
+              onDeclineAssistance={() => tutor.declineAssistance(entry.id)}
+              onRequestGuidance={() => tutor.requestGuidance(entry.id)}
+              actionsDisabled={sending}
+            />
           ))}
         </ul>
         <div role="status" aria-live="polite" className="mt-3 font-mono text-xs text-fg-muted" data-testid="tutor-sending">
@@ -128,15 +136,17 @@ export function TutorPanel({ tutor, headingId, onInsert, insertNotice, onDismiss
         {tutor.error ? (
           <div role="alert" className="flex items-start gap-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-fg">
             <p className="min-w-0 flex-1">{tutor.error.message}</p>
-            <button
-              type="button"
-              onClick={tutor.retry}
-              disabled={sending}
-              className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-line px-1.5 py-0.5 text-fg hover:border-accent/60"
-            >
-              <RefreshCw aria-hidden="true" className="size-3" />
-              Reintentar
-            </button>
+            {tutor.error.retryable !== false ? (
+              <button
+                type="button"
+                onClick={tutor.retry}
+                disabled={sending}
+                className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-line px-1.5 py-0.5 text-fg hover:border-accent/60"
+              >
+                <RefreshCw aria-hidden="true" className="size-3" />
+                Reintentar
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={tutor.dismissError}

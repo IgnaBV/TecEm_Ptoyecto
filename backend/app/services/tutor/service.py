@@ -30,18 +30,33 @@ from app.schemas.tutor import (
 from app.services.ai.registry import AIModelRegistry
 from app.services.lab.commands import COMMAND_REGISTRY
 from app.services.lab.limits import LabLimits
+from app.services.progress.autonomy import next_assist_level
 from app.services.tutor import responses
-from app.services.tutor.context import TutorContext, build_context, find_execution
+from app.services.tutor.assistance import (
+    PendingClaim,
+    Verdict,
+    choose_objective,
+    classify_assistance,
+    resolve_path,
+)
+from app.services.tutor.context import RecentExecution, TutorContext, build_context, find_execution
 from app.services.tutor.diagnostics import diagnose
 from app.services.tutor.interpretation import (
     ModelOutcome,
     classify,
     coherence_conflict,
+    detect_command_question,
     detect_unsupported,
     has_negation,
     is_how_question,
 )
-from app.services.tutor.parameters import extract_operands
+from app.services.tutor.mission_context import (
+    MissionTutorContext,
+    ObjectiveView,
+    build_mission_context,
+    condition_path,
+)
+from app.services.tutor.parameters import OperandResult, extract_operands
 from app.services.tutor.validation import validate_recommendation
 
 CREATE_INTENTS = frozenset({"crear_directorio", "crear_archivo"})
@@ -61,7 +76,7 @@ MISSION_NOTE = (
 )
 
 MISSION_RECOMMENDATION_MESSAGE = (
-    "Este es el comando que necesitas. Escribe tú la orden completa usando la sintaxis."
+    "Este comando hace lo que preguntas. Escribe tú la orden completa usando la sintaxis."
 )
 
 _BACKTICK_FRAGMENT = re.compile(r"`([^`\n]+)`")
@@ -151,6 +166,62 @@ def _redact_optional(text: str | None) -> str | None:
     return None if text is None else redact_full_commands(text)
 
 
+def _conceptual(response: TutorResponse) -> TutorResponse:
+    """Respuesta que no es ayuda sobre la solucion: no penaliza (docs/CONTRACT_PHASE6_1.md §1)."""
+    return response.model_copy(update={"assistance": "conceptual"})
+
+
+@dataclass(frozen=True)
+class TutorOutcome:
+    """Respuesta del tutor y, si la hay, la ayuda penalizable que el endpoint debe registrar (§6).
+
+    El servicio no registra nada: ``claim`` es None en confirmaciones, aclaraciones y
+    respuestas conceptuales.
+    """
+
+    response: TutorResponse
+    claim: PendingClaim | None = None
+
+
+
+
+def _operand_paths(intent: str, ops: OperandResult, cwd: str) -> tuple[str, ...]:
+    """Rutas absolutas de los operandos, con el directorio de creacion si lo hay (§1.5)."""
+    operands = list(ops.operands)
+    if ops.location and intent in CREATE_INTENTS and operands:
+        operands[0] = f"{ops.location.rstrip('/')}/{operands[0]}"
+    return tuple(resolve_path(operand, cwd) for operand in operands)
+
+
+def _next_level(mission: MissionTutorContext, objective: ObjectiveView) -> int:
+    """Nivel de orientacion del objetivo: min(3, max(ultimo + 1, pistas de catalogo, 1)) (§2)."""
+    return next_assist_level(mission.assist_levels.get(objective.key), mission.hints_revealed)
+
+
+def _related_objective(record: RecentExecution, mission: MissionTutorContext) -> ObjectiveView | None:
+    """Objetivo pendiente relacionado con una orden fallida (§4): por ruta o por comando candidato."""
+    pending = mission.pending
+    if not pending:
+        return None
+    by_path: dict[str, ObjectiveView] = {}
+    for objective in pending:
+        for condition in objective.conditions:
+            path = condition_path(condition)
+            if path is not None:
+                by_path.setdefault(path, objective)
+    for arg in record.args:
+        if arg.startswith("-"):
+            continue
+        found = by_path.get(resolve_path(arg, record.cwd_before))
+        if found is not None:
+            return found
+    if record.command:
+        for objective in pending:
+            if record.command in objective.commands:
+                return objective
+    return None
+
+
 class TutorService:
     """Casos de uso del tutor. Sin estado: la politica se inyecta en el constructor."""
 
@@ -190,10 +261,175 @@ class TutorService:
         text: str,
         registry: AIModelRegistry,
         config: TutorConfig,
+        *,
+        accept_assistance: bool = False,
     ) -> TutorResponse:
-        return self._apply_policy(
+        return self.answer_message_outcome(
+            db, lab_session, limits, text, registry, config, accept_assistance=accept_assistance
+        ).response
+
+    def answer_message_outcome(
+        self,
+        db: Session,
+        lab_session: LabSession,
+        limits: LabLimits,
+        text: str,
+        registry: AIModelRegistry,
+        config: TutorConfig,
+        *,
+        accept_assistance: bool = False,
+    ) -> TutorOutcome:
+        if self.policy.mode == "mission":
+            return self._answer_mission(
+                db, lab_session, limits, text, registry, config, accept_assistance=accept_assistance
+            )
+        return TutorOutcome(self._apply_policy(
             self._route_message(db, lab_session, limits, text, registry, config)
+        ))
+
+    # ------------------------------------------------------------------
+    # Mensaje en mision (docs/CONTRACT_PHASE6_1.md §1 a §3 y §6)
+    # ------------------------------------------------------------------
+    def _answer_mission(
+        self,
+        db: Session,
+        lab_session: LabSession,
+        limits: LabLimits,
+        text: str,
+        registry: AIModelRegistry,
+        config: TutorConfig,
+        *,
+        accept_assistance: bool,
+    ) -> TutorOutcome:
+        mission = build_mission_context(db, lab_session, limits)
+        if mission is None:
+            # Sin intento activo no hay estado que orientar: respuesta de siempre, sin ayuda registrable.
+            response = self._route_message(db, lab_session, limits, text, registry, config)
+            return TutorOutcome(_conceptual(self._apply_policy(response)))
+        return self._mission_route(
+            db, lab_session, limits, text, registry, config, mission, accept_assistance
         )
+
+    def _mission_route(
+        self,
+        db: Session,
+        lab_session: LabSession,
+        limits: LabLimits,
+        text: str,
+        registry: AIModelRegistry,
+        config: TutorConfig,
+        mission: MissionTutorContext,
+        accept_assistance: bool,
+    ) -> TutorOutcome:
+        finding = detect_unsupported(text)
+        if finding is not None:
+            return self._finish(_conceptual(responses.unsupported(finding, limits)))
+
+        # Categorias que no dependen del modelo (§1, pasos 1 a 4).
+        verdict = classify_assistance(text, mission)
+        early = self._mission_text_answer(
+            db, lab_session, limits, text, verdict, mission, config, accept_assistance
+        )
+        if early is not None:
+            return early
+
+        # §3.6 bis: pregunta conceptual sobre un comando; no es ayuda sobre la solucion.
+        command_name = detect_command_question(text)
+        if command_name is not None:
+            return self._finish(_conceptual(responses.command_concept(command_name)))
+
+        outcome = classify(text, registry)
+        if not outcome.available:
+            return self._finish(_conceptual(responses.model_unavailable()))
+        if not outcome.accepted or outcome.intent is None:
+            # Paso 6: si el texto menciona la mision y el modelo se abstiene, se aclara sin penalizar.
+            verdict = classify_assistance(text, mission, model_abstained=True)
+            if verdict.reason == "uncertain":
+                return self._finish(responses.uncertain_clarification())
+            return self._finish(_conceptual(self._abstained(text, outcome)))
+        if coherence_conflict(text, outcome.intent):
+            return self._finish(_conceptual(responses.coherence_clarification()))
+
+        ctx = self._context(db, lab_session, limits, config)
+        operands = extract_operands(
+            outcome.intent, text, known_names=ctx.names(), known_dirs=ctx.names(dirs=True)
+        )
+        paths = _operand_paths(outcome.intent, operands, ctx.cwd_path)
+        # §1.5: la orden que el modelo acepta hace avanzar un objetivo pendiente.
+        verdict = classify_assistance(
+            text, mission, intent=outcome.intent, operand_paths=paths
+        )
+        if verdict.kind != "conceptual":
+            return self._assistance_outcome(
+                text, mission, verdict, accept_assistance,
+                intent=outcome.intent, operand_paths=paths,
+            )
+        return self._finish(_conceptual(self._from_intent(text, outcome.intent, ctx, limits)))
+
+    def _mission_text_answer(
+        self,
+        db: Session,
+        lab_session: LabSession,
+        limits: LabLimits,
+        text: str,
+        verdict: Verdict,
+        mission: MissionTutorContext,
+        config: TutorConfig,
+        accept_assistance: bool,
+    ) -> TutorOutcome | None:
+        """Respuesta de las categorias decididas solo con reglas; None si hace falta el modelo."""
+        if verdict.reason == "negation":
+            return self._finish(_conceptual(responses.negation_clarification()))
+        if verdict.reason == "definition":
+            return self._finish(responses.definition(verdict.term or "mision"))
+        if verdict.reason == "error_meaning":
+            explained = self._last_error_response(db, lab_session, limits, config)
+            return self._finish(_conceptual(explained))
+        if verdict.kind != "conceptual":
+            return self._assistance_outcome(text, mission, verdict, accept_assistance)
+        return None
+
+    def _finish(self, response: TutorResponse) -> TutorOutcome:
+        return TutorOutcome(self._apply_policy(response))
+
+    def _assistance_outcome(
+        self,
+        text: str,
+        mission: MissionTutorContext,
+        verdict: Verdict,
+        accept_assistance: bool,
+        *,
+        intent: str | None = None,
+        operand_paths: tuple[str, ...] = (),
+    ) -> TutorOutcome:
+        """Ayuda sobre la mision: confirmacion previa si es elegible; si no, orientacion y reclamo (§3, §6)."""
+        if not mission.pending:
+            return self._finish(responses.all_objectives_done())
+        if mission.eligible and not accept_assistance:
+            return TutorOutcome(self._apply_policy(responses.assistance_confirmation(verdict.kind)))
+
+        if verdict.kind == "solution_request":
+            response = responses.solution_guidance(mission.pending, already_assisted=mission.assisted)
+            claim = PendingClaim(attempt_id=mission.attempt_id, kind="tutor_solution")
+        else:
+            objective = choose_objective(text, mission, intent=intent, operand_paths=operand_paths)
+            if objective is None:  # sin pendientes: ya tratado arriba
+                return self._finish(responses.all_objectives_done())
+            level = _next_level(mission, objective)
+            response = responses.mission_guidance(
+                objective,
+                level,
+                last_failed=mission.last_command_failed,
+                already_assisted=mission.assisted,
+            )
+            claim = PendingClaim(
+                attempt_id=mission.attempt_id,
+                kind="tutor_contextual",
+                objective_key=objective.key,
+                assist_level=level,
+            )
+        response = response.model_copy(update={"autonomy_affected": mission.eligible})
+        return TutorOutcome(self._apply_policy(response), claim)
 
     def _route_message(
         self,
@@ -207,6 +443,9 @@ class TutorService:
         finding = detect_unsupported(text)
         if finding is not None:
             return responses.unsupported(finding, limits)
+        command_name = detect_command_question(text)
+        if command_name is not None:
+            return responses.command_concept(command_name)
 
         outcome = classify(text, registry)
         if not outcome.available:
@@ -276,7 +515,7 @@ class TutorService:
         return self._apply_policy(responses.quick_help(topic, ctx.names(dirs=True), limits))
 
     # ------------------------------------------------------------------
-    # Diagnostico de errores (sin modelo)
+    # Diagnostico de errores (sin modelo; docs/CONTRACT_PHASE6_1.md §4)
     # ------------------------------------------------------------------
     def explain_error(
         self,
@@ -286,12 +525,23 @@ class TutorService:
         execution_id: str | None,
         config: TutorConfig,
     ) -> TutorResponse:
+        return self.explain_error_outcome(db, lab_session, limits, execution_id, config).response
+
+    def explain_error_outcome(
+        self,
+        db: Session,
+        lab_session: LabSession,
+        limits: LabLimits,
+        execution_id: str | None,
+        config: TutorConfig,
+        *,
+        accept_assistance: bool = False,
+    ) -> TutorOutcome:
         ctx = self._context(db, lab_session, limits, config)
         if execution_id is None:
-            last = ctx.last_error
-            if last is None:
-                return self._apply_policy(responses.no_error(None))
-            record = last
+            record = ctx.last_error
+            if record is None:
+                return self._finish(responses.no_error(None))
         else:
             found = find_execution(db, lab_session.id, execution_id)
             if found is None:
@@ -299,8 +549,50 @@ class TutorService:
             record = found
         diagnosis = diagnose(record, ctx, limits)
         if diagnosis.kind == "no_error":
-            return self._apply_policy(responses.no_error(diagnosis))
-        return self._apply_policy(responses.error_explanation(diagnosis, limits))
+            return self._finish(responses.no_error(diagnosis))
+        explanation = responses.error_explanation(diagnosis, limits)
+        if self.policy.mode != "mission":
+            return self._finish(explanation)
+
+        # En mision la explicacion es conceptual; la orientacion es una ayuda aparte (§4).
+        explanation = _conceptual(explanation)
+        mission = build_mission_context(db, lab_session, limits)
+        if mission is None:
+            return self._finish(explanation)
+        objective = _related_objective(record, mission)
+        if objective is None:
+            return self._finish(explanation)
+        if not accept_assistance:
+            note = responses.OFFER_NOTE_ELIGIBLE if mission.eligible else responses.OFFER_NOTE
+            offered = explanation.model_copy(
+                update={"assistance_offer": True, "notes": [*explanation.notes, note]}
+            )
+            return self._finish(offered)
+
+        level = _next_level(mission, objective)
+        guided = responses.error_guidance(
+            explanation, objective, level, already_assisted=mission.assisted
+        ).model_copy(update={"autonomy_affected": mission.eligible})
+        claim = PendingClaim(
+            attempt_id=mission.attempt_id,
+            kind="tutor_contextual",
+            objective_key=objective.key,
+            assist_level=level,
+        )
+        return TutorOutcome(self._apply_policy(guided), claim)
+
+    def _last_error_response(
+        self, db: Session, lab_session: LabSession, limits: LabLimits, config: TutorConfig
+    ) -> TutorResponse:
+        """Explicacion conceptual del ultimo error (pregunta "¿qué significa este error?")."""
+        ctx = self._context(db, lab_session, limits, config)
+        last = ctx.last_error
+        if last is None:
+            return responses.no_error(None)
+        diagnosis = diagnose(last, ctx, limits)
+        if diagnosis.kind == "no_error":
+            return responses.no_error(diagnosis)
+        return responses.error_explanation(diagnosis, limits)
 
     # ------------------------------------------------------------------
     # Sugerencias iniciales (sin modelo, sin limite de peticiones)

@@ -17,6 +17,9 @@ from app.models.mission import MissionAttempt, MissionHelpEvent
 from app.services.lab.limits import as_utc
 
 HINT_KIND = "hint"
+# Ayuda que revela como resolver la mision (docs/CONTRACT_PHASE6_1.md §1). Es la unica
+# definicion: la bonificacion por autonomia (adaptive_bonus) cuenta estos tipos.
+ASSISTED_KINDS = frozenset({"hint", "tutor_contextual", "tutor_solution"})
 
 
 @dataclass(frozen=True)
@@ -71,6 +74,11 @@ def elapsed_seconds(attempt: MissionAttempt) -> float:
     end = attempt.ended_at if attempt.ended_at is not None else attempt.last_activity_at
     delta = (as_utc(end) - as_utc(attempt.started_at)).total_seconds()
     return round(max(0.0, delta), 2)
+
+
+def assisted_count(help_counts: Mapping[str, int]) -> int:
+    """Ayudas que revelan la solucion (``ASSISTED_KINDS``) a partir de los conteos por tipo."""
+    return sum(int(count) for kind, count in help_counts.items() if kind in ASSISTED_KINDS)
 
 
 def help_split(help_counts: Mapping[str, int]) -> tuple[int, int]:

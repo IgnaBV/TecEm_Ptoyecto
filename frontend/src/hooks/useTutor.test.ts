@@ -360,3 +360,259 @@ describe('useTutor · aislamiento por sesión y época', () => {
     expect(result.current.status).toBe('idle')
   })
 })
+
+describe('useTutor · ayuda sobre la misión', () => {
+  const QUESTION = 'dame todos los comandos para completar esta misión'
+
+  /** Primera llamada: confirmación; con accept_assistance: orientación. */
+  function assistanceRoute(onMessage?: (body: unknown) => void): Route {
+    return defaultRoute({
+      [MESSAGE]: (_url, _method, body) => {
+        onMessage?.(body)
+        const accepted = (body as { accept_assistance?: boolean }).accept_assistance === true
+        return jsonResponse(
+          accepted
+            ? tutorResponse({
+                response_type: 'solution_guidance',
+                assistance: 'solution_request',
+                message: 'Plan conceptual.',
+                command: null,
+                can_insert: false,
+                autonomy_affected: true,
+              })
+            : tutorResponse({
+                status: 'clarification_required',
+                response_type: 'assistance_confirmation',
+                assistance: 'solution_request',
+                message: 'Si te ayudo, perderás la bonificación.',
+                command: null,
+                can_insert: false,
+              }),
+        )
+      },
+    })
+  }
+
+  it('una pregunta que requiere confirmación crea una entrada con la pregunta original', async () => {
+    routeFetch(assistanceRoute())
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), { initialProps: options() })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+
+    act(() => {
+      result.current.send(QUESTION)
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    const confirmation = result.current.entries[1]
+    expect(confirmation).toMatchObject({ role: 'tutor', question: QUESTION })
+    expect(confirmation?.role === 'tutor' && confirmation.response.response_type).toBe('assistance_confirmation')
+  })
+
+  it('"Recibir ayuda" reenvía la pregunta original con accept_assistance y conserva la conversación', async () => {
+    const bodies: unknown[] = []
+    const fetchMock = routeFetch(assistanceRoute((body) => bodies.push(body)))
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), { initialProps: options() })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+    act(() => {
+      result.current.send(QUESTION)
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    const confirmationId = result.current.entries[1]?.id ?? -1
+
+    let accepted = false
+    act(() => {
+      accepted = result.current.acceptAssistance(confirmationId)
+    })
+    expect(accepted).toBe(true)
+    await waitFor(() => expect(result.current.entries).toHaveLength(3))
+
+    expect(bodies[1]).toEqual({ message: QUESTION, accept_assistance: true })
+    expect(countCalls(fetchMock, MESSAGE)).toBe(2)
+    expect(result.current.entries[1]).toMatchObject({ role: 'tutor', assistance: 'accepted' })
+    expect(result.current.entries[2]).toMatchObject({
+      role: 'tutor',
+      response: { response_type: 'solution_guidance' },
+    })
+    // La pregunta no se duplica en la conversación.
+    expect(result.current.entries.filter((entry) => entry.role === 'user')).toHaveLength(1)
+  })
+
+  it('"Continuar por mi cuenta" marca la confirmación sin enviar nada', async () => {
+    const fetchMock = routeFetch(assistanceRoute())
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), { initialProps: options() })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+    act(() => {
+      result.current.send(QUESTION)
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    const confirmationId = result.current.entries[1]?.id ?? -1
+
+    act(() => {
+      result.current.declineAssistance(confirmationId)
+    })
+    expect(result.current.entries).toHaveLength(2)
+    expect(result.current.entries[1]).toMatchObject({ role: 'tutor', assistance: 'declined' })
+    expect(countCalls(fetchMock, MESSAGE)).toBe(1)
+    expect(result.current.status).toBe('idle')
+  })
+
+  it('una confirmación ya aceptada no se puede aceptar de nuevo', async () => {
+    const fetchMock = routeFetch(assistanceRoute())
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), { initialProps: options() })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+    act(() => {
+      result.current.send(QUESTION)
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    const confirmationId = result.current.entries[1]?.id ?? -1
+    act(() => {
+      result.current.acceptAssistance(confirmationId)
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(3))
+
+    let again = true
+    act(() => {
+      again = result.current.acceptAssistance(confirmationId)
+    })
+    expect(again).toBe(false)
+    expect(countCalls(fetchMock, MESSAGE)).toBe(2)
+  })
+
+  it('avisa cuando una respuesta hace perder la bonificación por autonomía', async () => {
+    const onAutonomyAffected = vi.fn()
+    routeFetch(
+      defaultRoute({
+        [MESSAGE]: () => jsonResponse(tutorResponse({ response_type: 'mission_guidance', assistance: 'contextual', autonomy_affected: true })),
+      }),
+    )
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), {
+      initialProps: options({ onAutonomyAffected }),
+    })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+    act(() => {
+      result.current.send('¿qué comando necesito?')
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    expect(onAutonomyAffected).toHaveBeenCalledTimes(1)
+  })
+
+  it('no avisa de autonomía si la respuesta no ha costado la bonificación', async () => {
+    const onAutonomyAffected = vi.fn()
+    routeFetch(defaultRoute())
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), {
+      initialProps: options({ onAutonomyAffected }),
+    })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+    act(() => {
+      result.current.send('¿para qué sirve mkdir?')
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    expect(onAutonomyAffected).not.toHaveBeenCalled()
+  })
+})
+
+
+describe('useTutor · "Ver cómo avanzar" y pedidos sin intento activo', () => {
+  const DIAGNOSIS = {
+    kind: 'command_not_found',
+    execution_id: 'exec-9',
+    raw_input: 'cat notas.txt',
+    status: 'error',
+    exit_code: 1,
+    stderr: 'cat: notas.txt: No such file',
+  }
+
+  it('"Ver cómo avanzar" repite explain-error con el mismo execution_id y accept_assistance', async () => {
+    const bodies: unknown[] = []
+    routeFetch(
+      defaultRoute({
+        [EXPLAIN]: (_url, _method, body) => {
+          bodies.push(body)
+          const accepted = (body as { accept_assistance?: boolean }).accept_assistance === true
+          return jsonResponse(
+            accepted
+              ? tutorResponse({
+                  response_type: 'mission_guidance',
+                  assistance: 'contextual',
+                  objective_description: 'Crear la carpeta proyectos',
+                  assistance_level: 1,
+                  command: null,
+                  can_insert: false,
+                  autonomy_affected: true,
+                })
+              : tutorResponse({
+                  response_type: 'error_explanation',
+                  command: null,
+                  can_insert: false,
+                  assistance_offer: true,
+                  diagnosis: DIAGNOSIS,
+                }),
+          )
+        },
+      }),
+    )
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), { initialProps: options() })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+
+    act(() => {
+      result.current.explainError('exec-9')
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    const explained = result.current.entries[1]
+    expect(explained).toMatchObject({ role: 'tutor', explainExecutionId: 'exec-9' })
+    const explainedId = explained?.id ?? -1
+
+    let started = false
+    act(() => {
+      started = result.current.requestGuidance(explainedId)
+    })
+    expect(started).toBe(true)
+    await waitFor(() => expect(result.current.entries).toHaveLength(4))
+
+    expect(bodies[0]).toEqual({ execution_id: 'exec-9' })
+    expect(bodies[1]).toEqual({ execution_id: 'exec-9', accept_assistance: true })
+    expect(result.current.entries[2]).toMatchObject({ role: 'user', text: 'Ver cómo avanzar' })
+    expect(result.current.entries[3]).toMatchObject({ role: 'tutor', response: { response_type: 'mission_guidance' } })
+    expect(result.current.entries[1]).toMatchObject({ guidanceRequested: true })
+
+    // Una segunda petición sobre el mismo diagnóstico no se envía.
+    let again = true
+    act(() => {
+      again = result.current.requestGuidance(explainedId)
+    })
+    expect(again).toBe(false)
+  })
+
+  it('no ofrece orientación si el diagnóstico no trae oferta', async () => {
+    routeFetch(defaultRoute({ [EXPLAIN]: () => jsonResponse(tutorResponse({ response_type: 'error_explanation', command: null, can_insert: false })) }))
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), { initialProps: options() })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+    act(() => {
+      result.current.explainError('exec-9')
+    })
+    await waitFor(() => expect(result.current.entries).toHaveLength(2))
+    let started = true
+    act(() => {
+      started = result.current.requestGuidance(result.current.entries[1]?.id ?? -1)
+    })
+    expect(started).toBe(false)
+  })
+
+  it('409 attempt_not_active: mensaje fijo, sin reintento y avisa para refrescar el intento', async () => {
+    const onAttemptNotActive = vi.fn()
+    routeFetch(
+      defaultRoute({
+        [MESSAGE]: () => jsonResponse({ detail: { code: 'attempt_not_active', message: 'Intento no activo' } }, 409),
+      }),
+    )
+    const { result } = renderHook((props: UseTutorOptions) => useTutor(props), {
+      initialProps: options({ onAttemptNotActive }),
+    })
+    await waitFor(() => expect(result.current.suggestionsStatus).toBe('ready'))
+    act(() => {
+      result.current.send('¿qué comando necesito?')
+    })
+    await waitFor(() => expect(result.current.error).not.toBeNull())
+    expect(result.current.error).toMatchObject({ message: 'Este intento ya no está activo.', retryable: false })
+    expect(onAttemptNotActive).toHaveBeenCalledTimes(1)
+  })
+})

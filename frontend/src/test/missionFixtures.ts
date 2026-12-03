@@ -95,6 +95,22 @@ export const ZERO_STATS = {
   hints_used: 0,
 }
 
+export const ZERO_AUTONOMY: AttemptView['autonomy'] = {
+  state: 'available',
+  eligible: true,
+  assisted: false,
+  errors: 0,
+  error_budget: 2,
+  commands_evaluated: 0,
+  bonus_pct: 0.05,
+  policy_active: true,
+}
+
+/** Autonomía con un estado concreto (los campos se derivan del estado de forma coherente). */
+export function autonomy(overrides: Partial<AttemptView['autonomy']> = {}): AttemptView['autonomy'] {
+  return { ...ZERO_AUTONOMY, ...overrides }
+}
+
 export function attemptView(overrides: Partial<AttemptView> = {}): AttemptView {
   const objs = overrides.objectives ?? objectives()
   return {
@@ -113,6 +129,7 @@ export function attemptView(overrides: Partial<AttemptView> = {}): AttemptView {
     hints_revealed: [],
     hints_total: 3,
     stats: { ...ZERO_STATS },
+    autonomy: { ...ZERO_AUTONOMY },
     ...overrides,
   }
 }

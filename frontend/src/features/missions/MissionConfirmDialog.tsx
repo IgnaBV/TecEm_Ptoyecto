@@ -12,12 +12,14 @@ interface MissionConfirmDialogProps {
   icon: LucideIcon
   pending: boolean
   error: string | null
+  /** Etiqueta del botón que cierra sin confirmar (por defecto "Cancelar"). */
+  cancelLabel?: string
   onCancel: () => void
   /** Solo se llama tras la confirmación explícita del usuario. */
   onConfirm: () => void
 }
 
-/** Confirmación antes de reiniciar o abandonar un intento de misión. */
+/** Confirmación antes de reiniciar o abandonar un intento de misión, o de pedir una pista con ayuda. */
 export function MissionConfirmDialog({
   open,
   title,
@@ -27,6 +29,7 @@ export function MissionConfirmDialog({
   icon: Icon,
   pending,
   error,
+  cancelLabel = 'Cancelar',
   onCancel,
   onConfirm,
 }: MissionConfirmDialogProps) {
@@ -46,7 +49,7 @@ export function MissionConfirmDialog({
       footer={
         <>
           <Button data-autofocus variant="secondary" onClick={close} disabled={pending}>
-            Cancelar
+            {cancelLabel}
           </Button>
           <Button onClick={onConfirm} disabled={pending}>
             <Icon aria-hidden="true" className="size-4" />

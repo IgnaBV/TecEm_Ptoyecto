@@ -150,3 +150,21 @@ describe('normalización del contrato', () => {
     expect(executeResponse()).toBeDefined()
   })
 })
+
+describe('tutorService · orientación de misión y pistas sin intento activo', () => {
+  it('explain-error con acceptAssistance envía accept_assistance junto al execution_id', async () => {
+    const fetchMock = mockFetch(async () => jsonResponse(tutorResponse({ response_type: 'mission_guidance' })))
+    await explainTutorError(CREDS, 'exec-1', undefined, { acceptAssistance: true })
+    expect(lastCall(fetchMock).body).toEqual({ execution_id: 'exec-1', accept_assistance: true })
+  })
+
+  it('describeTutorError traduce el 409 attempt_not_active', () => {
+    const error = new ApiError('conflicto', {
+      kind: 'http',
+      status: 409,
+      url: `${TUTOR}/message`,
+      body: { detail: { code: 'attempt_not_active', message: 'Intento no activo' } },
+    })
+    expect(describeTutorError(error)).toBe('Este intento ya no está activo.')
+  })
+})

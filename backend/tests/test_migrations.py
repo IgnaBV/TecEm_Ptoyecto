@@ -356,10 +356,10 @@ def test_upgrade_from_0002_keeps_lab_rows_and_marks_them_as_lab(tmp_path: Path, 
     migrations.ensure_schema(engine)
 
     assert _snapshot(engine) == before
-    assert migrations.current_revision(engine) == migrations.head_revision() == "0004_ranking_adaptive"
+    assert migrations.current_revision(engine) == migrations.head_revision() == "0006_assistance_levels"
     assert "kind" in _lab_columns(engine)
     assert _kinds(engine) == ["lab"]
-    assert any("pre-0004_ranking_adaptive" in backup.name for backup in _backups(db_path))
+    assert any("pre-0006_assistance_levels" in backup.name for backup in _backups(db_path))
     _assert_foreign_keys_clean(engine)
 
 
@@ -521,7 +521,7 @@ def test_upgrade_from_0003_keeps_xp_and_allows_adaptive_bonus(tmp_path: Path, ma
 
     migrations.ensure_schema(engine)
 
-    assert migrations.current_revision(engine) == "0004_ranking_adaptive"
+    assert migrations.current_revision(engine) == migrations.head_revision() == "0006_assistance_levels"
     with engine.begin() as connection:
         _insert_xp(connection, "adaptive_bonus", "adaptive_bonus:1:m1")
         rows = connection.exec_driver_sql(

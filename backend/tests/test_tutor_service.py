@@ -100,6 +100,32 @@ def test_how_question_with_missing_operands_gives_a_generic_example(shell: LabSh
     assert response.example == "mkdir proyectos"
 
 
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [("¿Para qué sirve mkdir?", "mkdir"), ("¿Qué hace cd?", "cd"), ("Como se usa cp?", "cp")],
+)
+def test_command_concept_question_is_answered_by_rules_without_example(shell: LabShell, text: str, name: str) -> None:
+    response, predictor = _run(shell, text, {})
+    assert predictor.calls == []
+    assert response.status == "answered"
+    assert response.response_type == "generic_example"
+    assert response.source == "rules"
+    assert response.intent is None
+    assert response.title == f"El comando `{name}`"
+    assert response.message.startswith(f"El comando `{name}` sirve para: ")
+    assert COMMAND_REGISTRY[name].summary in response.message
+    assert response.syntax == COMMAND_REGISTRY[name].usage
+    assert response.command is None and response.example is None and response.can_insert is False
+    assert response.assistance is None
+
+
+def test_command_question_about_a_non_command_falls_through_to_the_model(shell: LabShell) -> None:
+    text = "¿Para qué sirve volar?"
+    response, predictor = _run(shell, text, {})
+    assert predictor.calls == [text]
+    assert response.response_type == "abstention"
+
+
 def test_negated_out_of_scope_adds_the_negation_note(shell: LabShell) -> None:
     text = "No quiero borrar nada"
     response, _ = _run(shell, text, {text: {"reason": "out_of_scope", "message": "No es una orden."}})

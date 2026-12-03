@@ -50,6 +50,10 @@ export function MisionActivaPage() {
     historyLength: run.history.length,
     getCredentials: run.getCredentials,
     onSessionInvalid: () => void run.refreshAttempt(),
+    // Una respuesta del tutor que cuesta la bonificación refresca el estado de autonomía del panel.
+    onAutonomyAffected: () => void run.refreshAttempt(),
+    // 409 attempt_not_active: el intento ya no está activo; se refresca para mostrar su estado real.
+    onAttemptNotActive: () => void run.refreshAttempt(),
   })
 
   const openHelp = useCallback(() => {
@@ -173,7 +177,9 @@ export function MisionActivaPage() {
               onRetryValidation={run.validate}
               actionError={restartOpen || abandonOpen ? null : run.actionError}
               hintPending={run.hintPending}
-              onRequestHint={() => void run.requestHint()}
+              onRequestHint={(acceptAssistance) => void run.requestHint(acceptAssistance)}
+              hintConfirmationRequired={run.hintConfirmationRequired}
+              onDismissHintConfirmation={run.dismissHintConfirmation}
               onRequestRestart={() => {
                 run.clearActionError()
                 setRestartOpen(true)

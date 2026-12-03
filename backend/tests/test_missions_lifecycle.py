@@ -299,13 +299,13 @@ def test_concurrent_validations_award_xp_once(ctx: Ctx) -> None:
 # ---------------------------------------------------------------------------
 def test_hints_are_revealed_once_per_level_and_capped_at_three(ctx: Ctx) -> None:
     attempt, _ = lifecycle.start(ctx.db, ctx.user_id, "m01-primera-terminal", ctx.settings)
-    first = lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings)
+    first = lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings, accept_assistance=True)
     assert [level for level, _ in first.revealed] == [1]
-    lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings)
-    third = lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings)
+    lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings, accept_assistance=True)
+    third = lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings, accept_assistance=True)
     assert [level for level, _ in third.revealed] == [1, 2, 3]
     assert third.total == 3
-    again = lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings)
+    again = lifecycle.hint(ctx.db, ctx.user_id, attempt.id, ctx.settings, accept_assistance=True)
     assert [level for level, _ in again.revealed] == [1, 2, 3]
     count = ctx.db.scalar(
         select(func.count())

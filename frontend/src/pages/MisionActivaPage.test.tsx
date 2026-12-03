@@ -6,6 +6,7 @@ import { jsonResponse } from '../test/fixtures.ts'
 import { defaultTutorReply, filesystem, sessionState } from '../test/labFixtures.ts'
 import {
   attemptView,
+  autonomy,
   completionSummary,
   hintResponse,
   missionExecute,
@@ -15,7 +16,7 @@ import {
 } from '../test/missionFixtures.ts'
 import { promptText } from '../features/lab/terminalFormat.ts'
 import { FakeTerminal } from '../test/xtermMock.ts'
-import type { AttemptView } from '../types/missions.ts'
+import type { AttemptView, HintResponse } from '../types/missions.ts'
 import { MisionActivaPage } from './MisionActivaPage.tsx'
 
 const ENV = 'env-1'
@@ -35,6 +36,8 @@ interface FakeMissions {
   execute: (command: string) => unknown
   validate: () => unknown
   hint: () => unknown
+  /** Si existe, el endpoint de pista responde 409 con este código. */
+  hintError: { code: string; message: string } | null
   restart: () => unknown
   abandon: () => unknown
   start: () => unknown
@@ -50,6 +53,7 @@ function fakeDefaults(): FakeMissions {
     execute: (command) => missionExecute([false, false], { command, parsed: null, status: 'success' }),
     validate: () => validation({ completed: false, objectives: objectives(), objectives_total: 2 }),
     hint: () => hintResponse(1),
+    hintError: null,
     restart: () => attemptView({ environment_id: ENV, objectives: objectives() }),
     abandon: () => attemptView({ environment_id: ENV, status: 'abandoned' }),
     start: () => attemptView({ attempt_id: 'att-2', mission: missionSummary({ id: 'm02-explorador' }) }),
@@ -87,7 +91,15 @@ function installBackend(): void {
       if (method === 'POST' && path === `/missions/attempts/${ATTEMPT}/validate`) {
         return jsonResponse(await fake.validate())
       }
-      if (method === 'POST' && path === `/missions/attempts/${ATTEMPT}/hint`) return jsonResponse(fake.hint())
+      if (method === 'POST' && path === `/missions/attempts/${ATTEMPT}/hint`) {
+        if (fake.hintError) return jsonResponse({ detail: fake.hintError }, 409)
+        const result = fake.hint() as HintResponse
+        // Como el backend real, el intento que se vuelve a pedir ya incluye las pistas reveladas.
+        if (fake.attempt) {
+          fake.attempt = { ...fake.attempt, hints_revealed: result.hints_revealed, hints_total: result.hints_total }
+        }
+        return jsonResponse(result)
+      }
       if (method === 'POST' && path === `/missions/attempts/${ATTEMPT}/restart`) return jsonResponse(fake.restart())
       if (method === 'POST' && path === `/missions/attempts/${ATTEMPT}/abandon`) return jsonResponse(fake.abandon())
       if (method === 'POST' && path === '/missions/m02-explorador/start') return jsonResponse(fake.start(), 201)
@@ -289,14 +301,68 @@ describe('MisionActivaPage: arranque de la terminal', () => {
 })
 
 describe('MisionActivaPage: pistas, reinicio y abandono', () => {
-  it('pedir pista muestra la pista numerada y se deshabilita al agotarlas', async () => {
+  it('con elegibilidad, pedir pista pide confirmación, envía accept_assistance y muestra la pista con su nivel', async () => {
     const user = userEvent.setup()
     await renderReady()
     await user.click(screen.getByRole('button', { name: 'Pedir pista' }))
+    const dialog = screen.getByRole('dialog', { name: '¿Quieres ayuda con la misión?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Recibir ayuda' }))
     expect(await screen.findByText('Piensa en la carpeta en la que estás.')).toBeInTheDocument()
-    expect(screen.getByText('Pista 1:')).toBeInTheDocument()
+    expect(screen.getByText('Pista 1 de 3 · Orientación')).toBeInTheDocument()
     expect(screen.getByText('Pistas 1/3')).toBeInTheDocument()
+    expect(callsTo(`/attempts/${ATTEMPT}/hint`)[0]?.body).toEqual({ accept_assistance: true })
+  })
 
+  it('"Continuar por mi cuenta" no pide ninguna pista', async () => {
+    const user = userEvent.setup()
+    await renderReady()
+    await user.click(screen.getByRole('button', { name: 'Pedir pista' }))
+    const dialog = screen.getByRole('dialog', { name: '¿Quieres ayuda con la misión?' })
+    await user.click(within(dialog).getByRole('button', { name: 'Continuar por mi cuenta' }))
+    expect(callsTo(`/attempts/${ATTEMPT}/hint`)).toHaveLength(0)
+  })
+
+  it('sin elegibilidad la pista se pide directamente, sin confirmación', async () => {
+    const user = userEvent.setup()
+    fake.attempt = attemptView({ environment_id: ENV, autonomy: autonomy({ state: 'assisted', eligible: false, assisted: true }) })
+    await renderReady()
+    await user.click(screen.getByRole('button', { name: 'Pedir pista' }))
+    expect(await screen.findByText('Piensa en la carpeta en la que estás.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: '¿Quieres ayuda con la misión?' })).toBeNull()
+    expect(callsTo(`/attempts/${ATTEMPT}/hint`)[0]?.body).toBeUndefined()
+  })
+
+  it('409 assistance_confirmation_required abre la confirmación y, al aceptar, pide la pista', async () => {
+    const user = userEvent.setup()
+    fake.attempt = attemptView({ environment_id: ENV, autonomy: autonomy({ state: 'available', eligible: false }) })
+    fake.hintError = { code: 'assistance_confirmation_required', message: 'Confirma la ayuda' }
+    await renderReady()
+    await user.click(screen.getByRole('button', { name: 'Pedir pista' }))
+    const dialog = await screen.findByRole('dialog', { name: '¿Quieres ayuda con la misión?' })
+    expect(callsTo(`/attempts/${ATTEMPT}/hint`)).toHaveLength(1)
+
+    fake.hintError = null
+    await user.click(within(dialog).getByRole('button', { name: 'Recibir ayuda' }))
+    expect(await screen.findByText('Piensa en la carpeta en la que estás.')).toBeInTheDocument()
+    expect(callsTo(`/attempts/${ATTEMPT}/hint`)[1]?.body).toEqual({ accept_assistance: true })
+  })
+
+  it('409 attempt_not_active en una pista muestra el aviso de intento no activo', async () => {
+    const user = userEvent.setup()
+    fake.attempt = attemptView({ environment_id: ENV, autonomy: autonomy({ state: 'assisted', eligible: false, assisted: true }) })
+    fake.hintError = { code: 'attempt_not_active', message: 'No activo' }
+    await renderReady()
+    await user.click(screen.getByRole('button', { name: 'Pedir pista' }))
+    expect(await screen.findByText('Este intento ya no está activo.')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: '¿Quieres ayuda con la misión?' })).toBeNull()
+  })
+
+  it('pedir pista se deshabilita al agotarlas', async () => {
+    const user = userEvent.setup()
+    fake.attempt = attemptView({ environment_id: ENV, autonomy: autonomy({ state: 'assisted', eligible: false, assisted: true }) })
+    await renderReady()
+    await user.click(screen.getByRole('button', { name: 'Pedir pista' }))
+    await screen.findByText('Piensa en la carpeta en la que estás.')
     fake.hint = () => hintResponse(3)
     await user.click(screen.getByRole('button', { name: 'Pedir pista' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Pedir pista' })).toBeDisabled())

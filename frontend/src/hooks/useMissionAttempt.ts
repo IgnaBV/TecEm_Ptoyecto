@@ -2,10 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { clearLastCopied } from '../features/lab/copyBuffer.ts'
 import { getFilesystem, getHistory, getSession } from '../services/labService.ts'
 import {
+  ATTEMPT_NOT_ACTIVE_MESSAGE,
   abandonAttempt,
   describeMissionError,
   executeMissionCommand,
   getActiveAttempt,
+  isAssistanceConfirmationRequiredError,
   isAttemptNotActiveError,
   requestHint,
   restartAttempt,
@@ -42,6 +44,9 @@ export interface MissionAttemptApi {
   actionError: string | null
   clearActionError: () => void
   hintPending: boolean
+  /** El backend pide confirmar la ayuda antes de dar la pista (409 `assistance_confirmation_required`). */
+  hintConfirmationRequired: boolean
+  dismissHintConfirmation: () => void
   restartPending: boolean
   abandonPending: boolean
   reload: () => void
@@ -50,7 +55,8 @@ export interface MissionAttemptApi {
   /** Vuelve a validar el intento (p. ej. tras un error de validación). */
   validate: () => void
   execute: (command: string) => Promise<LabExecuteResponse>
-  requestHint: () => Promise<void>
+  /** Pide la siguiente pista. Con `acceptAssistance` confirma la ayuda sobre la misión. */
+  requestHint: (acceptAssistance?: boolean) => Promise<void>
   restart: () => Promise<boolean>
   abandon: () => Promise<boolean>
   getCredentials: () => LabCredentials | null
@@ -79,6 +85,7 @@ export function useMissionAttempt(): MissionAttemptApi {
   const [summary, setSummary] = useState<CompletionSummary | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [hintPending, setHintPending] = useState(false)
+  const [hintConfirmationRequired, setHintConfirmationRequired] = useState(false)
   const [restartPending, setRestartPending] = useState(false)
   const [abandonPending, setAbandonPending] = useState(false)
   const [loadToken, setLoadToken] = useState(0)
@@ -316,25 +323,42 @@ export function useMissionAttempt(): MissionAttemptApi {
     [commitAttempt, refreshAttempt, refreshFilesystem],
   )
 
-  const requestHintAction = useCallback(async () => {
-    const current = attemptRef.current
-    if (!current || current.status !== 'active' || hintRef.current) return
-    hintRef.current = true
-    setHintPending(true)
-    setActionError(null)
-    try {
-      const result = await requestHint(current.attempt_id)
-      const base = attemptRef.current
-      if (mountedRef.current && base && base.attempt_id === current.attempt_id) {
-        commitAttempt({ ...base, hints_revealed: result.hints_revealed, hints_total: result.hints_total })
+  const requestHintAction = useCallback(
+    async (acceptAssistance: boolean = false) => {
+      const current = attemptRef.current
+      if (!current || current.status !== 'active' || hintRef.current) return
+      hintRef.current = true
+      setHintPending(true)
+      setActionError(null)
+      try {
+        const result = await requestHint(current.attempt_id, { acceptAssistance })
+        if (!mountedRef.current) return
+        setHintConfirmationRequired(false)
+        const base = attemptRef.current
+        if (base && base.attempt_id === current.attempt_id) {
+          commitAttempt({ ...base, hints_revealed: result.hints_revealed, hints_total: result.hints_total })
+        }
+        // Aceptar la ayuda cambia la elegibilidad por autonomía: se vuelve a pedir el intento.
+        if (acceptAssistance) void refreshAttempt()
+      } catch (err) {
+        if (!mountedRef.current) return
+        if (isAssistanceConfirmationRequiredError(err)) {
+          setHintConfirmationRequired(true)
+        } else if (isAttemptNotActiveError(err)) {
+          setActionError(ATTEMPT_NOT_ACTIVE_MESSAGE)
+          void refreshAttempt()
+        } else {
+          setActionError(describeMissionError(err))
+        }
+      } finally {
+        hintRef.current = false
+        if (mountedRef.current) setHintPending(false)
       }
-    } catch (err) {
-      if (mountedRef.current) setActionError(describeMissionError(err))
-    } finally {
-      hintRef.current = false
-      if (mountedRef.current) setHintPending(false)
-    }
-  }, [commitAttempt])
+    },
+    [commitAttempt, refreshAttempt],
+  )
+
+  const dismissHintConfirmation = useCallback(() => setHintConfirmationRequired(false), [])
 
   const restart = useCallback(async () => {
     const current = attemptRef.current
@@ -405,6 +429,8 @@ export function useMissionAttempt(): MissionAttemptApi {
     actionError,
     clearActionError,
     hintPending,
+    hintConfirmationRequired,
+    dismissHintConfirmation,
     restartPending,
     abandonPending,
     reload,
