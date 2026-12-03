@@ -321,9 +321,37 @@ class ChallengeValidateOut(BaseModel):
     award: AwardOut | None
 
 
+class GenerateChallengeIn(_In):
+    # Las reglas (tema, dificultad 1-5, duración, semilla) se validan en el servicio.
+    theme: str
+    difficulty: int
+    length: str
+    seed: int | None = None
+
+
+class GeneratedChallengeOut(BaseModel):
+    spec: dict[str, Any]
+    reference_solution: list[str]
+    seed: int
+
+
+class GeneratorThemeOut(BaseModel):
+    id: str
+    label: str
+    description: str
+
+
+class GeneratorLengthOut(BaseModel):
+    id: str
+    label: str
+    objectives: str
+
+
 class BuilderMetaOut(BaseModel):
     condition_kinds: list[str]
     commands: list[str]
     tutor_modes: list[str]
     limits: dict[str, int]
     home: str
+    generator_themes: list[GeneratorThemeOut]
+    generator_lengths: list[GeneratorLengthOut]

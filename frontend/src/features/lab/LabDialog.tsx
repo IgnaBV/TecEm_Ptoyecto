@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 interface LabDialogProps {
   open: boolean
@@ -79,7 +80,9 @@ export function LabDialog({
 
   if (!open) return null
 
-  return (
+  // Portal a <body>: el contenido de la página vive en un contexto de apilamiento (animación de
+  // entrada) por debajo de la barra lateral, que si no taparía parte del diálogo.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div aria-hidden="true" className="absolute inset-0 bg-black/60" onClick={onClose} />
       <div
@@ -112,6 +115,7 @@ export function LabDialog({
           <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

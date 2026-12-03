@@ -290,12 +290,43 @@ export interface ChallengeValidateResult {
   award: ChallengeAward | null
 }
 
+/** Tema del generador automático de retos (CONTRACT_PHASE8_4 §2). */
+export interface GeneratorTheme {
+  id: string
+  label: string
+  description: string
+}
+
+/** Duración del generador: `objectives` es el rango legible, p. ej. "4–5". */
+export interface GeneratorLength {
+  id: string
+  label: string
+  objectives: string
+}
+
 export interface BuilderMeta {
   condition_kinds: ConditionKind[]
   commands: string[]
   tutor_modes: TutorMode[]
   limits: Record<string, number>
   home: string
+  generator_themes: GeneratorTheme[]
+  generator_lengths: GeneratorLength[]
+}
+
+/** Cuerpo de `POST /classes/{id}/challenges/generate`. `seed: null` elige una semilla al azar. */
+export interface GenerateChallengeInput {
+  theme: string
+  difficulty: number
+  length: string
+  seed: number | null
+}
+
+/** Respuesta del generador: nada se guarda hasta que el docente lo guarda en el constructor. */
+export interface GeneratedChallenge {
+  spec: ChallengeSpecInput
+  reference_solution: string[]
+  seed: number
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -326,5 +357,22 @@ export const isMyTeacherStatus = (v: unknown): v is MyTeacherStatus => hasKeys(v
 export const isTeacherRequestList = (v: unknown): v is { items: TeacherRequest[] } =>
   hasKeys(v, ['items']) && Array.isArray((v as { items: unknown }).items)
 export const isTeacherRequest = (v: unknown): v is TeacherRequest => hasKeys(v, ['id', 'status', 'message'])
+const isStringFields = (v: unknown, keys: readonly string[]): boolean =>
+  hasKeys(v, keys) && keys.every((key) => typeof (v as Record<string, unknown>)[key] === 'string')
+
+export const isGeneratorTheme = (v: unknown): v is GeneratorTheme =>
+  isStringFields(v, ['id', 'label', 'description'])
+export const isGeneratorLength = (v: unknown): v is GeneratorLength => isStringFields(v, ['id', 'label', 'objectives'])
 export const isBuilderMeta = (v: unknown): v is BuilderMeta =>
-  hasKeys(v, ['condition_kinds', 'commands', 'tutor_modes', 'limits', 'home'])
+  hasKeys(v, ['condition_kinds', 'commands', 'tutor_modes', 'limits', 'home', 'generator_themes', 'generator_lengths']) &&
+  Array.isArray((v as BuilderMeta).generator_themes) &&
+  (v as BuilderMeta).generator_themes.every(isGeneratorTheme) &&
+  Array.isArray((v as BuilderMeta).generator_lengths) &&
+  (v as BuilderMeta).generator_lengths.every(isGeneratorLength)
+export const isGeneratedChallenge = (v: unknown): v is GeneratedChallenge =>
+  hasKeys(v, ['spec', 'reference_solution', 'seed']) &&
+  hasKeys((v as GeneratedChallenge).spec, ['title', 'objectives', 'initial_fs', 'hints', 'assistance']) &&
+  Array.isArray((v as GeneratedChallenge).spec.objectives) &&
+  Array.isArray((v as GeneratedChallenge).reference_solution) &&
+  (v as GeneratedChallenge).reference_solution.every((line) => typeof line === 'string') &&
+  typeof (v as GeneratedChallenge).seed === 'number'

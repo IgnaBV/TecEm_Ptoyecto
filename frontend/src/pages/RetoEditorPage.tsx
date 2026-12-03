@@ -1,5 +1,5 @@
-import { ArrowLeft, Eye, FilePlus2, FolderPlus, Plus, Save, Send, Sparkles, Trash2, Wrench } from 'lucide-react'
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { ArrowLeft, Dices, Eye, FilePlus2, FolderPlus, Plus, Save, Send, Sparkles, Trash2, Wrench } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { AppWindow } from '../components/ui/AppWindow.tsx'
 import { Badge } from '../components/ui/Badge.tsx'
@@ -11,6 +11,7 @@ import { SkeletonRegion, SkeletonWindow } from '../components/ui/Skeleton.tsx'
 import { attemptPath, classPath } from '../config/navigation.ts'
 import {
   EMPTY_SCHEDULE,
+  builderHasContent,
   cleanSpec,
   emptySpec,
   exampleSpec,
@@ -18,7 +19,9 @@ import {
   newCondition,
   scheduleFromDetail,
   specFromDetail,
+  specFromGenerated,
 } from '../features/classroom/builderModel.ts'
+import { GenerateChallengeDialog, type GenerateOptions } from '../features/classroom/GenerateChallengeDialog.tsx'
 import {
   CONDITION_LABELS,
   DIFFICULTY_LABELS,
@@ -29,6 +32,7 @@ import {
 } from '../features/classroom/format.ts'
 import {
   createChallenge,
+  generateChallenge,
   getBuilderMeta,
   getChallenge,
   publishChallenge,
@@ -54,6 +58,15 @@ const FALLBACK_META: BuilderMeta = {
   tutor_modes: ['full', 'conceptual', 'off'],
   limits: { fs_entries: 60, objectives: 15, conditions: 6, hints: 5, min_points: 10, max_points: 1000 },
   home: '/home/estudiante',
+  generator_themes: [],
+  generator_lengths: [],
+}
+
+/** Último reto generado: parámetros para «Otra variante», semilla y solución de referencia (nunca se guarda). */
+interface GenerationResult {
+  options: GenerateOptions
+  seed: number
+  referenceSolution: string[]
 }
 
 function Section({ step, title, description, children }: { step: number; title: string; description: string; children: ReactNode }) {
@@ -86,6 +99,13 @@ export function RetoEditorPage() {
   const [pending, setPending] = useState<'save' | 'preview' | 'publish' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [generatorOpen, setGeneratorOpen] = useState(false)
+  const [generating, setGenerating] = useState(false)
+  const [generatorError, setGeneratorError] = useState<string | null>(null)
+  const [generation, setGeneration] = useState<GenerationResult | null>(null)
+  const generationAbort = useRef<AbortController | null>(null)
+
+  useEffect(() => () => generationAbort.current?.abort(), [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -128,6 +148,34 @@ export function RetoEditorPage() {
       setError(describeMissionError(err))
       return null
     }
+  }
+
+  /** Genera un reto y lo carga en el constructor. No guarda nada: el docente lo revisa antes. */
+  const runGeneration = async (options: GenerateOptions) => {
+    generationAbort.current?.abort()
+    const controller = new AbortController()
+    generationAbort.current = controller
+    setGenerating(true)
+    setGeneratorError(null)
+    try {
+      const result = await generateChallenge(classId, { ...options, seed: null }, controller.signal)
+      if (controller.signal.aborted) return
+      setSpec(specFromGenerated(result.spec))
+      setGeneration({ options, seed: result.seed, referenceSolution: result.reference_solution })
+      setGeneratorOpen(false)
+    } catch (err) {
+      if (!controller.signal.aborted) setGeneratorError(describeMissionError(err))
+    } finally {
+      if (generationAbort.current === controller) {
+        generationAbort.current = null
+        setGenerating(false)
+      }
+    }
+  }
+
+  const openGenerator = () => {
+    setGeneratorError(null)
+    setGeneratorOpen(true)
   }
 
   const onSave = async () => {
@@ -190,6 +238,7 @@ export function RetoEditorPage() {
   }
 
   const status = detail ? STATUS_LABELS[detail.status] : null
+  const hasContent = builderHasContent(spec)
   const preview = fsPreview(spec, meta.home)
   const maxEntries = meta.limits['fs_entries'] ?? 60
   const maxObjectives = meta.limits['objectives'] ?? 15
@@ -221,6 +270,10 @@ export function RetoEditorPage() {
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {status ? <Badge tone={status.tone}>{status.label}</Badge> : null}
           {detail ? <Badge>{`v${detail.version}`}</Badge> : null}
+          <Button variant="secondary" size="sm" onClick={openGenerator} disabled={generating}>
+            <Dices aria-hidden="true" className="size-3.5" />
+            Generar reto automáticamente
+          </Button>
           <Button variant="ghost" size="sm" to={classPath(classId)}>
             <ArrowLeft aria-hidden="true" className="size-4" />
             Clase
@@ -241,6 +294,54 @@ export function RetoEditorPage() {
         >
           Carga el reto de ejemplo «Organiza los archivos de la empresa» y adáptalo.
         </Callout>
+      ) : null}
+
+      {generatorError && !generatorOpen ? (
+        <Callout tone="danger" title="No se pudo generar el reto">
+          {generatorError}
+        </Callout>
+      ) : null}
+
+      {generation ? (
+        <Callout
+          tone="info"
+          title="Reto generado. Revísalo y ajústalo antes de guardarlo."
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={generating}
+              onClick={() => void runGeneration(generation.options)}
+            >
+              Otra variante
+            </Button>
+          }
+        >
+          <details className="mt-2">
+            <summary className="cursor-pointer font-medium text-fg hover:text-accent">
+              Solución de referencia (solo la ves tú)
+            </summary>
+            <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5 font-mono text-xs text-fg">
+              {generation.referenceSolution.map((line, index) => (
+                <li key={index}>{line}</li>
+              ))}
+            </ol>
+            <p className="mt-2 text-xs text-fg-muted">La solución no se guarda con el reto. Semilla {generation.seed}.</p>
+          </details>
+        </Callout>
+      ) : null}
+
+      {generatorOpen ? (
+        <GenerateChallengeDialog
+          themes={meta.generator_themes}
+          lengths={meta.generator_lengths}
+          initialDifficulty={spec.difficulty}
+          hasContent={hasContent}
+          pending={generating}
+          error={generatorError}
+          onCancel={() => setGeneratorOpen(false)}
+          onSubmit={(options) => void runGeneration(options)}
+        />
       ) : null}
 
       <Section step={1} title="Información general" description="Lo que verán tus estudiantes antes de empezar.">

@@ -279,3 +279,11 @@ Ver [guía visual](design/visual-guide.md), sección «Fase 10».
 - Puntos y ranking propios de cada clase, bono de autonomía, bonificación adaptativa experimental y analítica del docente.
 
 Contrato: [CONTRACT_PHASE8_X.md](CONTRACT_PHASE8_X.md). Propuesta: [propuesta-docentes.md](propuesta-docentes.md).
+
+## Fase 8.4: Generador automático de retos **[COMPLETADA]**
+
+**Objetivos**:
+- El docente genera un reto largo y encadenado (hasta 14 objetivos) eligiendo tema, dificultad y duración, y lo revisa en el constructor antes de guardarlo.
+- Generador local y determinista: no usa APIs externas de IA ni modelos nuevos. Cada reto generado se comprueba con el simulador real.
+
+Contrato: [CONTRACT_PHASE8_4.md](CONTRACT_PHASE8_4.md).

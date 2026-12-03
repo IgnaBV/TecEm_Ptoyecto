@@ -5,6 +5,7 @@ import {
   isChallengeExecuteResult,
   isChallengeValidateResult,
   isClassAnalytics,
+  isGeneratedChallenge,
   isClassDetail,
   isClassList,
   isClassRanking,
@@ -21,6 +22,8 @@ import {
   type ClassDetail,
   type ClassList,
   type ClassRanking,
+  type GenerateChallengeInput,
+  type GeneratedChallenge,
   type MyTeacherStatus,
   type ScheduleInput,
   type TeacherRequest,
@@ -40,8 +43,8 @@ async function get<T>(path: string, guard: (v: unknown) => v is T, signal?: Abor
   return ensure(await apiClient.get(path, opts(signal)), guard, path)
 }
 
-async function post<T>(path: string, body: unknown, guard: (v: unknown) => v is T): Promise<T> {
-  return ensure(await apiClient.post(path, body ?? {}), guard, path)
+async function post<T>(path: string, body: unknown, guard: (v: unknown) => v is T, signal?: AbortSignal): Promise<T> {
+  return ensure(await apiClient.post(path, body ?? {}, opts(signal)), guard, path)
 }
 
 async function patch<T>(path: string, body: unknown, guard: (v: unknown) => v is T): Promise<T> {
@@ -111,6 +114,13 @@ export const publishChallenge = (classId: string, challengeId: string): Promise<
   post(`${challengePath(classId, challengeId)}/publish`, {}, isChallengeDetail)
 export const archiveChallenge = (classId: string, challengeId: string): Promise<ChallengeDetail> =>
   post(`${challengePath(classId, challengeId)}/archive`, {}, isChallengeDetail)
+/** Genera un reto en el servidor sin guardarlo: el resultado solo se carga en el constructor. */
+export const generateChallenge = (
+  classId: string,
+  input: GenerateChallengeInput,
+  signal?: AbortSignal,
+): Promise<GeneratedChallenge> =>
+  post(`${challengePath(classId)}/generate`, input, isGeneratedChallenge, signal)
 export const startChallenge = (classId: string, challengeId: string, preview = false): Promise<ChallengeAttempt> =>
   post(`${challengePath(classId, challengeId)}/start`, { preview }, isChallengeAttempt)
 

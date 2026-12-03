@@ -110,6 +110,36 @@ export function specFromDetail(detail: ChallengeDetail): ChallengeSpecInput {
   }
 }
 
+/** Un reto generado se carga como un borrador más: rutas relativas y campos completos. */
+export function specFromGenerated(generated: ChallengeSpecInput): ChallengeSpecInput {
+  const base = emptySpec()
+  return {
+    ...base,
+    ...generated,
+    assistance: { ...base.assistance, ...generated.assistance },
+    initial_fs: generated.initial_fs.map((entry) => ({ ...entry, path: relativePath(entry.path) })),
+    objectives: generated.objectives.map((objective) => ({
+      description: objective.description,
+      conditions: objective.conditions.map((condition) => ({
+        ...condition,
+        ...(condition.path ? { path: relativePath(condition.path) } : {}),
+        ...(condition.target ? { target: relativePath(condition.target) } : {}),
+      })),
+    })),
+    hints: generated.hints ?? [],
+    commands: generated.commands ?? [],
+  }
+}
+
+/** Indica si el constructor tiene algo que reemplazar: título, algún objetivo escrito o archivos del entorno. */
+export function builderHasContent(spec: ChallengeSpecInput): boolean {
+  return (
+    spec.title.trim() !== '' ||
+    spec.objectives.some((objective) => objective.description.trim() !== '') ||
+    spec.initial_fs.length > 0
+  )
+}
+
 export function scheduleFromDetail(detail: ChallengeDetail): ScheduleInput {
   return {
     opens_at: detail.opens_at,

@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { challengeAttempt } from '../../test/classroomFixtures.ts'
-import { cleanSpec, exampleSpec, fsPreview, relativePath, specFromDetail } from './builderModel.ts'
+import { isBuilderMeta, isGeneratedChallenge } from '../../types/classroom.ts'
+import { builderHasContent, cleanSpec, emptySpec, exampleSpec, fsPreview, relativePath, specFromDetail, specFromGenerated } from './builderModel.ts'
 import { ChallengePanel } from './ChallengePanel.tsx'
 import { fromLocalInput, toLocalInput } from './format.ts'
 
@@ -83,5 +84,46 @@ describe('ChallengePanel', () => {
     expect(screen.getByText('Vista previa del docente')).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Algo falló')
     expect(screen.queryByRole('button', { name: 'Pedir pista' })).toBeNull()
+  })
+})
+
+describe('Generador automático (Fase 8.4)', () => {
+  it('specFromGenerated convierte las rutas absolutas en relativas', () => {
+    const spec = specFromGenerated({
+      ...emptySpec(),
+      title: 'Generado',
+      initial_fs: [{ path: '/home/estudiante/empresa', type: 'directory' }],
+      objectives: [{ description: 'd', conditions: [{ kind: 'cwd_is', path: '/home/estudiante/empresa' }] }],
+    })
+    expect(spec.initial_fs[0]?.path).toBe('empresa')
+    expect(spec.objectives[0]?.conditions[0]?.path).toBe('empresa')
+  })
+
+  it('builderHasContent ignora el borrador vacío', () => {
+    expect(builderHasContent(emptySpec())).toBe(false)
+    expect(builderHasContent({ ...emptySpec(), title: 'Algo' })).toBe(true)
+    expect(builderHasContent({ ...emptySpec(), objectives: [{ description: 'Crea x', conditions: [] }] })).toBe(true)
+    expect(builderHasContent({ ...emptySpec(), initial_fs: [{ path: 'a', type: 'directory' }] })).toBe(true)
+  })
+
+  it('las guardas exigen los campos del generador', () => {
+    const meta = {
+      condition_kinds: [],
+      commands: [],
+      tutor_modes: [],
+      limits: {},
+      home: '/home/estudiante',
+      generator_themes: [{ id: 'oficina', label: 'Oficina', description: 'Empresa.' }],
+      generator_lengths: [{ id: 'short', label: 'Corto', objectives: '4–5' }],
+    }
+    expect(isBuilderMeta(meta)).toBe(true)
+    expect(isBuilderMeta({ ...meta, generator_themes: undefined })).toBe(false)
+    expect(isBuilderMeta({ ...meta, generator_lengths: [{ id: 'short' }] })).toBe(false)
+
+    const generated = { spec: { ...emptySpec() }, reference_solution: ['pwd'], seed: 7 }
+    expect(isGeneratedChallenge(generated)).toBe(true)
+    expect(isGeneratedChallenge({ ...generated, reference_solution: [1] })).toBe(false)
+    expect(isGeneratedChallenge({ ...generated, seed: '7' })).toBe(false)
+    expect(isGeneratedChallenge({ ...generated, spec: {} })).toBe(false)
   })
 })

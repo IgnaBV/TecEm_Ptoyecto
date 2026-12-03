@@ -19,7 +19,8 @@ from sqlalchemy.orm import Session
 
 from app.models.classroom import Challenge, ChallengeVersion
 from app.models.user import User
-from app.services.classroom import classes
+from app.services.classroom import classes, generator
+from app.services.classroom.generator import GeneratedChallenge
 from app.services.classroom.errors import (
     ChallengeClosedError,
     ChallengeNotFoundError,
@@ -68,6 +69,17 @@ def _new_version(challenge_id: str, version: int, spec: ChallengeSpec, schedule:
         published_at=None,
         created_at=utc_now(),
     )
+
+
+def generate(
+    db: Session, teacher: User, class_id: str, theme: str, difficulty: int, length: str, seed: int | None
+) -> GeneratedChallenge:
+    """Genera un reto de ejemplo para el constructor. No guarda nada (docs/CONTRACT_PHASE8_4.md §2)."""
+    classes.teacher_access(db, teacher, class_id)
+    try:
+        return generator.generate_challenge(theme, difficulty, length, seed)
+    except SpecError as exc:
+        raise InvalidSpecError(str(exc)) from exc
 
 
 def create(db: Session, teacher: User, class_id: str, raw: Any, schedule: Schedule) -> Challenge:

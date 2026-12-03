@@ -30,6 +30,10 @@ from app.schemas.classroom import (
     ClassRankingOut,
     ClassSummaryOut,
     ClassUpdateIn,
+    GenerateChallengeIn,
+    GeneratedChallengeOut,
+    GeneratorLengthOut,
+    GeneratorThemeOut,
     JoinClassIn,
     MyTeacherStatusOut,
     StartChallengeIn,
@@ -38,7 +42,7 @@ from app.schemas.classroom import (
     TeacherRequestOut,
 )
 from app.services.ai.registry import AIModelRegistry, get_ai_registry
-from app.services.classroom import attempts, challenges, classes, presenter
+from app.services.classroom import attempts, challenges, classes, generator, presenter
 from app.services.classroom.challenges import Schedule
 from app.services.classroom.errors import ClassroomError
 from app.services.classroom.spec import (
@@ -145,6 +149,11 @@ def builder_meta(auth: CurrentAuth) -> BuilderMetaOut:
             "max_points": MAX_POINTS,
         },
         home=HOME,
+        generator_themes=[GeneratorThemeOut(id=t.id, label=t.label, description=t.description) for t in generator.THEMES],
+        generator_lengths=[
+            GeneratorLengthOut(id=item.id, label=item.label, objectives=item.objectives)
+            for item in generator.LENGTH_OPTIONS
+        ],
     )
 
 
@@ -270,6 +279,25 @@ def create_challenge(class_id: str, payload: ChallengeWriteIn, auth: CsrfAuth, d
     except ClassroomError as exc:
         raise _http(exc) from exc
     return presenter.challenge_detail(db, challenge, version, "teacher")
+
+
+@router.post(
+    "/classes/{class_id}/challenges/generate",
+    response_model=GeneratedChallengeOut,
+    summary="Genera un reto automáticamente (docente). No guarda nada",
+)
+def generate_challenge_route(
+    class_id: str, payload: GenerateChallengeIn, auth: CsrfAuth, db: DbDep
+) -> GeneratedChallengeOut:
+    try:
+        generated = challenges.generate(
+            db, auth.user, class_id, payload.theme, payload.difficulty, payload.length, payload.seed
+        )
+    except ClassroomError as exc:
+        raise _http(exc) from exc
+    return GeneratedChallengeOut(
+        spec=generated.spec, reference_solution=list(generated.reference_solution), seed=generated.seed
+    )
 
 
 @router.get("/classes/{class_id}/challenges/{challenge_id}", response_model=ChallengeDetailOut, summary="Detalle del reto")
