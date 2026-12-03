@@ -6,6 +6,7 @@ import { RequireAuth } from '../auth/RequireAuth.tsx'
 import { ROUTES } from '../config/navigation.ts'
 import { AuthLayout } from '../layouts/AuthLayout.tsx'
 import { MainLayout } from '../layouts/MainLayout.tsx'
+import { ClasesPage } from '../pages/ClasesPage.tsx'
 import { HomePage } from '../pages/HomePage.tsx'
 import { LoginPage } from '../pages/LoginPage.tsx'
 import { MisionesPage } from '../pages/MisionesPage.tsx'
@@ -14,7 +15,7 @@ import { ProfilePage } from '../pages/ProfilePage.tsx'
 import { ProgresoPage } from '../pages/ProgresoPage.tsx'
 import { RankingPage } from '../pages/RankingPage.tsx'
 import { RegisterPage } from '../pages/RegisterPage.tsx'
-import { LazyMisionActivaPage } from './lazyPages.ts'
+import { LazyClaseDetallePage, LazyMisionActivaPage, LazyRetoActivoPage, LazyRetoEditorPage } from './lazyPages.ts'
 
 /** Definición de rutas (compartida por la app y los tests). */
 export const routes: RouteObject[] = [
@@ -50,6 +51,54 @@ export const routes: RouteObject[] = [
                   }
                 >
                   <LazyMisionActivaPage />
+                </Suspense>
+              </RequireAuth>
+            ),
+          },
+          {
+            path: ROUTES.clases.slice(1),
+            element: (
+              <RequireAuth>
+                <ClasesPage />
+              </RequireAuth>
+            ),
+          },
+          {
+            path: ROUTES.clase.slice(1),
+            element: (
+              <RequireAuth>
+                <Suspense fallback={<LoadingScreen label="Cargando la clase…" />}>
+                  <LazyClaseDetallePage />
+                </Suspense>
+              </RequireAuth>
+            ),
+          },
+          {
+            path: ROUTES.retoNuevo.slice(1),
+            element: (
+              <RequireAuth>
+                <Suspense fallback={<LoadingScreen label="Cargando el constructor…" />}>
+                  <LazyRetoEditorPage />
+                </Suspense>
+              </RequireAuth>
+            ),
+          },
+          {
+            path: ROUTES.retoEditar.slice(1),
+            element: (
+              <RequireAuth>
+                <Suspense fallback={<LoadingScreen label="Cargando el constructor…" />}>
+                  <LazyRetoEditorPage />
+                </Suspense>
+              </RequireAuth>
+            ),
+          },
+          {
+            path: ROUTES.retoIntento.slice(1),
+            element: (
+              <RequireAuth>
+                <Suspense fallback={<LoadingScreen label="Cargando el reto…" />}>
+                  <LazyRetoActivoPage />
                 </Suspense>
               </RequireAuth>
             ),

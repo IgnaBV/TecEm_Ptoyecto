@@ -1,4 +1,11 @@
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
+import {
+  useId,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
+} from 'react'
 
 interface FieldBaseProps {
   label: string
@@ -98,6 +105,49 @@ export function PasswordField({ label, error, hint, id, className = '', ...input
           {visible ? 'Ocultar' : 'Mostrar'}
         </button>
       </div>
+    </FieldFrame>
+  )
+}
+
+export type TextAreaFieldProps = FieldBaseProps & TextareaHTMLAttributes<HTMLTextAreaElement>
+
+/** Texto de varias líneas con etiqueta, ayuda y error en línea. */
+export function TextAreaField({ label, error, hint, id, className = '', ...input }: TextAreaFieldProps) {
+  const ids = useFieldIds(id)
+  return (
+    <FieldFrame label={label} inputId={ids.inputId} hint={hint} hintId={ids.hintId} error={error} errorId={ids.errorId}>
+      <textarea
+        {...input}
+        id={ids.inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(ids, hint, error)}
+        className={inputClass(error, `min-h-20 resize-y ${className}`)}
+      />
+    </FieldFrame>
+  )
+}
+
+export type SelectFieldProps = FieldBaseProps &
+  SelectHTMLAttributes<HTMLSelectElement> & { options: readonly { value: string; label: string }[] }
+
+/** Lista desplegable con etiqueta, ayuda y error en línea. */
+export function SelectField({ label, error, hint, id, className = '', options, ...input }: SelectFieldProps) {
+  const ids = useFieldIds(id)
+  return (
+    <FieldFrame label={label} inputId={ids.inputId} hint={hint} hintId={ids.hintId} error={error} errorId={ids.errorId}>
+      <select
+        {...input}
+        id={ids.inputId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(ids, hint, error)}
+        className={inputClass(error, className)}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
     </FieldFrame>
   )
 }

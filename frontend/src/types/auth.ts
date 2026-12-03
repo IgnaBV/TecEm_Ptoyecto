@@ -1,5 +1,5 @@
 /** Forma pública de un usuario (contrato §7). Nunca incluye el hash de la contraseña. */
-export type AuthRole = 'STUDENT' | 'ADMIN'
+export type AuthRole = 'STUDENT' | 'TEACHER' | 'ADMIN'
 export type AuthAccountStatus = 'ACTIVE' | 'DISABLED'
 
 export interface UserPublic {

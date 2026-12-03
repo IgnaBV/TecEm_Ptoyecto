@@ -13,6 +13,7 @@ import type { AuthRole } from '../types/auth.ts'
 
 const ROLE_LABELS: Record<AuthRole, string> = {
   STUDENT: 'Estudiante',
+  TEACHER: 'Docente',
   ADMIN: 'Administrador',
 }
 

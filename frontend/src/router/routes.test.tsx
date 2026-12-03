@@ -93,6 +93,21 @@ describe('router', () => {
     expect(screen.queryByText('Disponible en una fase posterior')).toBeNull()
   })
 
+  it('renderiza /clases con la página de clases (Fase 8.1)', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.endsWith('/health')) return jsonResponse(healthyResponse)
+      if (url.endsWith('/auth/me')) return jsonResponse(authResponse(userPublic()))
+      if (url.endsWith('/classes')) return jsonResponse({ is_teacher: false, items: [] })
+      if (url.endsWith('/teachers/me')) return jsonResponse({ role: 'STUDENT', is_teacher: false, request: null })
+      return jsonResponse({ detail: { code: 'not_found', message: 'No encontrado' } }, 404)
+    })
+    renderAt('/clases')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Clases' })).toBeInTheDocument()
+    const nav = await screen.findByRole('navigation')
+    expect(nav.querySelector('a[aria-current="page"]')).toHaveTextContent('Clases')
+  })
+
   it('renderiza la página 404 en rutas desconocidas con salida de terminal', async () => {
     renderAt('/no-existe')
     expect(await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeInTheDocument()
