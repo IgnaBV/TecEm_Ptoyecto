@@ -270,3 +270,12 @@ Informe: [informe-sqa.md](informe-sqa.md). Smoke e2e de 22 verificaciones con se
 - Botones y avisos unificados según la guía visual.
 
 Ver [guía visual](design/visual-guide.md), sección «Fase 10».
+
+## Fases 8.1 a 8.3: Docentes, clases y retos personalizados **[COMPLETADAS]**
+
+**Objetivos**:
+- Cuentas docentes autorizadas por un administrador; clases con código de invitación.
+- Constructor de retos con entorno inicial, objetivos evaluados automáticamente, pistas, modos del tutor, fechas y versiones.
+- Puntos y ranking propios de cada clase, bono de autonomía, bonificación adaptativa experimental y analítica del docente.
+
+Contrato: [CONTRACT_PHASE8_X.md](CONTRACT_PHASE8_X.md). Propuesta: [propuesta-docentes.md](propuesta-docentes.md).

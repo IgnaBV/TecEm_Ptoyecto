@@ -46,3 +46,25 @@ El xfail es un error real y documentado del clasificador (`lo que hay aquí` →
 1. Subir los contratos e informes que faltan (hallazgo 3).
 2. Recoger datos reales para reentrenar el modelo adaptativo y dejar de depender de datos sintéticos.
 3. Añadir `pip-audit` al proceso de pruebas del backend.
+
+## 6. Fases 8.1 a 8.3: docentes, clases y retos (3 de diciembre de 2026)
+
+| Suite | Resultado |
+|---|---|
+| Backend (pytest) | **1170 ok** + 1 xfail (41 pruebas nuevas del módulo y de la migración 0007) |
+| Frontend (vitest) | **531 ok** (20 nuevas) |
+| Typecheck / lint / build | limpio |
+| E2e con servidor real | docente + 2 estudiantes: 600 puntos (500 + 100 de autonomía), ranking, analítica y marca de apoyo correctos; un estudiante recibe 404 en la analítica |
+| Revisión visual | escritorio (1366 px) y móvil (375 px) sin desbordamientos en el panel, el constructor ni la pantalla del reto |
+
+Cobertura de las pruebas del módulo:
+
+- Permisos y aislamiento entre clases, CSRF y CLI de roles.
+- Validación de la especificación y versiones.
+- Vista previa sin puntos y reto e2e de la empresa.
+- Límites de intentos, fechas y tiempo.
+- Puntos sin duplicar, bono de autonomía y bonificación adaptativa (con y sin modelo).
+- Ranking independiente de la XP global, analítica y los tres modos del tutor.
+
+Hallazgo corregido: en SQLite, Alembic confirmaba cada revisión por separado. Una bajada encadenada que fallaba a mitad dejaba la base en una revisión intermedia. Ahora `alembic/env.py` usa DDL transaccional y la bajada se deshace entera.
+

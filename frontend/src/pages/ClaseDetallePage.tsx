@@ -350,10 +350,10 @@ export function ClaseDetallePage() {
       <div role="tabpanel" id={`${tabsId}-${tab}-panel`} aria-labelledby={`${tabsId}-${tab}`} className="flex flex-col gap-6">
         {tab === 'resumen' ? (
           <>
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
               <AppWindow title="invitacion.key" bodyClassName="flex flex-col gap-3 p-5">
                 <h2 className="text-sm font-semibold text-fg">Código de invitación</h2>
-                <p className="font-mono text-3xl tracking-[0.3em] break-all text-accent">{detail.invite_code}</p>
+                <p className="font-mono text-2xl tracking-[0.2em] break-all text-accent sm:text-3xl">{detail.invite_code}</p>
                 <p className="text-xs text-fg-muted">
                   {detail.invite_enabled
                     ? 'Compártelo con tus estudiantes para que se unan desde «Clases».'
@@ -375,7 +375,7 @@ export function ClaseDetallePage() {
                   </Button>
                 </div>
               </AppWindow>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 2xl:grid-cols-4">
                 <StatTile label="Estudiantes" value={detail.members} icon={Users} />
                 <StatTile label="Retos publicados" value={published.length} icon={ListChecks} />
                 <StatTile label="Finalización" value={analytics?.completion_rate ?? null} icon={ChartColumn} format={pct} />
