@@ -141,11 +141,20 @@ def diagnose(record: RecentExecution, ctx: TutorContext, limits: LabLimits) -> D
         return _make(record, "already_exists", "Ese nombre ya existe",
                      "Ya existe un elemento con ese nombre aquí. Elige otro nombre.",
                      command_name=name, notes=("Usa `ls` para ver los nombres que ya existen.",))
+    if "directorio no está vacío" in stderr:
+        return _make(record, "invalid_operation", "La carpeta tiene contenido",
+                     "rmdir solo elimina carpetas vacías. Revisa el contenido con ls; "
+                     "si quieres borrarlo también, usa rm -r. No hay papelera.", command_name=name)
+    if "contiene el directorio actual" in stderr or "directorio protegido o actual" in stderr:
+        return _make(record, "protected", "Revisa tu ubicación",
+                     "No puedes borrar la carpeta actual, sus antecesoras ni las rutas protegidas. "
+                     "Consulta pwd y sal de la carpeta con cd antes de intentar borrarla.", command_name=name)
     if IS_A_DIRECTORY_TEXT in stderr:
         message = "Es una carpeta, no un archivo. Usa `ls` para ver lo que contiene."
-        if name in ("rm", "cp"):
-            message = ("Es una carpeta. En este laboratorio `rm` y `cp` solo trabajan con archivos "
-                       "sueltos.")
+        if name == "rm":
+            message = "Es una carpeta. Usa rmdir si está vacía o rm -r para borrar también su contenido. No hay papelera."
+        elif name == "cp":
+            message = "Es una carpeta. En este laboratorio cp solo copia archivos sueltos."
         return _make(record, "is_a_directory", "Eso es una carpeta", message, command_name=name)
     if NOT_A_DIRECTORY_TEXT in stderr:
         return _make(record, "not_a_directory", "Eso no es una carpeta",

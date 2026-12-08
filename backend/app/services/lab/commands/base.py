@@ -20,6 +20,7 @@ class CommandContext:
     vfs: VirtualFileSystem
     cwd: LabNode
     registry: Mapping[str, CommandSpec]
+    options: tuple[str, ...] = ()
 
 
 @dataclass

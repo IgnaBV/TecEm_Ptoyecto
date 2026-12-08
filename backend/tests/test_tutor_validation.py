@@ -43,7 +43,7 @@ def test_syntax_accepts_simulator_commands(command: str) -> None:
 @pytest.mark.parametrize(
     "command",
     [
-        "mkdir -p x", "ls -la", "rm -r proyectos", "rm *.txt", "echo hola | cat",
+        "mkdir -p x", "ls -la", "rm -f proyectos", "rm *.txt", "echo hola | cat",
         "touch a\nb", "cat \x1b[31mx", "lss", "", "cd 'abierta",
     ],
 )

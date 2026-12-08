@@ -351,21 +351,6 @@ def validation_clarification(intent: str, result: ValidationResult) -> TutorResp
 def unsupported(finding: Any, limits: LabLimits) -> TutorResponse:
     """Respuesta de §6.5 para comandos, opciones o borrados recursivos no soportados."""
     supported = ", ".join(f"`{name}`" for name in COMMAND_REGISTRY)
-    if finding.kind == "recursive_delete":
-        return make(
-            status="answered",
-            response_type="unsupported_command",
-            source="rules",
-            title="Borrar una carpeta con su contenido",
-            message=(
-                "En este laboratorio `rm` solo borra archivos. Borrar una carpeta con todo lo que "
-                "contiene (`rm -r`) todavía no está disponible."
-            ),
-            syntax=syntax_for_command("rm"),
-            example=example_for_command("rm", limits),
-            notes=["Para borrar un archivo suelto usa `rm` seguido de su nombre."],
-            warnings=[NO_TRASH_WARNING],
-        )
     if finding.kind == "option":
         notes = [finding.hint] if finding.hint else []
         command = finding.command
@@ -675,6 +660,12 @@ def command_concept(name: str) -> TutorResponse:
         title=f"El comando `{name}`",
         message=f"El comando `{name}` sirve para: {spec.summary}",
         syntax=syntax_for_command(name),
+        explanation=("Para una carpeta vacía usa `rmdir CARPETA`. Si contiene archivos o subcarpetas, "
+                     "revisa primero con `ls CARPETA` y usa `rm -r CARPETA`. Sustituye CARPETA por su nombre; "
+                     "si tiene espacios, escríbelo entre comillas. Sal de ella con `cd ..` antes de borrarla. "
+                     "Las carpetas /, /home y /home/estudiante están protegidas."
+                     if name in ("rm", "rmdir") else None),
+        warnings=[NO_TRASH_WARNING] if name in ("rm", "rmdir") else [],
     )
 
 

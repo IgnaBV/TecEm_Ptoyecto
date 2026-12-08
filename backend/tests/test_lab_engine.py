@@ -1,4 +1,4 @@
-"""Motor del laboratorio: los 11 comandos, estados, exit codes y mensajes."""
+"""Motor del laboratorio: los 12 comandos, estados, exit codes y mensajes."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from tests.lab_support import LabShell
 HOME_LS = "descargas/\ndocumentos/\nreadme.txt"
 
 
-def test_registry_has_the_11_commands() -> None:
+def test_registry_has_the_12_commands() -> None:
     assert list(COMMAND_REGISTRY) == [
-        "mkdir", "touch", "ls", "cd", "pwd", "rm", "cp", "mv", "cat", "clear", "help",
+        "mkdir", "touch", "ls", "cd", "pwd", "rm", "rmdir", "cp", "mv", "cat", "clear", "help",
     ]
 
 
@@ -150,7 +150,7 @@ def test_help(shell: LabShell) -> None:
     out = shell.out("help")
     lines = out.split("\n")
     assert lines[0] == "Comandos disponibles en el simulador de RootQuest:"
-    assert len(lines) == 13
+    assert len(lines) == 14
     assert lines[1] == "  mkdir   Crea directorios"
     assert lines[-1] == "Escribe «help COMANDO» para ver la ayuda detallada de un comando."
     detail = shell.out("help cp")
@@ -216,7 +216,7 @@ def test_invalid_operations(shell: LabShell, command: str, stderr: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("command", "option"), [("ls -l", "-l"), ("rm -r documentos", "-r"), ("mkdir -p a/b", "-p"), ("cd -", None)]
+    ("command", "option"), [("ls -l", "-l"), ("rm -f documentos", "-f"), ("mkdir -p a/b", "-p"), ("cd -", None)]
 )
 def test_unsupported_options(shell: LabShell, command: str, option: str | None) -> None:
     r = shell.run(command)

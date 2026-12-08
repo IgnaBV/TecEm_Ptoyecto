@@ -44,6 +44,7 @@ class ParseResult:
     name: str | None = None
     args: list[str] = field(default_factory=list)  # tokens tras el comando (incluye "--")
     operands: list[str] = field(default_factory=list)  # args sin "--" (ya sin opciones)
+    options: list[str] = field(default_factory=list)
     message: str = ""
 
     @property
@@ -189,12 +190,16 @@ def parse_command(
             message=f"{name}: demasiados argumentos (máximo {max_args})",
         )
     operands: list[str] = []
+    options: list[str] = []
     options_ended = False
     for token in args:
         if not options_ended and token == "--":
             options_ended = True
             continue
         if not options_ended and token.startswith("-") and token != "-":
+            if name == "rm" and token in ("-r", "-R"):
+                options.append(token)
+                continue
             return ParseResult(
                 status="unsupported",
                 raw=text,
@@ -203,4 +208,4 @@ def parse_command(
                 message=f"{name}: la opción «{token}» todavía no está disponible en el simulador",
             )
         operands.append(token)
-    return ParseResult(status="ok", raw=text, name=name, args=args, operands=operands)
+    return ParseResult(status="ok", raw=text, name=name, args=args, operands=operands, options=options)

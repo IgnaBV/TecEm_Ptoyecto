@@ -287,16 +287,16 @@ def test_commands_endpoint(lab: TestClient) -> None:
     r = lab.get(f"{LAB}/commands")
     assert r.status_code == 200
     commands = r.json()["commands"]
-    assert len(commands) == 11
+    assert len(commands) == 12
     assert [c["name"] for c in commands] == [
-        "mkdir", "touch", "ls", "cd", "pwd", "rm", "cp", "mv", "cat", "clear", "help",
+        "mkdir", "touch", "ls", "cd", "pwd", "rm", "rmdir", "cp", "mv", "cat", "clear", "help",
     ]
     intents = {c["name"]: c["related_intent"] for c in commands}
     assert intents == {
         "mkdir": "crear_directorio", "touch": "crear_archivo", "ls": "listar_archivos",
         "cd": "cambiar_directorio", "pwd": "consultar_ubicacion", "rm": "eliminar_archivo",
         "cp": "copiar_archivo", "mv": "mover_archivo", "cat": "leer_archivo",
-        "clear": "limpiar_terminal", "help": None,
+        "clear": "limpiar_terminal", "help": None, "rmdir": None,
     }
     for command in commands:
         assert set(command) == {"name", "summary", "usage", "examples", "notes", "related_intent"}
@@ -394,7 +394,8 @@ HELP_STDOUT = "\n".join(
         "  ls      Lista el contenido de un directorio",
         "  cd      Cambia el directorio actual",
         "  pwd     Muestra el directorio actual",
-        "  rm      Elimina archivos",
+        "  rm      Elimina archivos; con -r elimina carpetas y su contenido",
+        "  rmdir   Elimina carpetas vacías",
         "  cp      Copia archivos",
         "  mv      Mueve o renombra archivos y directorios",
         "  cat     Muestra el contenido de archivos",

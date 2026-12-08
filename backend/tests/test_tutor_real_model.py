@@ -162,18 +162,18 @@ def test_multi_intent_is_not_recommended(lab: LabShell, real_registry: AIModelRe
     assert response.command is None
 
 
-def test_deleting_a_directory_with_its_contents_is_never_recommended(lab: LabShell,
+def test_directory_deletion_is_explained_without_executing(lab: LabShell,
                                                                      real_registry: AIModelRegistry) -> None:
     lab.ok("mkdir proyectos")
     response = ask(lab, real_registry, "borra la carpeta proyectos con todo su contenido")
-    assert response.response_type == "unsupported_command"
+    assert response.response_type == "generic_example"
     assert response.command is None
-    assert "rm -r" in response.message
+    assert "rm -r" in (response.explanation or response.message)
 
 
 @pytest.mark.parametrize(
     "text",
-    ["rm -r proyectos", "ls -la", "usa grep para buscar", "Quiero borrar la carpeta documentos"],
+    ["rm -f proyectos", "ls -la", "usa grep para buscar"],
 )
 def test_unsupported_or_ambiguous_deletes_never_yield_a_command(lab: LabShell, real_registry: AIModelRegistry,
                                                                  text: str) -> None:

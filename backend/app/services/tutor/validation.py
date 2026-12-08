@@ -196,8 +196,8 @@ def _validate_file_target(intent: str, path: str, ctx: TutorContext, limits: Lab
     if is_dir:
         return ValidationResult(
             ok=False, reason="directory_delete",
-            message=(f"`{path}` es un directorio. En este laboratorio `rm` solo borra archivos: "
-                     "la opción `rm -r` para borrar directorios no está disponible."),
+            message=(f"`{path}` es un directorio. Usa `rmdir` si está vacío o `rm -r` para borrarlo "
+                     "con su contenido. Revisa primero con `ls` y sal de la carpeta antes de borrarla."),
             warnings=(NO_TRASH_WARNING,),
         )
     if ctx.resolve_path(path) in PROTECTED_PATHS:

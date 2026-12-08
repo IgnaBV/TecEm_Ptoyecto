@@ -81,7 +81,8 @@ def _dispatch(parsed: ParseResult, vfs: VirtualFileSystem, cwd_node: LabNode) ->
         )
     assert parsed.name is not None
     spec = COMMAND_REGISTRY[parsed.name]
-    ctx = CommandContext(name=spec.name, vfs=vfs, cwd=cwd_node, registry=COMMAND_REGISTRY)
+    ctx = CommandContext(name=spec.name, vfs=vfs, cwd=cwd_node, registry=COMMAND_REGISTRY,
+                         options=tuple(parsed.options))
     return spec.handler(ctx, list(parsed.operands))
 
 

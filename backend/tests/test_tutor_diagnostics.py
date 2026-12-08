@@ -91,11 +91,26 @@ def test_cd_into_a_file_is_not_a_directory(shell: LabShell) -> None:
     assert diagnosis.kind == "not_a_directory"
 
 
-def test_rm_recursive_option_is_unsupported_and_says_no_directories(shell: LabShell) -> None:
-    diagnosis, _ = _diagnose(shell, "rm -r proyectos")
+def test_rm_force_option_is_unsupported(shell: LabShell) -> None:
+    diagnosis, _ = _diagnose(shell, "rm -f proyectos")
     assert diagnosis.kind == "unsupported_option"
     assert diagnosis.command is None
-    assert any("directorios" in note for note in diagnosis.notes)
+    assert any("rm" in note for note in diagnosis.notes)
+
+
+def test_rmdir_nonempty_explains_recursive_alternative(shell: LabShell) -> None:
+    shell.ok("touch proyectos/nota.txt")
+    diagnosis, _ = _diagnose(shell, "rmdir proyectos")
+    assert "rm -r" in diagnosis.message
+    assert "No hay papelera" in diagnosis.message
+    assert diagnosis.command is None
+
+
+def test_recursive_delete_of_current_directory_explains_navigation(shell: LabShell) -> None:
+    shell.ok("cd proyectos")
+    diagnosis, _ = _diagnose(shell, "rm -r .")
+    assert "cd" in diagnosis.message and "pwd" in diagnosis.message
+    assert diagnosis.command is None
 
 
 def test_ls_option_is_unsupported_with_a_plain_alternative(shell: LabShell) -> None:
@@ -119,9 +134,9 @@ def test_file_suggestion_agrees_in_masculine(shell: LabShell) -> None:
 
 
 def test_unsupported_option_usage_has_no_doubled_period(shell: LabShell) -> None:
-    diagnosis, _ = _diagnose(shell, "rm -r proyectos")
+    diagnosis, _ = _diagnose(shell, "rm -f proyectos")
     usage = COMMAND_REGISTRY["rm"].usage
-    assert usage == "rm ARCHIVO..."
+    assert usage == "rm [-r|-R] RUTA..."
     assert f"Sin esa opción, `rm` funciona así: `{usage}`" in diagnosis.notes
     assert all("...." not in note for note in diagnosis.notes)
 
@@ -198,16 +213,16 @@ def test_mv_recursive_option_says_mv_moves_directories_without_options(shell: La
     assert "no se pueden borrar" not in mv_note
 
 
-@pytest.mark.parametrize("command", ["rm -r proyectos", "cp -r proyectos copia"])
+@pytest.mark.parametrize("command", ["cp -r proyectos copia"])
 def test_rm_and_cp_recursive_notes_do_not_mention_mv(shell: LabShell, command: str) -> None:
     diagnosis, _ = _diagnose(shell, command)
     assert diagnosis.kind == "unsupported_option"
-    assert any("no se pueden borrar ni copiar directorios con su contenido" in note
+    assert any("no se pueden copiar directorios con su contenido" in note
                for note in diagnosis.notes)
     assert not any(re.search(r"\bmv\b", note) for note in diagnosis.notes)
 
 
-@pytest.mark.parametrize("command", ["rm -r proyectos", "cp -r proyectos copia", "mv -r proyectos documentos"])
+@pytest.mark.parametrize("command", ["cp -r proyectos copia", "mv -r proyectos documentos"])
 def test_no_tutor_text_denies_moving_directories(shell: LabShell, command: str) -> None:
     diagnosis, _ = _diagnose(shell, command)
     texts = [diagnosis.title, diagnosis.message, *diagnosis.notes, *diagnosis.warnings]

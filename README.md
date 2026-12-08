@@ -164,3 +164,5 @@ backend\.venv\Scripts\python.exe -m machine_learning.adaptive_model.preprocessin
 
 Los resultados se escriben en `machine_learning/*/data/processed/` y los reportes de calidad en `machine_learning/reports/`. El dataset del motor adaptativo es **100 % sintético**.
 
+usuario123456
+admin123

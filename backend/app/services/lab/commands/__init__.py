@@ -1,4 +1,4 @@
-"""Registro explicito de los 11 comandos del laboratorio (contrato §6).
+"""Registro explicito de los comandos del laboratorio (contrato §6).
 
 El orden del diccionario es el del contrato y el que muestran ``help`` y
 ``GET /lab/commands``. Ningun comando ejecuta nada fuera del VFS.
@@ -6,7 +6,7 @@ El orden del diccionario es el del contrato y el que muestran ``help`` y
 
 from types import MappingProxyType
 
-from app.services.lab.commands import cat, cd, clear, cp, help, ls, mkdir, mv, pwd, rm, touch
+from app.services.lab.commands import cat, cd, clear, cp, help, ls, mkdir, mv, pwd, rm, rmdir, touch
 from app.services.lab.commands.base import (
     CommandContext,
     CommandHandler,
@@ -21,6 +21,7 @@ _SPECS: tuple[CommandSpec, ...] = (
     cd.SPEC,
     pwd.SPEC,
     rm.SPEC,
+    rmdir.SPEC,
     cp.SPEC,
     mv.SPEC,
     cat.SPEC,

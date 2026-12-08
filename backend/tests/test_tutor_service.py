@@ -49,7 +49,7 @@ def _run(shell: LabShell, text: str, table: dict[str, dict[str, Any]]) -> tuple[
 # Modo mensaje: decision y mapeo de estados (§8.1)
 # ---------------------------------------------------------------------------
 def test_unsupported_request_is_answered_by_rules_before_the_model(shell: LabShell) -> None:
-    response, predictor = _run(shell, "rm -r proyectos", {})
+    response, predictor = _run(shell, "rm -f proyectos", {})
     assert predictor.calls == []
     assert response.response_type == "unsupported_command"
     assert response.source == "rules"
@@ -64,7 +64,61 @@ def test_recursive_delete_request_never_yields_a_command(shell: LabShell) -> Non
     )
     assert predictor.calls == []
     assert response.command is None
-    assert "rm -r" in response.message
+    assert "rm -r" in (response.explanation or response.message)
+
+
+@pytest.mark.parametrize("text", [
+    "como borrar una carpeta", "¿Cómo elimino un directorio vacío?",
+    "Quiero quitar la carpeta proyectos", "eliminar carpeta",
+])
+def test_directory_deletion_explains_lab_limit_without_model(shell: LabShell, text: str) -> None:
+    response, predictor = _run(shell, text, {})
+    assert predictor.calls == []
+    assert response.status == "answered"
+    assert "rmdir" in response.message and "rm -r" in response.explanation
+    assert "protegidas" in response.explanation
+    assert response.command is None and not response.can_insert
+    assert response.example is None
+
+
+@pytest.mark.parametrize(("text", "command"), [
+    ("¿Cómo crear una carpeta?", "mkdir"),
+    ("como puedo crear un archivo", "touch"),
+    ("¿Qué comando uso para eliminar un archivo?", "rm"),
+    ("como copiar un archivo", "cp"),
+    ("como renombrar una carpeta", "mv"),
+    ("como leer un archivo", "cat"),
+    ("como ver los archivos de una carpeta", "ls"),
+    ("como entrar en una carpeta", "cd"),
+    ("como saber donde estoy", "pwd"),
+    ("como limpiar la pantalla", "clear"),
+    ("Explícame el comando `mkdir`", "mkdir"),
+    ("Ayuda con ls", "ls"),
+    ("¿Cómo copio un archivo?", "cp"),
+    ("Por favor, cómo puedo leer un archivo", "cat"),
+    ("Me puedes explicar como crear una carpeta", "mkdir"),
+    ("como   hago para   limpiar la pantalla", "clear"),
+    ("¿Cómo elimino un archivo, por favor?", "rm"),
+    ("¿Cómo borro una carpeta?", "rmdir"),
+    ("Quiero eliminar la carpeta proyectos con todo su contenido", "rmdir"),
+    ("rm -r proyectos", "rmdir"),
+])
+def test_general_questions_work_without_model(shell: LabShell, text: str, command: str) -> None:
+    response = SVC.answer_message(
+        shell.db, shell.session(), shell.limits, text, AIModelRegistry(), CONFIG,
+    )
+    assert response.status == "answered"
+    assert response.syntax == COMMAND_REGISTRY[command].usage
+    assert response.command is None and not response.can_insert
+
+
+@pytest.mark.parametrize("text", [
+    "No quiero borrar una carpeta", "como copiar un archivo secreto.txt",
+    "como crear una carpeta y borrar un archivo", "como borrar un archivo de una carpeta",
+])
+def test_general_help_does_not_override_negations_or_specific_requests(shell: LabShell, text: str) -> None:
+    _, predictor = _run(shell, text, {})
+    assert predictor.calls == [text]
 
 
 def test_accepted_complete_intent_becomes_a_validated_command(shell: LabShell) -> None:
@@ -97,7 +151,7 @@ def test_how_question_with_missing_operands_gives_a_generic_example(shell: LabSh
     assert response.response_type == "generic_example"
     assert response.command is None and response.can_insert is False
     assert response.syntax == "mkdir DIRECTORIO..."
-    assert response.example == "mkdir proyectos"
+    assert response.example is None
 
 
 @pytest.mark.parametrize(
@@ -194,7 +248,7 @@ def test_ambiguous_multi_action_is_a_clarification(shell: LabShell) -> None:
 
 def test_model_intent_contradicting_the_text_is_not_recommended(shell: LabShell) -> None:
     # Coherencia (§6.4): el texto pide borrar, el modelo acepta crear.
-    text = "Borra la carpeta documentos"
+    text = "Borra el archivo documentos.txt"
     response, _ = _run(shell, text, {text: {"intent": "crear_directorio"}})
     assert response.status == "clarification_required"
     assert response.response_type == "clarification"
@@ -214,7 +268,7 @@ def test_deleting_a_directory_explains_rm_r_and_warns_about_no_trash(shell: LabS
     text = "Quiero borrar la carpeta proyectos"
     response, _ = _run(shell, text, {text: {"intent": "eliminar_archivo"}})
     assert response.command is None
-    assert "rm -r" in response.message
+    assert "rm -r" in (response.explanation or response.message)
     assert NO_TRASH_WARNING in response.warnings
 
 

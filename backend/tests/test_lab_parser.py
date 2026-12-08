@@ -122,7 +122,7 @@ def test_commands_are_case_sensitive() -> None:
 
 
 @pytest.mark.parametrize(
-    ("raw", "option"), [("ls -l", "-l"), ("rm -r a", "-r"), ("mkdir -p a/b", "-p"), ("ls --all", "--all")]
+    ("raw", "option"), [("ls -l", "-l"), ("rm -f a", "-f"), ("mkdir -p a/b", "-p"), ("ls --all", "--all")]
 )
 def test_options_unsupported(raw: str, option: str) -> None:
     result = parse(raw)

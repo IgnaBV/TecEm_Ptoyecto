@@ -254,7 +254,7 @@ def test_existing_lab_and_ai_endpoints_keep_working() -> None:
     assert predict.status_code == 200
     assert predict.json()["accepted"] is True
     assert commands.status_code == 200
-    assert len(commands.json()["commands"]) == 11
+    assert len(commands.json()["commands"]) == 12
 
 
 # ---------------------------------------------------------------------------
